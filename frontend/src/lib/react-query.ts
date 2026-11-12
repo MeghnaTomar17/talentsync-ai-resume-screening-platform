@@ -10,11 +10,16 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 5 * 60 * 1000, // 5 minutes
       gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
-      retry: 1,
+      // Retry once, but never for client errors such as 401/403/404
+      retry: (failureCount, error) => {
+        const status = (error as unknown as { status?: number })?.status;
+        return failureCount < 1 && !(status !== undefined && status < 500);
+      },
       refetchOnWindowFocus: false,
     },
     mutations: {
-      retry: 1,
+      // Never repeat a POST/PUT/DELETE automatically (duplicate uploads, double deletes)
+      retry: 0,
     },
   },
 });

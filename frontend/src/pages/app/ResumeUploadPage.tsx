@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FileText, UploadCloud } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Progress } from '@/components/ui/Progress';
 import { useToast } from '@/hooks/useToast';
-import { analyzeResume, uploadResume } from '@/services/resumeService';
-import { saveAnalysis, saveUpload } from '@/store/resumeStore';
+import { createAnalysis, createResume } from '@/services/resumeService';
 
 export function ResumeUploadPage() {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -17,24 +17,25 @@ export function ResumeUploadPage() {
   const [jobTitle, setJobTitle] = useState('');
   const [jobDescription, setJobDescription] = useState('');
   const { showToast } = useToast();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const mutation = useMutation({
     mutationFn: async (selectedFile: File) => {
-      setProgress(25);
-      const uploaded = await uploadResume(selectedFile);
-      saveUpload(uploaded);
+      setProgress(5);
+      // Upload progress covers the first half; parsing and analysis the rest
+      const resume = await createResume(selectedFile, (percent) => setProgress(Math.max(5, percent / 2)));
       setProgress(70);
-      // Send the original text: skill extraction needs symbols such as C++, C# and .NET.
-      // The backend cleans the text itself for job retrieval.
-      const analysis = await analyzeResume(uploaded.resume_text || uploaded.cleaned_text || '', {
-        description: jobDescription,
-        title: jobTitle,
-      });
-      saveAnalysis(analysis);
+      const analysis = await createAnalysis(resume.id, { description: jobDescription, title: jobTitle });
       setProgress(100);
-      return { uploaded, analysis };
+      return { resume, analysis };
     },
-    onSuccess: () => showToast('Resume uploaded and analyzed.'),
+    onSuccess: ({ analysis }) => {
+      queryClient.invalidateQueries({ queryKey: ['resumes'] });
+      queryClient.invalidateQueries({ queryKey: ['analyses'] });
+      showToast('Resume saved and analyzed.');
+      navigate(`/app/analysis/${analysis.id}`);
+    },
     onError: (failure) => {
       setProgress(0);
       showToast(failure instanceof Error ? failure.message : 'Upload failed', 'error');
@@ -62,8 +63,8 @@ export function ResumeUploadPage() {
       <section className="page-heading">
         <div>
           <span className="section-kicker">Resume upload</span>
-          <h1>Upload a candidate resume</h1>
-          <p>Drag in a PDF or use the file picker to run parsing and analysis.</p>
+          <h1>Analyze your resume</h1>
+          <p>Upload a PDF. It is saved privately to your account so you can revisit the results.</p>
         </div>
       </section>
 
@@ -99,7 +100,8 @@ export function ResumeUploadPage() {
         <CardHeader>
           <CardTitle>Target job (optional)</CardTitle>
           <CardDescription>
-            Paste a job description to score the resume against it. Leave empty to use the best match from the job dataset.
+            Paste a job description to score the resume against it. Leave empty to compare with the closest job in the
+            sample job dataset (static sample data, not live vacancies).
           </CardDescription>
         </CardHeader>
         <CardContent className="form-stack">
@@ -132,41 +134,31 @@ export function ResumeUploadPage() {
             <CardDescription>{Math.round(file.size / 1024)} KB PDF ready for analysis.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Progress value={progress} />
+            {mutation.isPending && <Progress value={progress} />}
+            {mutation.isError && (
+              <p className="field-error" role="alert">
+                {mutation.error instanceof Error ? mutation.error.message : 'Upload failed'}
+              </p>
+            )}
             <div className="form-actions">
               <Button disabled={mutation.isPending} onClick={() => mutation.mutate(file)}>
-                {mutation.isPending ? 'Processing...' : 'Upload and analyze'}
+                {mutation.isPending ? 'Processing…' : 'Upload and analyze'}
+              </Button>
+              <Button
+                disabled={mutation.isPending}
+                onClick={() => {
+                  setFile(null);
+                  mutation.reset();
+                }}
+                variant="ghost"
+              >
+                Remove file
               </Button>
             </div>
           </CardContent>
         </Card>
       )}
 
-      {mutation.isSuccess && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Upload complete</CardTitle>
-            <CardDescription>
-              Parser: {mutation.data.uploaded.extraction_metadata?.parser_used || 'Unknown'} ·{' '}
-              {mutation.data.uploaded.extraction_metadata?.page_count ?? '?'} page(s) ·{' '}
-              {mutation.data.uploaded.extraction_metadata?.word_count ?? '?'} words · Extraction quality indicator:{' '}
-              {mutation.data.uploaded.extraction_metadata?.quality_indicator ?? 0}/100
-            </CardDescription>
-          </CardHeader>
-          {(mutation.data.uploaded.extraction_metadata?.warnings?.length ?? 0) > 0 && (
-            <CardContent>
-              <ul className="notice-list" aria-label="Extraction warnings">
-                {mutation.data.uploaded.extraction_metadata?.warnings?.map((warning) => (
-                  <li key={warning}>{warning}</li>
-                ))}
-                {mutation.data.uploaded.extraction_metadata?.recommendations?.map((tip) => (
-                  <li key={tip}>{tip}</li>
-                ))}
-              </ul>
-            </CardContent>
-          )}
-        </Card>
-      )}
     </div>
   );
 }

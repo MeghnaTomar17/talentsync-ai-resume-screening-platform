@@ -1,70 +1,124 @@
 import { apiClient, unwrapResponse } from '@/api/client';
 import type {
-  AnalyzeResumeData,
+  Analysis,
+  AnalysisSummary,
   CareerRoadmapData,
-  CareerRoadmapRequest,
+  ConsentPurpose,
+  ConsentState,
   RankCandidatesData,
   RankCandidatesRequest,
+  Resume,
   ResumeFeedbackData,
-  ResumeFeedbackRequest,
   ResumeUploadData,
+  ResumeVersionDetail,
 } from '@/types/api';
 
-export async function uploadResume(file: File): Promise<ResumeUploadData> {
+function pdfForm(file: File) {
   const formData = new FormData();
   formData.append('file', file);
+  return formData;
+}
 
+/** Parse a PDF without storing it (recruiter screening). */
+export async function uploadResume(file: File): Promise<ResumeUploadData> {
   return unwrapResponse<ResumeUploadData>(
-    apiClient.post('/upload_resume', formData, {
+    apiClient.post('/upload_resume', pdfForm(file), {
       // enable_ocr is a query parameter on the FastAPI endpoint
       params: { enable_ocr: true },
       headers: { 'Content-Type': 'multipart/form-data' },
-      onUploadProgress: () => undefined,
     })
   );
 }
 
-export interface TargetJob {
-  description?: string;
+export async function rankCandidates(payload: RankCandidatesRequest): Promise<RankCandidatesData> {
+  return unwrapResponse<RankCandidatesData>(apiClient.post('/rank_candidates', payload));
+}
+
+// ---------------- Resume library ----------------
+
+export function createResume(file: File, onProgress?: (percent: number) => void): Promise<Resume> {
+  return unwrapResponse<Resume>(
+    apiClient.post('/resumes', pdfForm(file), {
+      params: { enable_ocr: true },
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (event) => {
+        if (onProgress && event.total) onProgress(Math.round((event.loaded / event.total) * 100));
+      },
+    })
+  );
+}
+
+export function uploadResumeVersion(resumeId: string, file: File): Promise<Resume> {
+  return unwrapResponse<Resume>(
+    apiClient.post(`/resumes/${resumeId}/versions`, pdfForm(file), {
+      params: { enable_ocr: true },
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  );
+}
+
+export function listResumes(): Promise<Resume[]> {
+  return unwrapResponse<Resume[]>(apiClient.get('/resumes'));
+}
+
+export function getResumeVersion(resumeId: string, version: number): Promise<ResumeVersionDetail> {
+  return unwrapResponse<ResumeVersionDetail>(apiClient.get(`/resumes/${resumeId}/versions/${version}`));
+}
+
+export function deleteResume(resumeId: string): Promise<null> {
+  return unwrapResponse<null>(apiClient.delete(`/resumes/${resumeId}`));
+}
+
+// ---------------- Analyses ----------------
+
+export interface AnalysisTarget {
   title?: string;
+  description?: string;
 }
 
-export async function analyzeResume(
-  resumeText: string,
-  targetJob?: TargetJob
-): Promise<AnalyzeResumeData> {
-  const jobDescription = targetJob?.description?.trim();
-  return unwrapResponse<AnalyzeResumeData>(
-    apiClient.post('/analyze_resume', {
-      resume_text: resumeText,
-      enable_llm: false,
-      // Without a job description the backend uses the best dataset match
-      job_description: jobDescription || undefined,
-      job_title: jobDescription ? targetJob?.title?.trim() || undefined : undefined,
+export function createAnalysis(resumeId: string, target?: AnalysisTarget, versionNumber?: number): Promise<Analysis> {
+  const description = target?.description?.trim();
+  return unwrapResponse<Analysis>(
+    apiClient.post('/analyses', {
+      resume_id: resumeId,
+      version_number: versionNumber,
+      // Without a job description the backend uses the best sample-job match
+      job_description: description || undefined,
+      job_title: description ? target?.title?.trim() || undefined : undefined,
     })
   );
 }
 
-export async function getResumeFeedback(
-  payload: ResumeFeedbackRequest
-): Promise<ResumeFeedbackData> {
-  return unwrapResponse<ResumeFeedbackData>(
-    apiClient.post('/resume_feedback', payload)
+export function listAnalyses(): Promise<AnalysisSummary[]> {
+  return unwrapResponse<AnalysisSummary[]>(apiClient.get('/analyses'));
+}
+
+export function getAnalysis(analysisId: string): Promise<Analysis> {
+  return unwrapResponse<Analysis>(apiClient.get(`/analyses/${analysisId}`));
+}
+
+export function deleteAnalysis(analysisId: string): Promise<null> {
+  return unwrapResponse<null>(apiClient.delete(`/analyses/${analysisId}`));
+}
+
+// ---------------- Consent and optional AI features ----------------
+
+export function listConsents(): Promise<ConsentState[]> {
+  return unwrapResponse<ConsentState[]>(apiClient.get('/consents'));
+}
+
+export function updateConsent(purpose: ConsentPurpose, granted: boolean, policyVersion: string): Promise<ConsentState> {
+  return unwrapResponse<ConsentState>(
+    apiClient.put(`/consents/${purpose}`, { granted, policy_version: policyVersion })
   );
 }
 
-export async function getCareerRoadmap(
-  payload: CareerRoadmapRequest
-): Promise<CareerRoadmapData> {
+export function requestResumeFeedback(analysisId: string): Promise<ResumeFeedbackData> {
+  return unwrapResponse<ResumeFeedbackData>(apiClient.post('/ai/resume_feedback', { analysis_id: analysisId }));
+}
+
+export function requestCareerRoadmap(analysisId: string, targetRole?: string): Promise<CareerRoadmapData> {
   return unwrapResponse<CareerRoadmapData>(
-    apiClient.post('/career_roadmap', payload)
-  );
-}
-
-export async function rankCandidates(
-  payload: RankCandidatesRequest
-): Promise<RankCandidatesData> {
-  return unwrapResponse<RankCandidatesData>(
-    apiClient.post('/rank_candidates', payload)
+    apiClient.post('/ai/career_roadmap', { analysis_id: analysisId, target_role: targetRole || undefined })
   );
 }
