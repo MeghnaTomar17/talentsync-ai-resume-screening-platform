@@ -304,70 +304,84 @@ Career Roadmap Generation
 
 # Setup & Running
 
-```bash
-# Backend (repository root, Python 3.11+)
-python -m venv .venv
-.venv\Scripts\activate            # Windows  (source .venv/bin/activate on macOS/Linux)
-pip install -r requirements.txt
-copy .env.example .env              # then add GEMINI_API_KEY
-uvicorn backend.main:app --reload   # http://localhost:8000/docs
+Full Windows PowerShell guide: **[docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)**. Short version:
 
-# Frontend
+```powershell
+# Backend (repository root, Python 3.11–3.13, PostgreSQL running)
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env          # set DATABASE_URL (and optionally GEMINI_API_KEY)
+alembic upgrade head                 # create/upgrade the database tables
+uvicorn backend.main:app --reload    # http://localhost:8000/docs
+
+# Frontend (second window)
 cd frontend
-npm install
-npm run dev                         # http://localhost:5173
+npm ci
+npm run dev                          # http://localhost:5173
 ```
+
+---
+
+# Architecture (current)
+
+```
+React + TypeScript (frontend/)  ── cookie session ──►  FastAPI (backend/)
+                                                        ├─ routers/ auth, resumes, analyses, consents (+ stateless routes in main.py)
+                                                        ├─ services/ analysis (single scoring path), resume, skill, retrieval, ATS, Gemini
+                                                        ├─ db/ SQLAlchemy models → PostgreSQL (migrations/ with Alembic)
+                                                        ├─ storage.py private resume files (storage/)
+                                                        ├─ pdf_parser/ validation + PyMuPDF/pdfplumber/pypdf + EasyOCR fallback
+                                                        ├─ preprocessing/ evidence-based skill extraction (controlled vocabulary)
+                                                        ├─ matching/ embeddings, ATS formula, skill gaps
+                                                        └─ retrieval/ FAISS index (TF-IDF fallback, crash-safe probe)
+app/streamlit_app.py = legacy demo (not maintained for new features)
+```
+
+Documentation: [API](docs/API.md) · [Database](docs/DATABASE.md) · [Security & privacy](docs/SECURITY_PRIVACY.md) · [Testing](docs/TESTING.md) · [Skill extraction evaluation](docs/SKILL_EXTRACTION_EVALUATION.md) · [Baseline audit](docs/BASELINE_AUDIT.md) · [Engineering log](docs/ENGINEERING_LOG.md) · [Changelog](CHANGELOG.md)
 
 ---
 
 # API Endpoints
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/health` | Service status (FAISS index, Gemini key) |
-| POST | `/upload_resume` | Parse a PDF resume (`?enable_ocr=true`) |
-| POST | `/analyze_resume` | Skills, ATS score, matched/missing/partial skills, explanation; optional `job_description` |
-| POST | `/rank_candidates` | Rank up to 50 resumes against one job description |
-| POST | `/resume_feedback` | Gemini AI resume coach |
-| POST | `/career_roadmap` | Gemini 30-day learning roadmap |
-
-Details: `backend/README.md`.
+See [docs/API.md](docs/API.md). Main groups: `/auth/*`, `/resumes`, `/analyses`, `/consents`, `/ai/*`, stateless `/upload_resume`, `/analyze_resume`, `/rank_candidates`, operations `/health`, `/ready`.
 
 ---
 
 # Running Tests
 
-```bash
-pip install pytest
-python -m pytest tests -q                          # unit + regression tests
-python tests/evaluate_skill_extraction.py          # skill extraction recall / precision report
+```powershell
+python -m pytest tests -q                          # backend (SQLite by default; TEST_DATABASE_URL for PostgreSQL)
+python tests\evaluate_skill_extraction.py          # skill extraction precision / recall per split
+cd frontend; npm run lint; npm run build           # frontend lint + type-check + build
 ```
 
 ---
 
-# Scoring Methodology (as implemented)
+# Scoring Methodology (as implemented, `ats-1.0`)
 
 ```text
 ATS = 0.4 × semantic similarity + 0.3 × skill overlap + 0.3 × resume quality
 ```
 
-* Semantic similarity: cosine similarity (FAISS, all-MiniLM-L6-v2) between the cleaned resume and the best-matching job.
+* Semantic similarity: cosine similarity (all-MiniLM-L6-v2) between the cleaned resume and the supplied job description or the best-matching **sample** job (FAISS). If FAISS/embeddings are unavailable, TF-IDF is used and the response says so (`retrieval_method`, `semantic_method`).
 * Skill overlap: matched job skills / all job skills × 100.
 * Resume quality: ATS component of the extraction quality report.
+* Missing or non-finite components count as 0; every component and the result are clamped to 0–100.
+* Ranking ties: ATS, then skill overlap, then semantic score, then candidate id.
 
-Skills are extracted from the **original** resume/job text (symbols such as C++, C#, .NET must survive); retrieval uses the cleaned text.
-
-See `docs/AUDIT.md` for the current audit, known discrepancies and open issues, `docs/SKILL_EXTRACTION_EVALUATION.md` for extraction quality, and `docs/ENGINEERING_LOG.md` for engineering decisions.
+The score is a decision-support signal, not a probability of being hired. Skills are extracted from the **original** text; retrieval uses the cleaned text.
 
 ---
 
 # Known Limitations
 
-* Skill vocabulary is technology-focused; non-technical resumes get few skills.
-* Company names that are also technology names (e.g. "Oracle ...") can be detected as skills.
+* Skill vocabulary is technology-focused; non-technical resumes get few skills. Skill labels used for evaluation are small and not yet human-reviewed.
+* The job dataset contains 15 technology roles only; recommendations for other fields are not meaningful.
 * Partial/related skills come from a small, hand-maintained list (`matching/skill_gap.py`) and do not change the score.
-* Semantic similarity compares whole documents; long resumes vs short job descriptions tend to score in a narrow 40-80 range.
-* Two-column PDFs may be extracted in interleaved reading order.
+* Two-column PDFs may be read in mixed order (a warning is shown).
+* Recruiter jobs, saved screenings and analytics are not implemented yet; password reset is not available.
+* FAISS on Windows has not been verified (see docs/BASELINE_AUDIT.md §7); the API falls back to TF-IDF if FAISS cannot load.
 
 ---
 
@@ -383,7 +397,9 @@ Current Capabilities:
 * Resume Quality Analysis
 * AI Resume Coaching
 * Career Roadmap Generation
-* Interactive Streamlit Dashboard
+* React application with candidate and recruiter accounts (Streamlit dashboard kept as a legacy demo)
+* Saved resumes, resume versions and analysis history (PostgreSQL)
+* Consent-gated Gemini features
 
 ---
 
@@ -400,7 +416,7 @@ Current Capabilities:
 * Multi-Language Resume Analysis
 * Docker Deployment
 * Cloud Deployment
-* User Authentication & Profiles
+* ~~User Authentication & Profiles~~ (done: accounts, roles, sessions)
 
 ---
 

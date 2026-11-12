@@ -1,5 +1,7 @@
 # TalentSync — Phase 0 Baseline Audit
 
+> **Update 2026-11-12:** Phases 1–3 have since been implemented; several BROKEN/ABSENT items below are fixed. This file records the state at commit `fd8654a`. Current status: `docs/ENGINEERING_LOG.md`.
+
 Phase 0 of `TalentSync_Master_Product_Specification.md` (§2.3, §18 Phase 0, §22).
 No application code was changed. This file and one entry in `docs/ENGINEERING_LOG.md` are the only additions.
 
