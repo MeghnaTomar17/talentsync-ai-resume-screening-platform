@@ -1,3 +1,5 @@
+> **Status note (2026-11-12):** this is the September 2026 audit, kept for history. The current verified baseline is `docs/BASELINE_AUDIT.md`; Phase progress is in `docs/ENGINEERING_LOG.md`.
+
 # TalentSync AI — Repository Audit
 
 **Date:** 30 Sep 2026  
@@ -26,7 +28,7 @@ talentsync-ai-resume-screening-platform-main/
 ├── datasets/                     jobs.csv, resumes.csv (56 MB), Resume/ (2,484 PDFs in 24 categories)
 ├── notebooks/                    data understanding, PDF parser, preprocessing experiments
 ├── sample_resume/sample.pdf      dataset IT-manager resume
-├── temp_resume.pdf               real candidate resume (git-ignored, contains PII)
+├── temp_resume.pdf               real candidate resume — was TRACKED in Git despite the ignore rule; untracked in Phase 1 (2026-11), still present in history
 ├── tests/                        NEW – pytest suite + skill-extraction evaluation
 └── docs/                         NEW – this audit, evaluation, engineering log
 ```
@@ -103,13 +105,13 @@ Before: **no tests**. Now: `tests/` with 65 pytest tests — skill normalizer, s
 
 ## 10. Git status
 
-**This folder is not a git repository** (it is a GitHub ZIP download, `-main` suffix). Branch, remote, uncommitted changes and commit history could not be inspected, so the historical commits listed in the handoff (Gemini feedback, coach, roadmap, extraction quality, Streamlit, FAISS, FastAPI, React) were verified only against the current code — all eight features exist in code.
+**[Superseded 2026-11-12 — see docs/BASELINE_AUDIT.md]** At the time of this audit the folder used was a GitHub ZIP download. Branch, remote, uncommitted changes and commit history could not be inspected, so the historical commits listed in the handoff (Gemini feedback, coach, roadmap, extraction quality, Streamlit, FAISS, FastAPI, React) were verified only against the current code — all eight features exist in code.
 **Action for the developer:** clone the real repository and copy these changes into it (or `git init` + add remote) before committing.
 
 ## 11. Environment / setup status
 
 - Root `.env.example` was missing → **added** (placeholders only). `frontend/.env.example` exists.
-- `.gitignore` correctly ignores `.env`, `.venv/`, `node_modules/`, `uploads/`, `logs/`, `temp_resume.pdf`.
+- `.gitignore` lists `.env`, `.venv/`, `node_modules/`, `uploads/`, `logs/`, `temp_resume.pdf`. **Correction (2026-11-12):** `temp_resume.pdf` had been committed before the rule existed, so it stayed tracked and was published; it was untracked in Phase 1.
 - `requirements.txt` was not installable (duplicate conflicting pins for `requests`, `python-multipart`, `uvicorn`; `fastapi==0.115.0` incompatible with the pinned `starlette==1.1.0`; `faiss-cpu` and `pytest` missing). **Fixed**: kept the `pip freeze` versions, `fastapi==0.142.2`, added `faiss-cpu`, `pytest`, Windows-only marker on `pywinpty`. Resolution verified with `uv pip compile` (Python 3.12, Windows and Linux). The pins require **Python ≥ 3.11**.
 
 ## 12. Bugs / problems found

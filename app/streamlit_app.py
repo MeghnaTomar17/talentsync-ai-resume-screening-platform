@@ -202,7 +202,8 @@ if uploaded_file is not None:
                     cleaned_resume = advanced_clean_text(resume_text)
                 
                 # Analyze via API
-                analysis_result = analyze_resume_via_api(cleaned_resume, enable_llm=False)
+                # Skills must be extracted from the original text (cleaning removes C++, C#, .NET ...)
+                analysis_result = analyze_resume_via_api(resume_text, enable_llm=False)
                 
                 if analysis_result:
                     # Use API results
@@ -267,7 +268,7 @@ if uploaded_file is not None:
                 from utils.extraction_quality import analyze_extraction_quality
                 from retrieval.faiss_retriever import retrieve_top_jobs
                 
-                skill_extraction_result = extract_skills(cleaned_resume, enable_llm=False)
+                skill_extraction_result = extract_skills(resume_text, enable_llm=False)
                 resume_skills = skill_extraction_result["extracted_skills"]
                 categorized_skills = skill_extraction_result["categorized_skills"]
                 skill_confidence = skill_extraction_result["confidence_score"]
@@ -409,33 +410,31 @@ if uploaded_file is not None:
         ats_score if 'ats_score' in locals() else skill_overlap_score
     )
 
-    with st.spinner(
-    "Generating AI Resume Feedback..."
-):
+    # LEGACY APP: Gemini receives resume content, so it only runs after the
+    # user explicitly opts in (unchecked by default). The React app is the
+    # supported interface; see docs/SECURITY_PRIVACY.md.
+    gemini_consent = st.checkbox(
+        "Send my resume text and skills to Google Gemini to generate feedback and a roadmap",
+        value=False,
+    )
+    feedback = "AI feedback was not generated: it requires your consent (checkbox above)."
+    roadmap = "Career roadmap was not generated: it requires your consent (checkbox above)."
 
-        feedback = generate_resume_feedback(
+    if gemini_consent:
+        with st.spinner("Generating AI Resume Feedback..."):
+            feedback = generate_resume_feedback(
+                resume_text,
+                resume_skills,
+                explanation["missing_skills"],
+                best_job_title
+            )
 
-            cleaned_resume,
-
-            resume_skills,
-
-            explanation["missing_skills"],
-
-            best_job_title
-        )
-
-    with st.spinner(
-    "Generating Career Roadmap..."
-):
-
-        roadmap = generate_career_roadmap(
-
-            best_job_title,
-
-            resume_skills,
-
-            explanation["missing_skills"]
-        )
+        with st.spinner("Generating Career Roadmap..."):
+            roadmap = generate_career_roadmap(
+                best_job_title,
+                resume_skills,
+                explanation["missing_skills"]
+            )
 
     # ---------------------------------------------------
     # DASHBOARD

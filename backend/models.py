@@ -30,7 +30,10 @@ ResumeUploadResponse = ResumeUploadData
 class AnalyzeResumeRequest(BaseModel):
     """Request to analyze a resume."""
     resume_text: str = Field(..., description="Extracted text from resume")
-    enable_llm: bool = Field(default=False, description="Enable LLM for enhanced skill extraction")
+    enable_llm: bool = Field(
+        default=False,
+        description="Reserved. Gemini skill extraction needs explicit user consent and is rejected by the API"
+    )
     job_description: Optional[str] = Field(
         default=None,
         description="Target job description. When omitted, the best matching job from the dataset is used"
@@ -42,6 +45,18 @@ class PartialMatch(BaseModel):
     """A job skill that is missing but has related skills in the resume."""
     skill: str
     related_skills: List[str]
+
+
+class SkillDetail(BaseModel):
+    """Evidence for one extracted skill (where it was found, not how well it is known)."""
+    skill: str
+    category: str
+    method: str = Field(description="alias, list_only, case_sensitive, context or llm")
+    section: Optional[str] = Field(default=None, description="Resume section if a heading was detected")
+    evidence: Optional[str] = Field(default=None, description="Short text snippet around the best mention")
+    evidence_type: str = Field(description="skills_list, prose or llm_suggestion")
+    mentions: int
+    aliases: List[str] = []
 
 
 class SkillInfo(BaseModel):
@@ -84,6 +99,9 @@ class AnalyzeResumeData(BaseModel):
     score_breakdown: Optional[Dict[str, Any]] = None
     explanation: List[str] = []
     job_source: str = Field(default="dataset", description="'provided' (user job description) or 'dataset' (best FAISS match)")
+    skill_details: List[SkillDetail] = []
+    extractor_version: Optional[str] = None
+    vocabulary_version: Optional[str] = None
 
 
 AnalyzeResumeResponse = AnalyzeResumeData

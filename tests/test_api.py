@@ -185,6 +185,58 @@ def test_upload_parses_pdf_and_deletes_file(tmp_path, monkeypatch):
     assert list(tmp_path.iterdir()) == []
 
 
+def _make_pdf(path, text):
+    import fitz
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((50, 60), text, fontsize=10)
+    doc.save(str(path))
+    doc.close()
+
+
+PDF_RESUME = """Ravi Kumar
+SKILLS
+C++, C#, .NET, Node.js, ASP.NET, CI/CD
+EXPERIENCE
+Sales executive at Shell India and Oracle Towers Realty.
+Built Web API services in C# and React Native apps.
+Projects, Education, Experience sections included."""
+
+
+def test_pdf_to_analysis_keeps_symbol_skills_and_rejects_traps(tmp_path, monkeypatch, fake_retrieval):
+    # Regression: symbol skills were destroyed when the client sent cleaned text,
+    # and company names (Shell, Oracle) were reported as skills.
+    monkeypatch.setattr(main.resume_service, "upload_dir", tmp_path)
+    pdf_path = tmp_path / "resume.pdf"
+    _make_pdf(pdf_path, PDF_RESUME)
+    with open(pdf_path, "rb") as pdf:
+        upload = client.post("/upload_resume?enable_ocr=false", files={"file": ("resume.pdf", pdf, "application/pdf")})
+    assert upload.status_code == 200
+    resume_text = upload.json()["data"]["resume_text"]
+
+    response = client.post("/analyze_resume", json={"resume_text": resume_text})
+    assert response.status_code == 200
+    data = response.json()["data"]
+    skills = set(data["extracted_skills"])
+    assert {"C++", "C#", ".NET", "Node.js", "ASP.NET", "CI/CD", "Web API", "React Native"} <= skills
+    assert not {"Shell Scripting", "Oracle Database", "React"} & skills
+    assert data["extractor_version"] and data["vocabulary_version"]
+    by_skill = {d["skill"]: d for d in data["skill_details"]}
+    assert by_skill["C++"]["section"] == "skills"
+    assert "C++" in by_skill["C++"]["evidence"]
+
+
+def test_llm_skill_extraction_is_rejected_without_consent(fake_retrieval):
+    response = client.post("/analyze_resume", json={"resume_text": RESUME, "enable_llm": True})
+    assert response.status_code == 400
+    assert "consent" in response.json()["message"]
+    response = client.post("/rank_candidates", json={
+        "job_description": JOB, "enable_llm": True,
+        "candidates": [{"candidate_id": "a", "resume_text": RESUME}],
+    })
+    assert response.status_code == 400
+
+
 @pytest.mark.skipif(
     not (ROOT / "faiss_index" / "job_index.faiss").exists(),
     reason="FAISS index not built",

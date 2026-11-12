@@ -141,3 +141,40 @@ Read the full codebase against the spec; installed `requirements.txt` in a clean
 
 **Next**  
 Phase 1 plan in `docs/BASELINE_AUDIT.md` §15, awaiting owner approval.
+
+---
+
+## 2026-11-12 — Phase 1: resume extraction reliability
+
+**Problem**  
+Phase 0 reproduced false positives from ambiguous words (Apache inside "Apache Spark", Shell/Oracle/Nest company names, transformers, flask, `5 ml`, "Excel at", Spring → Spring Boot, React from React Native), Go missed in prose, no evidence or version for extracted skills, Gemini extraction enabled by default in the convenience functions, the legacy Streamlit path extracting from cleaned text, and a real resume tracked in the public repository and used in evaluation.
+
+**Cause**  
+1. Ambiguous aliases had only two controls (list-only, case-sensitive); most were plain case-insensitive aliases.  
+2. Pattern-based candidates (bullets, capitalised words, word + version) bypassed the ambiguity controls whenever the candidate happened to be a vocabulary word.  
+3. No overlap handling, so a shorter alias inside a longer one produced a second skill.  
+4. The alias "spring" was mapped to Spring Boot.  
+5. `extract_skills()` defaulted to `enable_llm=True`.
+
+**Investigation**  
+Built a labelled set with dev/validation/test splits (37 resumes, unreviewed drafts) and measured the unchanged extractor first (baseline in `docs/SKILL_EXTRACTION_EVALUATION.md`). Rules were designed on dev, checked on validation, and the test split was measured at the end.
+
+**Solution**  
+- `preprocessing/regex_skill_extractor.py` rewritten around one function, `find_skill_mentions()`: unambiguous aliases + list-only + case-sensitive + new context-checked aliases, longest-match overlap resolution, evidence snippets, simple line-start section detection. `extract_skills_with_regex()` / `extract_skills_with_confidence()` keep their signatures.
+- `preprocessing/skill_normalizer.py`: `CONTEXT_ALIASES`, `CONTEXT_ALLOWED_FOLLOWERS`, more list-only/case-sensitive aliases, new aliases, new canonical *Spring Framework*, `VOCABULARY_VERSION`.
+- `preprocessing/skill_extraction_pipeline.py`: returns `skill_details`, `extractor_version`, `vocabulary_version`; LLM off by default; LLM suggestions limited to the vocabulary.
+- API: `/analyze_resume` returns the new fields (additive); `enable_llm=true` is rejected with HTTP 400 on `/analyze_resume` and `/rank_candidates`.
+- Streamlit (legacy, minimal): extracts from original text; Gemini only after an unchecked-by-default consent checkbox.
+- `temp_resume.pdf` untracked (`git rm --cached`); it remains in Git history (removing it from history requires a force-push — owner decision).
+
+**Why this solution**  
+Precision first, explainable rules, no new libraries or models, no change to ATS weights, routes or the React flow. A rule is only added with a regression test.
+
+**Files changed**  
+`preprocessing/regex_skill_extractor.py`, `preprocessing/skill_normalizer.py`, `preprocessing/skill_categorizer.py`, `preprocessing/skill_extraction_pipeline.py`, `matching/skill_gap.py`, `backend/services/skill_service.py`, `backend/models.py`, `backend/main.py`, `app/streamlit_app.py`, `frontend/src/types/api.ts`, `tests/data/skill_labels.json` (new), `tests/evaluate_skill_extraction.py`, `tests/test_skill_extraction.py`, `tests/test_skill_normalizer.py`, `tests/test_api.py`, `tests/skill_extraction_cases.py` (removed; data moved to JSON), `temp_resume.pdf` (untracked), docs.
+
+**Tests**  
+`python -m pytest tests -q` → 110 passed (Linux, Python 3.12). Held-out test split: micro precision 98.7 %, recall 100 %, F1 99.3 % (17 resumes, unreviewed labels). `npm run build`, `npm run lint` pass.
+
+**Result / limitations**  
+See `docs/SKILL_EXTRACTION_EVALUATION.md` (v2). Remaining held-out error: "AWS Entry Level Welder" → AWS.

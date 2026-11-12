@@ -30,7 +30,7 @@ RELATED_SKILL_GROUPS = [
     {"React", "Angular", "AngularJS", "Vue.js", "Svelte", "Next.js"},
     {"JavaScript", "TypeScript"},
     {".NET", "ASP.NET", "C#"},
-    {"Java", "Spring Boot"},
+    {"Java", "Spring Boot", "Spring Framework"},
     {"TensorFlow", "PyTorch", "Keras"},
     {"Machine Learning", "Deep Learning"},
     {"scikit-learn", "XGBoost", "LightGBM", "CatBoost"},

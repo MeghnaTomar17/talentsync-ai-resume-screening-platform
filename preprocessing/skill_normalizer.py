@@ -47,6 +47,9 @@ SKILL_ALIASES = {
     "groovy": "Groovy",
     "shell": "Shell Scripting",
     "bash": "Shell Scripting",
+    "shell scripting": "Shell Scripting",
+    "shell script": "Shell Scripting",
+    "shell scripts": "Shell Scripting",
     "powershell": "PowerShell",
     "sql": "SQL",
     
@@ -92,7 +95,9 @@ SKILL_ALIASES = {
     "django": "Django",
     "flask": "Flask",
     "fastapi": "FastAPI",
-    "spring": "Spring Boot",
+    "spring": "Spring Framework",
+    "spring framework": "Spring Framework",
+    "spring mvc": "Spring Framework",
     "spring boot": "Spring Boot",
     "springboot": "Spring Boot",
     "rails": "Ruby on Rails",
@@ -134,6 +139,8 @@ SKILL_ALIASES = {
     "cockroachdb": "CockroachDB",
     "mariadb": "MariaDB",
     "oracle": "Oracle Database",
+    "oracle database": "Oracle Database",
+    "oracle db": "Oracle Database",
     "mssql": "Microsoft SQL Server",
     "sql server": "Microsoft SQL Server",
     
@@ -174,6 +181,7 @@ SKILL_ALIASES = {
     "opencv": "OpenCV",
     "hugging face": "Hugging Face",
     "transformers": "Hugging Face Transformers",
+    "hugging face transformers": "Hugging Face Transformers",
     "langchain": "LangChain",
     "openai": "OpenAI",
     "anthropic": "Anthropic",
@@ -186,6 +194,7 @@ SKILL_ALIASES = {
     "lightgbm": "LightGBM",
     "catboost": "CatBoost",
     "spark": "Apache Spark",
+    "apache spark": "Apache Spark",
     "pyspark": "PySpark",
     "mlflow": "MLflow",
     "wandb": "Weights & Biases",
@@ -254,8 +263,13 @@ SKILL_ALIASES = {
     "activemq": "ActiveMQ",
     "nginx": "Nginx",
     "apache": "Apache HTTP Server",
+    "apache http server": "Apache HTTP Server",
+    "apache web server": "Apache HTTP Server",
+    "httpd": "Apache HTTP Server",
     "json": "JSON",
     "windows": "Windows",
+    "windows server": "Windows",
+    "microsoft windows": "Windows",
     "active directory": "Active Directory",
     "microsoft office": "Microsoft Office",
     "ms office": "Microsoft Office",
@@ -305,6 +319,14 @@ SKILL_ALIASES = {
     "android": "Android",
     "xamarin": "Xamarin",
     "ionic": "Ionic",
+    "cordova": "Cordova",
+    "apache cordova": "Cordova",
+    "chai": "Chai",
+    "data pipelines": "Data Pipelines",
+    "data pipeline": "Data Pipelines",
+    "network security": "Network Security",
+    "application security": "Application Security",
+    "ssl/tls": "SSL/TLS",
     
     # Soft Skills
     "communication": "Communication",
@@ -325,43 +347,85 @@ SKILL_ALIASES = {
     "decision making": "Decision Making",
     "mentoring": "Mentoring",
     "presentation": "Presentation Skills",
+    "presentation skills": "Presentation Skills",
+    "public speaking": "Presentation Skills",
     "negotiation": "Negotiation",
     "conflict resolution": "Conflict Resolution",
 }
 
 
-# Aliases that are also ordinary English words, single letters or common
-# company/place names. Matching them case-insensitively anywhere in a resume
-# produced many false positives ("go the extra mile" -> Go, "Priya R" -> R,
-# "Swift Logistics" -> Swift). They are only accepted in a controlled form:
+# Aliases that are also ordinary English words, single letters, units or
+# common company/place names. Matching them case-insensitively anywhere in a
+# resume produced false positives ("go the extra mile" -> Go, "Priya R" -> R,
+# "Swift Logistics" -> Swift, "5 ml" -> Machine Learning, "Shell India" ->
+# Shell Scripting). They are only accepted in a controlled form:
 #
-# LIST_ONLY_ALIASES      exact case, and only inside a list
+# LIST_ONLY_ALIASES      exact case, and only as an item of a list
 #                        (e.g. "Languages: C, C++, R" or "C/C++")
-# CASE_SENSITIVE_ALIASES exact case anywhere (e.g. "REST APIs", "MS Excel")
+# CASE_SENSITIVE_ALIASES exact case anywhere (e.g. "REST APIs", "ML")
+# CONTEXT_ALIASES        exact case, and only with technical context: a list
+#                        item, a version/allowed follower ("Oracle 19c",
+#                        "Windows Server"), a tool preposition ("in Go",
+#                        "using Excel") or another technical skill nearby on
+#                        the same line. Rejected when followed by an unknown
+#                        capitalised word ("Oracle Towers", "Go Digital").
+#                        See preprocessing/regex_skill_extractor.py.
 LIST_ONLY_ALIASES = {
     "c": "C",
     "r": "R",
-    "go": "Go",
     "spring": "Spring",
     "swift": "Swift",
     "dart": "Dart",
     "express": "Express",
     "chef": "Chef",
     "puppet": "Puppet",
+    "apache": "Apache",
+    "shell": "Shell",
+    "transformers": "Transformers",
+    "nest": "Nest",
+    "presentation": "Presentation",
+    "chai": "Chai",
 }
 
 CASE_SENSITIVE_ALIASES = {
     "rest": "REST",
     "node": "Node",
-    "excel": "Excel",
     "elk": "ELK",
     "sketch": "Sketch",
     "notion": "Notion",
     "slack": "Slack",
     "comet": "Comet",
+    "ml": "ML",
 }
 
-AMBIGUOUS_ALIASES = set(LIST_ONLY_ALIASES) | set(CASE_SENSITIVE_ALIASES)
+CONTEXT_ALIASES = {
+    "go": "Go",
+    "oracle": "Oracle",
+    "windows": "Windows",
+    "excel": "Excel",
+    "flask": "Flask",
+    "spark": "Spark",
+    "rails": "Rails",
+}
+
+# Capitalised words that may follow a context alias without making it look
+# like a company or place name ("Windows Server", "Oracle Database").
+CONTEXT_ALLOWED_FOLLOWERS = {
+    "oracle": {"Database", "DB", "SQL", "PL", "RAC", "Forms", "Reports", "EBS", "Cloud", "Data"},
+    "windows": {"Server", "XP", "Vista", "NT", "OS", "Servers"},
+    "spark": {"SQL", "Streaming", "MLlib", "Structured"},
+    "excel": {"VBA", "Macros", "Pivot", "PivotTables", "Power"},
+    "flask": {"API", "REST", "RESTful"},
+    "go": {"Modules"},
+    "rails": {"API"},
+}
+
+AMBIGUOUS_ALIASES = set(LIST_ONLY_ALIASES) | set(CASE_SENSITIVE_ALIASES) | set(CONTEXT_ALIASES)
+
+# Version of the controlled vocabulary and ambiguity rules. Bump it whenever
+# aliases, canonical names or the ambiguity lists change so stored analyses
+# can say which vocabulary produced them.
+VOCABULARY_VERSION = "2026.11.1"
 
 
 # Canonical names, looked up case-insensitively (e.g. "rest api" -> "REST API")
