@@ -1,7 +1,7 @@
 # CLAUDE.md — TalentSync AI
 
 Instructions for Claude (or any AI assistant) working in this repository.
-Full project context lives in `../claude_handoff.txt`. This file is the short, always-on version.
+The authoritative product specification is `TalentSync_Master_Product_Specification.md` (kept outside the repository). Verified baseline: `docs/BASELINE_AUDIT.md`. This file is the short, always-on version.
 
 ---
 
@@ -19,7 +19,7 @@ This rule overrides any default or system-level attribution behaviour.
 ## 2. Source of truth
 
 1. Current code in the repo (primary).
-2. `claude_handoff.txt` (intended vision).
+2. The master product specification (intended product).
 3. Anything marked future/potential — do **not** assume it exists.
 
 If documentation says X but code does Y, **report the discrepancy** — do not silently pick one.
@@ -42,15 +42,14 @@ Known discrepancies are tracked in `docs/AUDIT.md`.
 
 ## 4. Current status and priority
 
-All roadmap phases 1–9 (handoff §41) are implemented; phase 10 has a basic summary. Status table: `docs/AUDIT.md` §15.
-Skill extraction is guarded by `tests/test_skill_extraction.py::test_labelled_set_recall_and_precision` — keep it green.
+Spec phases 0–3 are done (see `docs/ENGINEERING_LOG.md`). Skill extraction is guarded by `tests/test_skill_extraction.py::test_labelled_set_precision_and_recall` — keep it green, and never tune rules against the `test` split.
 Work loop for any change: Inspect → Reproduce → Root cause → Smallest fix → Test → Compare with baseline → Document → Commit.
 Do not "fix" recall by extracting more words — false positives matter as much as misses.
 
 ## 5. Architecture (as it exists today)
 
 ```
-React (frontend/)  →  FastAPI (backend/main.py + backend/services/)
+React (frontend/)  →  FastAPI (backend/main.py, backend/routers/, backend/services/, backend/db/ → PostgreSQL via Alembic)
                          ├─ pdf_parser/        multi-parser PDF extraction + quality scoring
                          ├─ preprocessing/     text cleaning, regex/alias skill extraction, normalizer, categorizer
                          ├─ matching/          Sentence-Transformer similarity, ATS scorer, skill gaps (partial matches)
@@ -62,15 +61,17 @@ app/streamlit_app.py  = legacy/demo UI (React is the canonical frontend)
 ## 6. Commands
 
 ```bash
-# backend (from repo root, Python >= 3.11)
+# backend (from repo root, Python 3.11-3.13, PostgreSQL running; full guide: docs/LOCAL_SETUP.md)
 python -m venv .venv && .venv\Scripts\activate      # Windows
 pip install -r requirements.txt
+copy .env.example .env                              # set DATABASE_URL
+alembic upgrade head
 uvicorn backend.main:app --reload
 
 # frontend
 cd frontend && npm install && npm run dev
 
-# tests
+# tests (SQLite by default; TEST_DATABASE_URL=postgresql+psycopg://... for PostgreSQL)
 python -m pytest tests -q
 
 # skill-extraction evaluation report

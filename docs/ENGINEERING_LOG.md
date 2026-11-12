@@ -203,3 +203,33 @@ A text file renamed `.pdf` or a blank PDF returned HTTP 200 "Resume parsed succe
 
 **Not verified**  
 The FAISS probe on Windows (needs the owner's machine); OCR on a real scanned resume; parser time limits (not implemented — page limits only).
+
+---
+
+## 2026-11-12 — Phase 3: database foundation and authentication
+
+**Problem**  
+No accounts, no persistence (resume text and results lived in browser `sessionStorage`), UI-only sign-in, no ownership or role checks, no consent records, and the Coach/Roadmap pages sent resume data to Gemini as soon as they opened.
+
+**Decisions**  
+- ORM/migrations: SQLAlchemy 2.0 + Alembic (no ORM existed; these are the standard FastAPI pairing). Driver: psycopg 3 (binary wheels for Windows). PostgreSQL is the target; SQLite is used only by tests, built from the same migrations.
+- Sessions: random token in an HttpOnly SameSite=Lax cookie, SHA-256 hash stored server-side (revocable, nothing in `localStorage`); CSRF defence via a required `X-Requested-With` header plus explicit CORS origins.
+- Passwords: Argon2id via `argon2-cffi` (already a pinned dependency).
+- Files: private local storage with generated keys (`backend/storage.py`), swappable later.
+- Profile tables were not added: `display_name`/`organization` live on `users` (smallest schema that covers Phase 3; recruiter profile and job tables come with Phase 5).
+- Consent was implemented and enforced server-side now (rather than in Phase 6) because persisting consent is a Phase 3 task and the old pages sent data without it; Phase 6 refines the AI features themselves.
+- Existing stateless routes were kept for compatibility but now require sign-in (`/rank_candidates` recruiter only; `/resume_feedback` and `/career_roadmap` candidate + consent).
+
+**Solution (files)**  
+`backend/db/` (session, models), `migrations/` + `alembic.ini` (revision 0001), `backend/core/security.py`, `backend/auth.py`, `backend/storage.py`, `backend/container.py` (shared service instances), `backend/routers/{auth,resumes,analyses,consents}.py`, `backend/main.py` (routers, CSRF middleware, auth on legacy routes, database readiness), `backend/models.py` (API schemas), `backend/core/{config,exceptions}.py`, `requirements.txt` (SQLAlchemy 2.0.55, alembic 1.20.1, psycopg 3.3.6), `.env.example`, `.gitignore` (`storage/`).  
+Frontend: cookie-based API client, `useAuth`, `RequireAuth` route guard, real sign-in/registration (role choice), password-reset page marked unavailable, role-based navigation, working mobile menu and profile menu with sign-out (inert notification button removed, hard-coded name removed), resume library (versions, extracted text, delete with confirmation), analysis history, analysis page loaded from the API (with skill evidence), consent panel, Coach/Roadmap on demand, Account & Privacy (consents, sign out everywhere, delete account). `store/resumeStore.ts` and `hooks/useAuthForm.ts` removed. Mutations are no longer retried automatically.
+
+**Tests**  
+- New: `tests/test_auth.py` (18 cases), `tests/test_persistence.py` (19 cases). Existing API tests now run as signed-in users.
+- `python -m pytest tests -q` → **179 passed** on SQLite and **179 passed** on PostgreSQL 16 (`TEST_DATABASE_URL`), Linux, Python 3.12.
+- Alembic on PostgreSQL 16: `upgrade head` → `downgrade base` → `upgrade head` succeeded; `test_models_match_the_migrations` confirms no drift.
+- `npm run lint` (no findings), `npm run build` (tsc + vite) pass.
+- Browser journey (Playwright, Chromium, real backend on PostgreSQL + Vite dev server; script `frontend/e2e/journey.cjs`): protected route redirects to sign-in → register candidate → upload `sample.pdf` → saved analysis opens and survives reload → history lists it → Coach shows consent, **0 AI requests before consent** → after consent one request (502 without a key, shown as an error) → consent withdrawn → resume deleted, history empty → 390 px width: no horizontal overflow, navigation opens → sign-out, protected page redirects → recruiter sees only Overview/Screening/Account and is blocked from candidate pages.
+
+**Known limitations / not done**  
+No password reset or email verification; rate limits are per process; no retention schedule; backup/restore not drilled; recruiter jobs/screening persistence (Phase 5); frontend unit tests (Phase 4); Streamlit legacy app cannot use the authenticated API and falls back to local processing; Windows setup not executed by us.
