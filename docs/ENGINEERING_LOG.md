@@ -119,3 +119,25 @@ fix: pass missing skills to coach and report Gemini failures as errors
 feat: add JD input, score explanation and candidate ranking pages
 docs: update README and backend API docs
 ```
+
+---
+
+## 2026-11-12 — Phase 0: verified baseline audit (master specification)
+
+**Problem**  
+The new master specification (`TalentSync_Master_Product_Specification.md`) requires a verified baseline before any further change; earlier docs mixed verified and assumed status, and a Windows FAISS crash had blocked full runtime verification.
+
+**Investigation**  
+Read the full codebase against the spec; installed `requirements.txt` in a clean Python 3.12 Linux environment; ran the backend suite, the skill-extraction evaluation, live API probes (real/fake/blank PDF, empty text, 51-candidate batch, `enable_llm`, Gemini without key, foreign CORS origin), a FAISS index integrity check, and the frontend build and lint.
+
+**Result**  
+- `python -m pytest tests -q`: 65 passed, 0 failed, 0 skipped (Linux, Py 3.12). Labelled extraction set: 74 TP / 1 FP / 0 FN (reproduced).
+- `npm run build` and `npm run lint`: pass (single 758 kB chunk warning).
+- FAISS index is consistent (2,277 × 384, normalised, matches metadata and `jobs.csv`); no crash on Linux. Windows crash not reproducible here; diagnostic commands added to the audit. The TF-IDF fallback cannot catch a native crash because `faiss` is imported at backend start-up.
+- Main gaps found: a real resume (`temp_resume.pdf`) is tracked in the public repo; failed/empty PDF parses return HTTP 200 success; Gemini is called without consent (Coach/Roadmap pages, `enable_llm`); 422 responses and logs echo request bodies; CORS reflects any origin with credentials; several verified skill false positives (Apache, Shell, Spring→Spring Boot, `ml`, Excel, Windows…).
+
+**Files changed**  
+`docs/BASELINE_AUDIT.md` (new), `docs/ENGINEERING_LOG.md` (this entry). No application code, tests, dependencies or configuration changed.
+
+**Next**  
+Phase 1 plan in `docs/BASELINE_AUDIT.md` §15, awaiting owner approval.
