@@ -54,6 +54,30 @@ class MissingResourceError(TalentSyncError):
     code = "not_found"
 
 
+class AuthenticationError(TalentSyncError):
+    status_code = 401
+    message = "Sign in to continue"
+    code = "not_authenticated"
+
+
+class PermissionDeniedError(TalentSyncError):
+    status_code = 403
+    message = "You do not have permission to do this"
+    code = "forbidden"
+
+
+class ConflictError(TalentSyncError):
+    status_code = 409
+    message = "Conflict"
+    code = "conflict"
+
+
+class RateLimitError(TalentSyncError):
+    status_code = 429
+    message = "Too many requests. Wait a minute and try again."
+    code = "rate_limited"
+
+
 def _safe_validation_errors(errors) -> list:
     """
     Validation errors without the submitted values.

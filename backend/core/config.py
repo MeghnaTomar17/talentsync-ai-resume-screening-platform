@@ -57,6 +57,30 @@ class Settings(BaseSettings):
     log_backup_count: int = 5
     default_job_match_count: int = 5
 
+    # Database (PostgreSQL in development and production; SQLite only for tests).
+    # Example: postgresql+psycopg://talentsync:CHANGE_ME@localhost:5432/talentsync
+    database_url: str = "postgresql+psycopg://talentsync:talentsync@localhost:5432/talentsync"
+
+    # Private resume file storage (never served publicly)
+    storage_dir: str = "storage"
+
+    # Sessions (HttpOnly cookie holding a random token; only its hash is stored)
+    session_cookie_name: str = "ts_session"
+    session_ttl_hours: int = 12
+    # Set to true whenever the site is served over HTTPS (always in production)
+    session_cookie_secure: bool = False
+    password_min_length: int = 10
+
+    # Version of the Gemini data-use notice shown in the consent dialog
+    consent_policy_version: str = "2026-11-12"
+
+    # Simple per-process rate limits (requests per minute)
+    rate_limit_login_per_minute: int = 10
+    rate_limit_register_per_minute: int = 5
+    rate_limit_upload_per_minute: int = 20
+    rate_limit_analysis_per_minute: int = 30
+    rate_limit_ai_per_minute: int = 10
+
     # Upload limits (see pdf_parser/pdf_inspector.py)
     max_upload_mb: int = 5
     max_pdf_pages: int = 10
@@ -86,6 +110,10 @@ class Settings(BaseSettings):
     @property
     def jobs_path(self) -> Path:
         return Path(self.jobs_dataset_path)
+
+    @property
+    def storage_path(self) -> Path:
+        return Path(self.storage_dir)
 
     @property
     def max_upload_bytes(self) -> int:

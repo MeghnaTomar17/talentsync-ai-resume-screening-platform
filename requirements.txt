@@ -7,6 +7,13 @@ pypdf==5.3.0
 easyocr==1.7.2
 # Vector search (imported by retrieval/faiss_retriever.py)
 faiss-cpu==1.15.1
+# Database (PostgreSQL) and migrations
+SQLAlchemy==2.0.55
+alembic==1.20.1
+psycopg[binary]==3.3.6
+psycopg-binary==3.3.6
+Mako==1.4.3
+greenlet==3.5.6
 # Tests
 pytest==9.1.1
 annotated-doc==0.0.4

@@ -1,3 +1,5 @@
+> **Note (2026-11-12):** parts of this file describe the API before authentication and persistence were added. The current reference is [`docs/API.md`](../docs/API.md) and the generated schema at `/docs`.
+
 # TalentSync Backend API
 
 Production-ready FastAPI backend for the TalentSync AI resume screening platform.

@@ -11,14 +11,12 @@ import pytest
 pytest.importorskip("fastapi")
 
 import fitz
-from fastapi.testclient import TestClient
 
 import backend.main as main
 from backend.core.config import settings
 from backend.services.retrieval_service import RetrievalService
 from matching.ats_scorer import SCORING_VERSION, bounded_component, calculate_final_ats_score
 
-client = TestClient(main.app)
 
 LONG_TEXT = "Python developer with Docker and PostgreSQL experience. " * 30
 
@@ -39,7 +37,7 @@ def pdf_bytes(pages=1, text=LONG_TEXT, encrypt=False, image_only=False):
     return data
 
 
-def upload(content, name="resume.pdf", ocr=False):
+def upload(client, content, name="resume.pdf", ocr=False):
     return client.post(
         f"/upload_resume?enable_ocr={'true' if ocr else 'false'}",
         files={"file": (name, content, "application/pdf")},
@@ -55,63 +53,63 @@ def upload(content, name="resume.pdf", ocr=False):
     (b"hello, I am a text file renamed to pdf", 415, "not_a_pdf"),
     (b"%PDF-1.7\n this is not really a pdf", 400, "pdf_corrupted"),
 ])
-def test_invalid_files_are_rejected_with_codes(content, status, code):
-    response = upload(content)
+def test_invalid_files_are_rejected_with_codes(client, content, status, code):
+    response = upload(client, content)
     assert response.status_code == status
     body = response.json()
     assert body["success"] is False
     assert body["error_code"] == code
 
 
-def test_encrypted_pdf_is_rejected():
-    response = upload(pdf_bytes(encrypt=True))
+def test_encrypted_pdf_is_rejected(client):
+    response = upload(client, pdf_bytes(encrypt=True))
     assert response.status_code == 400
     assert response.json()["error_code"] == "pdf_encrypted"
 
 
-def test_too_many_pages_is_rejected():
-    response = upload(pdf_bytes(pages=settings.max_pdf_pages + 1))
+def test_too_many_pages_is_rejected(client):
+    response = upload(client, pdf_bytes(pages=settings.max_pdf_pages + 1))
     assert response.status_code == 400
     assert response.json()["error_code"] == "pdf_too_many_pages"
 
 
-def test_oversized_file_is_rejected(monkeypatch):
+def test_oversized_file_is_rejected(client, monkeypatch):
     monkeypatch.setattr(settings, "max_upload_mb", 0)
-    response = upload(pdf_bytes())
+    response = upload(client, pdf_bytes())
     assert response.status_code == 413
     assert response.json()["error_code"] == "file_too_large"
 
 
-def test_extension_is_only_a_hint():
+def test_extension_is_only_a_hint(client):
     # A real PDF with a wrong extension is accepted; a fake .pdf is not
-    assert upload(pdf_bytes(), name="resume.bin").status_code == 200
-    assert upload(b"not a pdf", name="resume.pdf").status_code == 415
+    assert upload(client, pdf_bytes(), name="resume.bin").status_code == 200
+    assert upload(client, b"not a pdf", name="resume.pdf").status_code == 415
 
 
 # ------------------------------------------------------------------
 # Extraction failures are not reported as success
 # ------------------------------------------------------------------
 
-def test_blank_pdf_returns_no_text_error():
-    response = upload(pdf_bytes(text=""))
+def test_blank_pdf_returns_no_text_error(client):
+    response = upload(client, pdf_bytes(text=""))
     assert response.status_code == 422
     body = response.json()
     assert body["success"] is False
     assert body["error_code"] == "pdf_no_text"
 
 
-def test_scanned_pdf_without_ocr_explains_the_problem():
-    response = upload(pdf_bytes(image_only=True), ocr=False)
+def test_scanned_pdf_without_ocr_explains_the_problem(client):
+    response = upload(client, pdf_bytes(image_only=True), ocr=False)
     assert response.status_code == 422
     assert "scanned" in response.json()["message"]
 
 
-def test_scanned_pdf_with_failing_ocr_is_an_error(monkeypatch):
+def test_scanned_pdf_with_failing_ocr_is_an_error(client, monkeypatch):
     from pdf_parser import extraction_pipeline
     monkeypatch.setattr(extraction_pipeline.ExtractionPipeline, "__init__",
                         _pipeline_with_fake_ocr(lambda path, max_pages=None: {
                             "text": "", "parser": "easyocr", "success": False, "ocr_used": True}))
-    response = upload(pdf_bytes(image_only=True), ocr=True)
+    response = upload(client, pdf_bytes(image_only=True), ocr=True)
     assert response.status_code == 422
     assert "OCR" in response.json()["message"]
 
@@ -125,8 +123,8 @@ def _pipeline_with_fake_ocr(fake):
     return init
 
 
-def test_good_pdf_metadata_is_structured():
-    response = upload(pdf_bytes(pages=2))
+def test_good_pdf_metadata_is_structured(client):
+    response = upload(client, pdf_bytes(pages=2))
     assert response.status_code == 200
     meta = response.json()["data"]["extraction_metadata"]
     for key in ("parser_used", "page_count", "word_count", "character_count", "ocr_used",
@@ -136,12 +134,12 @@ def test_good_pdf_metadata_is_structured():
     assert meta["extraction_status"] == "ok"
 
 
-def test_partially_scanned_pdf_warns():
+def test_partially_scanned_pdf_warns(client):
     doc = fitz.open()
     doc.new_page().insert_textbox(fitz.Rect(40, 40, 560, 800), LONG_TEXT, fontsize=9)
     doc.new_page().draw_rect(fitz.Rect(50, 50, 300, 300), fill=(0.5, 0.5, 0.5))
     content = doc.tobytes()
-    response = upload(content)
+    response = upload(client, content)
     assert response.status_code == 200
     meta = response.json()["data"]["extraction_metadata"]
     assert meta["pages_without_text"] == [2]
@@ -150,9 +148,9 @@ def test_partially_scanned_pdf_warns():
     assert meta["recommendations"]
 
 
-def test_uploaded_file_is_deleted_even_when_parsing_fails(tmp_path, monkeypatch):
+def test_uploaded_file_is_deleted_even_when_parsing_fails(client, tmp_path, monkeypatch):
     monkeypatch.setattr(main.resume_service, "upload_dir", tmp_path)
-    upload(pdf_bytes(text=""))
+    upload(client, pdf_bytes(text=""))
     assert list(tmp_path.iterdir()) == []
 
 
@@ -241,23 +239,23 @@ def test_scores_are_clamped():
     assert calculate_final_ats_score(-10, -10, -10) == 0.0
 
 
-def test_ranking_ties_are_deterministic(monkeypatch):
+def test_ranking_ties_are_deterministic(recruiter_client, monkeypatch):
     monkeypatch.setattr(main.retrieval_service, "score_job_description_with_method", lambda r, j: (50.0, "tfidf"))
     same = "Skills: Python, Docker. Experience with Python projects and education."
     body = {"job_description": "Python and Docker developer", "candidates": [
         {"candidate_id": "zeta", "resume_text": same},
         {"candidate_id": "alpha", "resume_text": same},
     ]}
-    first = client.post("/rank_candidates", json=body).json()["data"]
+    first = recruiter_client.post("/rank_candidates", json=body).json()["data"]
     body["candidates"].reverse()
-    second = client.post("/rank_candidates", json=body).json()["data"]
+    second = recruiter_client.post("/rank_candidates", json=body).json()["data"]
     assert [c["candidate_id"] for c in first["candidates"]] == ["alpha", "zeta"]
     assert [c["candidate_id"] for c in second["candidates"]] == ["alpha", "zeta"]
     assert first["scoring_version"] == SCORING_VERSION
     assert first["semantic_method"] == "tfidf"
 
 
-def test_analysis_reports_versions_and_sample_data_label(monkeypatch):
+def test_analysis_reports_versions_and_sample_data_label(client, monkeypatch):
     monkeypatch.setattr(main.retrieval_service, "retrieve_jobs", lambda text, k=5: [{
         "job_title": "Django Developer", "job_description": "Django and Python", "cleaned_description": "",
         "semantic_score": 60.0, "index": 0, "retrieval_method": "tfidf"}])
@@ -272,7 +270,7 @@ def test_analysis_reports_versions_and_sample_data_label(monkeypatch):
     assert total == pytest.approx(data["ats_score"], abs=0.02)
 
 
-def test_job_description_skills_are_extracted_from_original_text(monkeypatch):
+def test_job_description_skills_are_extracted_from_original_text(client, monkeypatch):
     monkeypatch.setattr(main.retrieval_service, "retrieve_jobs", lambda text, k=5: [])
     monkeypatch.setattr(main.retrieval_service, "score_job_description_with_method", lambda r, j: (40.0, "embedding"))
     data = client.post("/analyze_resume", json={
@@ -287,16 +285,16 @@ def test_job_description_skills_are_extracted_from_original_text(monkeypatch):
 # Safe error responses and CORS
 # ------------------------------------------------------------------
 
-def test_validation_errors_do_not_echo_resume_text(caplog):
+def test_validation_errors_do_not_echo_resume_text(recruiter_client, caplog):
     secret = "Jane Secret Candidate 555-0100"
     candidates = [{"candidate_id": str(i), "resume_text": secret} for i in range(51)]
-    response = client.post("/rank_candidates", json={"job_description": "x", "candidates": candidates})
+    response = recruiter_client.post("/rank_candidates", json={"job_description": "x", "candidates": candidates})
     assert response.status_code == 422
     assert secret not in response.text
     assert response.json()["error_code"] == "validation_error"
 
 
-def test_cors_rejects_unknown_origins():
+def test_cors_rejects_unknown_origins(client):
     response = client.options("/analyze_resume", headers={
         "Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
     assert response.headers.get("access-control-allow-origin") != "https://evil.example"

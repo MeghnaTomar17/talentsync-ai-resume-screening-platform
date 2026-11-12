@@ -14,7 +14,6 @@ pytest.importorskip("fastapi")
 pytest.importorskip("faiss")
 pytest.importorskip("sentence_transformers")
 
-from fastapi.testclient import TestClient
 
 import backend.main as main
 from backend.services import feedback_service as feedback_module
@@ -22,7 +21,6 @@ from backend.services import roadmap_service as roadmap_module
 from matching.ats_scorer import calculate_final_ats_score
 
 ROOT = Path(__file__).resolve().parent.parent
-client = TestClient(main.app)
 
 RESUME = """Skills: Python, FastAPI, MySQL, Docker, Git
 Experience: built REST APIs with FastAPI and MySQL, deployed with Docker.
@@ -46,13 +44,13 @@ def fake_retrieval(monkeypatch):
     monkeypatch.setattr(main.retrieval_service, "score_job_description_with_method", lambda resume, jd: (65.0, "embedding"))
 
 
-def test_health_is_liveness_only():
+def test_health_is_liveness_only(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["data"]["status"] == "alive"
 
 
-def test_ready_reports_dependency_states():
+def test_ready_reports_dependency_states(client):
     response = client.get("/ready")
     assert response.status_code == 200
     checks = response.json()["data"]["checks"]
@@ -60,13 +58,13 @@ def test_ready_reports_dependency_states():
     assert checks["gemini"] in {"configured", "not_configured"}
 
 
-def test_analyze_rejects_empty_resume():
+def test_analyze_rejects_empty_resume(client):
     response = client.post("/analyze_resume", json={"resume_text": "   "})
     assert response.status_code == 400
     assert response.json()["success"] is False
 
 
-def test_analyze_with_provided_job_description(fake_retrieval):
+def test_analyze_with_provided_job_description(client, fake_retrieval):
     response = client.post("/analyze_resume", json={
         "resume_text": RESUME,
         "job_description": JOB,
@@ -92,7 +90,7 @@ def test_analyze_with_provided_job_description(fake_retrieval):
     assert data["top_jobs"][0]["job_title"] == "Backend Developer"
 
 
-def test_analyze_without_job_description_uses_best_dataset_job(fake_retrieval):
+def test_analyze_without_job_description_uses_best_dataset_job(client, fake_retrieval):
     response = client.post("/analyze_resume", json={"resume_text": RESUME})
     data = response.json()["data"]
     assert data["job_source"] == "dataset"
@@ -100,7 +98,7 @@ def test_analyze_without_job_description_uses_best_dataset_job(fake_retrieval):
     assert data["semantic_score"] == 70.0
 
 
-def test_analyze_without_jobs_returns_empty_analysis(monkeypatch):
+def test_analyze_without_jobs_returns_empty_analysis(client, monkeypatch):
     monkeypatch.setattr(main.retrieval_service, "retrieve_jobs", lambda text, k=5: [])
     response = client.post("/analyze_resume", json={"resume_text": RESUME})
     body = response.json()
@@ -109,9 +107,9 @@ def test_analyze_without_jobs_returns_empty_analysis(monkeypatch):
     assert "Python" in body["data"]["extracted_skills"]
 
 
-def test_rank_candidates_sorted_with_summary(fake_retrieval):
+def test_rank_candidates_sorted_with_summary(recruiter_client, fake_retrieval):
     weak = "Skills: Excel, Communication\nExperience in sales."
-    response = client.post("/rank_candidates", json={
+    response = recruiter_client.post("/rank_candidates", json={
         "job_description": JOB,
         "job_title": "Backend Engineer",
         "candidates": [
@@ -129,12 +127,19 @@ def test_rank_candidates_sorted_with_summary(fake_retrieval):
     assert data["candidates"][0]["ats_score"] >= data["candidates"][1]["ats_score"]
 
 
-def test_rank_candidates_requires_candidates():
-    response = client.post("/rank_candidates", json={"job_description": JOB, "candidates": []})
+def test_rank_candidates_requires_candidates(recruiter_client):
+    response = recruiter_client.post("/rank_candidates", json={"job_description": JOB, "candidates": []})
     assert response.status_code == 422
 
 
-def test_feedback_passes_missing_skills(monkeypatch):
+def grant(client, purpose):
+    from backend.core.config import settings
+    response = client.put(f"/consents/{purpose}", json={"granted": True, "policy_version": settings.consent_policy_version})
+    assert response.status_code == 200
+
+
+def test_feedback_passes_missing_skills(client, monkeypatch):
+    grant(client, "gemini_resume_feedback")
     captured = {}
 
     def fake_feedback(resume_text, resume_skills, missing_skills, target_job):
@@ -153,7 +158,8 @@ def test_feedback_passes_missing_skills(monkeypatch):
     assert response.json()["data"]["suggestions"] == ["Add Docker"]
 
 
-def test_feedback_failure_is_reported_as_error(monkeypatch):
+def test_feedback_failure_is_reported_as_error(client, monkeypatch):
+    grant(client, "gemini_resume_feedback")
     monkeypatch.setattr(
         feedback_module, "generate_resume_feedback",
         lambda *args: feedback_module.FEEDBACK_ERROR_PREFIX + "\n\nError:\ninvalid key",
@@ -163,7 +169,8 @@ def test_feedback_failure_is_reported_as_error(monkeypatch):
     assert response.json()["success"] is False
 
 
-def test_roadmap_failure_is_reported_as_error(monkeypatch):
+def test_roadmap_failure_is_reported_as_error(client, monkeypatch):
+    grant(client, "gemini_career_roadmap")
     monkeypatch.setattr(
         roadmap_module, "generate_career_roadmap",
         lambda *args: roadmap_module.ROADMAP_ERROR_PREFIX + ": quota exceeded",
@@ -172,13 +179,13 @@ def test_roadmap_failure_is_reported_as_error(monkeypatch):
     assert response.status_code == 502
 
 
-def test_upload_rejects_non_pdf():
+def test_upload_rejects_non_pdf(client):
     response = client.post("/upload_resume", files={"file": ("resume.txt", b"hello", "text/plain")})
     assert response.status_code == 415
     assert response.json()["error_code"] == "not_a_pdf"
 
 
-def test_upload_parses_pdf_and_deletes_file(tmp_path, monkeypatch):
+def test_upload_parses_pdf_and_deletes_file(client, tmp_path, monkeypatch):
     monkeypatch.setattr(main.resume_service, "upload_dir", tmp_path)
     with open(ROOT / "sample_resume" / "sample.pdf", "rb") as pdf:
         response = client.post(
@@ -210,7 +217,7 @@ Built Web API services in C# and React Native apps.
 Projects, Education, Experience sections included."""
 
 
-def test_pdf_to_analysis_keeps_symbol_skills_and_rejects_traps(tmp_path, monkeypatch, fake_retrieval):
+def test_pdf_to_analysis_keeps_symbol_skills_and_rejects_traps(client, tmp_path, monkeypatch, fake_retrieval):
     # Regression: symbol skills were destroyed when the client sent cleaned text,
     # and company names (Shell, Oracle) were reported as skills.
     monkeypatch.setattr(main.resume_service, "upload_dir", tmp_path)
@@ -233,11 +240,11 @@ def test_pdf_to_analysis_keeps_symbol_skills_and_rejects_traps(tmp_path, monkeyp
     assert "C++" in by_skill["C++"]["evidence"]
 
 
-def test_llm_skill_extraction_is_rejected_without_consent(fake_retrieval):
-    response = client.post("/analyze_resume", json={"resume_text": RESUME, "enable_llm": True})
+def test_llm_skill_extraction_is_rejected_without_consent(recruiter_client, fake_retrieval):
+    response = recruiter_client.post("/analyze_resume", json={"resume_text": RESUME, "enable_llm": True})
     assert response.status_code == 400
     assert "consent" in response.json()["message"]
-    response = client.post("/rank_candidates", json={
+    response = recruiter_client.post("/rank_candidates", json={
         "job_description": JOB, "enable_llm": True,
         "candidates": [{"candidate_id": "a", "resume_text": RESUME}],
     })
@@ -248,7 +255,7 @@ def test_llm_skill_extraction_is_rejected_without_consent(fake_retrieval):
     not (ROOT / "faiss_index" / "job_index.faiss").exists(),
     reason="FAISS index not built",
 )
-def test_integration_real_faiss_retrieval():
+def test_integration_real_faiss_retrieval(client):
     response = client.post("/analyze_resume", json={"resume_text": RESUME})
     assert response.status_code == 200
     data = response.json()["data"]
