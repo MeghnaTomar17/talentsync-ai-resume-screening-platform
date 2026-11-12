@@ -43,15 +43,21 @@ FAKE_JOB = {
 @pytest.fixture
 def fake_retrieval(monkeypatch):
     monkeypatch.setattr(main.retrieval_service, "retrieve_jobs", lambda text, k=5: [FAKE_JOB])
-    monkeypatch.setattr(main.retrieval_service, "score_job_description", lambda resume, jd: 65.0)
+    monkeypatch.setattr(main.retrieval_service, "score_job_description_with_method", lambda resume, jd: (65.0, "embedding"))
 
 
-def test_health_reports_services():
+def test_health_is_liveness_only():
     response = client.get("/health")
     assert response.status_code == 200
-    services = response.json()["data"]["services"]
-    assert services["faiss_retrieval"] in {"ready", "tfidf_fallback", "unavailable"}
-    assert services["gemini_feedback"] in {"ready", "not_configured"}
+    assert response.json()["data"]["status"] == "alive"
+
+
+def test_ready_reports_dependency_states():
+    response = client.get("/ready")
+    assert response.status_code == 200
+    checks = response.json()["data"]["checks"]
+    assert checks["retrieval"]["faiss"] in {"not_checked", "available", "unavailable", "disabled"}
+    assert checks["gemini"] in {"configured", "not_configured"}
 
 
 def test_analyze_rejects_empty_resume():
@@ -168,7 +174,8 @@ def test_roadmap_failure_is_reported_as_error(monkeypatch):
 
 def test_upload_rejects_non_pdf():
     response = client.post("/upload_resume", files={"file": ("resume.txt", b"hello", "text/plain")})
-    assert response.status_code == 400
+    assert response.status_code == 415
+    assert response.json()["error_code"] == "not_a_pdf"
 
 
 def test_upload_parses_pdf_and_deletes_file(tmp_path, monkeypatch):

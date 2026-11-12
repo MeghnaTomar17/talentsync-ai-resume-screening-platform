@@ -8,7 +8,7 @@ using the multi-layer extraction pipeline with automatic parser selection.
 from pdf_parser.extraction_pipeline import extract_text_from_pdf as extract_with_pipeline
 
 
-def extract_text_from_pdf(pdf_path: str, enable_ocr: bool = True):
+def extract_text_from_pdf(pdf_path: str, enable_ocr: bool = True, max_ocr_pages: int = None):
     """
     Extract text from PDF using the multi-layer extraction pipeline.
     
@@ -34,4 +34,4 @@ def extract_text_from_pdf(pdf_path: str, enable_ocr: bool = True):
         For backward compatibility, if you only need the text string,
         access result['text'] from the returned dictionary.
     """
-    return extract_with_pipeline(pdf_path, enable_ocr=enable_ocr)
+    return extract_with_pipeline(pdf_path, enable_ocr=enable_ocr, max_ocr_pages=max_ocr_pages)

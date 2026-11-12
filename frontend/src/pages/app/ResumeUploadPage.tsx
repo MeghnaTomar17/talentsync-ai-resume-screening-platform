@@ -44,8 +44,13 @@ export function ResumeUploadPage() {
   function selectFile(nextFile?: File) {
     setError('');
     if (!nextFile) return;
-    if (nextFile.type !== 'application/pdf') {
+    if (nextFile.type !== 'application/pdf' && !nextFile.name.toLowerCase().endsWith('.pdf')) {
       setError('Only PDF files are supported.');
+      setFile(null);
+      return;
+    }
+    if (nextFile.size > 5 * 1024 * 1024) {
+      setError('The file is larger than the 5 MB limit.');
       setFile(null);
       return;
     }
@@ -74,7 +79,7 @@ export function ResumeUploadPage() {
           >
             <UploadCloud size={36} />
             <h2>Drop PDF resume here</h2>
-            <p>PDF validation runs before upload.</p>
+            <p>PDF only · up to 5 MB · up to 10 pages. Text-based PDFs give the most accurate results.</p>
             <input
               accept="application/pdf"
               hidden
@@ -142,10 +147,24 @@ export function ResumeUploadPage() {
           <CardHeader>
             <CardTitle>Upload complete</CardTitle>
             <CardDescription>
-              Parser: {mutation.data.uploaded.extraction_metadata?.parser_used || 'Unknown'} ·
-              Confidence: {mutation.data.uploaded.extraction_metadata?.confidence ?? 0}%
+              Parser: {mutation.data.uploaded.extraction_metadata?.parser_used || 'Unknown'} ·{' '}
+              {mutation.data.uploaded.extraction_metadata?.page_count ?? '?'} page(s) ·{' '}
+              {mutation.data.uploaded.extraction_metadata?.word_count ?? '?'} words · Extraction quality indicator:{' '}
+              {mutation.data.uploaded.extraction_metadata?.quality_indicator ?? 0}/100
             </CardDescription>
           </CardHeader>
+          {(mutation.data.uploaded.extraction_metadata?.warnings?.length ?? 0) > 0 && (
+            <CardContent>
+              <ul className="notice-list" aria-label="Extraction warnings">
+                {mutation.data.uploaded.extraction_metadata?.warnings?.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+                {mutation.data.uploaded.extraction_metadata?.recommendations?.map((tip) => (
+                  <li key={tip}>{tip}</li>
+                ))}
+              </ul>
+            </CardContent>
+          )}
         </Card>
       )}
     </div>

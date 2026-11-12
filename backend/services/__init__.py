@@ -10,6 +10,7 @@ from .retrieval_service import RetrievalService
 from .ats_service import ATSService
 from .feedback_service import FeedbackService
 from .roadmap_service import RoadmapService
+from .analysis_service import AnalysisService
 
 __all__ = [
     'ResumeService',
@@ -17,5 +18,6 @@ __all__ = [
     'RetrievalService',
     'ATSService',
     'FeedbackService',
-    'RoadmapService'
+    'RoadmapService',
+    'AnalysisService',
 ]

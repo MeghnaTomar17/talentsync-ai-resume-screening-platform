@@ -38,9 +38,15 @@ export function ResumeAnalysisPage() {
           <p>
             {analysis.job_source === 'provided'
               ? 'Scored against the job description you provided.'
-              : 'Scored against the best matching job from the dataset.'}{' '}
+              : 'Scored against the best matching job from the sample job dataset.'}{' '}
             ATS scoring, parser quality, skills, and top semantic job matches.
           </p>
+          {analysis.job_data_note && <p className="muted-note">{analysis.job_data_note}</p>}
+          {(analysis.retrieval_method === 'tfidf' || analysis.semantic_method === 'tfidf') && (
+            <p className="muted-note">
+              Semantic search was unavailable, so keyword (TF-IDF) matching was used for this analysis.
+            </p>
+          )}
         </div>
       </section>
 

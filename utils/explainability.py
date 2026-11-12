@@ -1,4 +1,6 @@
 from matching.ats_scorer import (
+    SCORING_VERSION,
+    bounded_component,
     SEMANTIC_WEIGHT,
     SKILL_OVERLAP_WEIGHT,
     QUALITY_WEIGHT
@@ -78,11 +80,11 @@ def build_score_breakdown(
 
         breakdown[name] = {
 
-            "score": round(score, 2),
+            "score": round(bounded_component(score), 2),
 
             "weight": weight,
 
-            "contribution": round(score * weight, 2),
+            "contribution": round(bounded_component(score) * weight, 2),
 
             "max_contribution": round(100 * weight, 2)
         }
@@ -90,6 +92,8 @@ def build_score_breakdown(
     return {
 
         "ats_score": ats_score,
+
+        "scoring_version": SCORING_VERSION,
 
         "components": breakdown,
 

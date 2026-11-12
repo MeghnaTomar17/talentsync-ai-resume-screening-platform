@@ -39,11 +39,14 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
     api_host: str = "0.0.0.0"
     api_port: int = 8000
-    cors_origins: list[str] = ["*"]
+    # Explicit browser origins allowed to call the API with credentials.
+    # Never "*" (a wildcard with credentials lets any website use a signed-in session).
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.5-flash"
     embedding_model: str = "all-MiniLM-L6-v2"
+    embedding_dimension: int = 384
 
     faiss_index_dir: str = "faiss_index"
     jobs_dataset_path: str = "datasets/jobs.csv"
@@ -53,6 +56,18 @@ class Settings(BaseSettings):
     log_max_bytes: int = 1_048_576
     log_backup_count: int = 5
     default_job_match_count: int = 5
+
+    # Upload limits (see pdf_parser/pdf_inspector.py)
+    max_upload_mb: int = 5
+    max_pdf_pages: int = 10
+    max_ocr_pages: int = 5
+
+    # Job retrieval: "faiss" (semantic, default) or "tfidf" (keyword fallback).
+    # Use "tfidf" on machines where FAISS cannot be loaded.
+    retrieval_backend: str = "faiss"
+    # Before first use, import FAISS + Sentence Transformers in a child
+    # process; if that crashes, use TF-IDF instead of crashing the API.
+    faiss_startup_probe: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -71,6 +86,10 @@ class Settings(BaseSettings):
     @property
     def jobs_path(self) -> Path:
         return Path(self.jobs_dataset_path)
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
 
     @property
     def log_path(self) -> Path:

@@ -1,8 +1,32 @@
 # ATS score weights (4 : 3 : 3). Kept as named constants so the score
 # breakdown shown to users always uses the same numbers as the formula.
+import math
+
 SEMANTIC_WEIGHT = 0.4
 SKILL_OVERLAP_WEIGHT = 0.3
 QUALITY_WEIGHT = 0.3
+
+# Identifies the formula and weights. Stored with every analysis; bump it
+# whenever the formula, weights or a component definition changes.
+SCORING_VERSION = "ats-1.0"
+
+assert math.isclose(SEMANTIC_WEIGHT + SKILL_OVERLAP_WEIGHT + QUALITY_WEIGHT, 1.0)
+
+
+def bounded_component(value):
+    """
+    A score component on the 0-100 scale.
+
+    Missing (None), NaN or infinite inputs count as 0 so the final score is
+    always a finite number; values are clamped to 0-100.
+    """
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    if not math.isfinite(value):
+        return 0.0
+    return max(0.0, min(100.0, value))
 
 
 def calculate_skill_overlap(
@@ -65,6 +89,10 @@ def calculate_final_ats_score(
     skill_overlap_score,
     quality_score
 ):
+
+    semantic_score = bounded_component(semantic_score)
+    skill_overlap_score = bounded_component(skill_overlap_score)
+    quality_score = bounded_component(quality_score)
 
     final_score = (
         semantic_score * SEMANTIC_WEIGHT
