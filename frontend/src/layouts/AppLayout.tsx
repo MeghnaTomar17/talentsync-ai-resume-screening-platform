@@ -1,31 +1,47 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bell,
   BrainCircuit,
   ChevronDown,
   FileSearch,
+  FileText,
+  History,
   LayoutDashboard,
+  LogOut,
   Map,
   Menu,
   Moon,
+  Settings,
   UploadCloud,
   Users,
+  X,
 } from 'lucide-react';
 import Button from '@/components/ui/Button';
+import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
+import type { Role } from '@/types/api';
 
-const navItems = [
-  { to: '/app', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/app/upload', label: 'Resume Upload', icon: UploadCloud },
-  { to: '/app/analysis', label: 'Analysis', icon: FileSearch },
-  { to: '/app/coach', label: 'AI Coach', icon: BrainCircuit },
-  { to: '/app/roadmap', label: 'Roadmap', icon: Map },
-  { to: '/app/ranking', label: 'Candidate Ranking', icon: Users },
-];
+const navItems: Record<Role, { to: string; label: string; icon: typeof LayoutDashboard }[]> = {
+  candidate: [
+    { to: '/app', label: 'Overview', icon: LayoutDashboard },
+    { to: '/app/upload', label: 'Analyze Resume', icon: UploadCloud },
+    { to: '/app/resumes', label: 'My Resumes', icon: FileText },
+    { to: '/app/analysis', label: 'Latest Analysis', icon: FileSearch },
+    { to: '/app/history', label: 'Analysis History', icon: History },
+    { to: '/app/coach', label: 'Career Coach', icon: BrainCircuit },
+    { to: '/app/roadmap', label: 'Career Roadmap', icon: Map },
+    { to: '/app/account', label: 'Account & Privacy', icon: Settings },
+  ],
+  recruiter: [
+    { to: '/app', label: 'Overview', icon: LayoutDashboard },
+    { to: '/app/ranking', label: 'Candidate Screening', icon: Users },
+    { to: '/app/account', label: 'Account & Privacy', icon: Settings },
+  ],
+};
 
 function Breadcrumbs() {
   const location = useLocation();
-  const segment = location.pathname.split('/').filter(Boolean).at(-1) || 'dashboard';
+  const segment = location.pathname.split('/').filter(Boolean)[1] || 'overview';
   return (
     <div className="breadcrumbs">
       <Link to="/app">Workspace</Link>
@@ -35,21 +51,66 @@ function Breadcrumbs() {
   );
 }
 
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
+}
+
 export function AppLayout() {
   const { toggleTheme } = useTheme();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [navOpen, setNavOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close the mobile navigation and the profile menu after navigating
+  useEffect(() => {
+    setNavOpen(false);
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false);
+    }
+    function onClick(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
+    }
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, [menuOpen]);
+
+  if (!user) return null;
+
+  async function handleSignOut() {
+    await signOut();
+    navigate('/auth/login', { replace: true });
+  }
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
+    <div className={navOpen ? 'app-shell nav-open' : 'app-shell'}>
+      <aside className="sidebar" id="app-navigation">
         <Link className="brand" to="/">
           <span className="brand-mark">TS</span>
           <span>TalentSync AI</span>
         </Link>
+        <p className="sidebar-role">{user.role === 'recruiter' ? 'Recruiter workspace' : 'Candidate workspace'}</p>
         <nav className="sidebar-nav" aria-label="Application navigation">
-          {navItems.map((item) => (
+          {navItems[user.role].map((item) => (
             <NavLink
               className={({ isActive }) => (isActive ? 'sidebar-link active' : 'sidebar-link')}
-              end={item.to === '/app'}
+              end={item.to === '/app' || item.to === '/app/analysis'}
               key={item.to}
               to={item.to}
             >
@@ -59,32 +120,58 @@ export function AppLayout() {
           ))}
         </nav>
       </aside>
+      {navOpen && <div className="nav-backdrop" onClick={() => setNavOpen(false)} />}
       <div className="workspace">
         <header className="topbar">
           <div className="mobile-menu">
-            <Button aria-label="Open navigation" size="icon" variant="ghost">
-              <Menu size={20} />
+            <Button
+              aria-controls="app-navigation"
+              aria-expanded={navOpen}
+              aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
+              onClick={() => setNavOpen((open) => !open)}
+              size="icon"
+              variant="ghost"
+            >
+              {navOpen ? <X size={20} /> : <Menu size={20} />}
             </Button>
           </div>
           <Breadcrumbs />
           <div className="topbar-actions">
-            <Button aria-label="Toggle theme" onClick={toggleTheme} size="icon" variant="ghost">
+            <Button aria-label="Toggle dark mode" onClick={toggleTheme} size="icon" variant="ghost">
               <Moon size={18} />
             </Button>
-            <Button aria-label="Notifications" size="icon" variant="ghost">
-              <Bell size={18} />
-            </Button>
-            <button className="profile-menu" type="button">
-              <span className="avatar">MS</span>
-              <span>Meghna</span>
-              <ChevronDown size={16} />
-            </button>
+            <div className="profile-wrap" ref={menuRef}>
+              <button
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                className="profile-menu"
+                onClick={() => setMenuOpen((open) => !open)}
+                type="button"
+              >
+                <span className="avatar" aria-hidden="true">{initials(user.display_name)}</span>
+                <span>{user.display_name}</span>
+                <ChevronDown size={16} />
+              </button>
+              {menuOpen && (
+                <div className="profile-dropdown" role="menu">
+                  <p className="profile-email">{user.email}</p>
+                  <Link role="menuitem" to="/app/account">
+                    <Settings size={16} /> Account & Privacy
+                  </Link>
+                  <button onClick={handleSignOut} role="menuitem" type="button">
+                    <LogOut size={16} /> Sign out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
         <main className="workspace-content">
           <Outlet />
         </main>
-        <footer className="app-footer">TalentSync AI workspace</footer>
+        <footer className="app-footer">
+          TalentSync scores are decision-support signals, not hiring decisions.
+        </footer>
       </div>
     </div>
   );

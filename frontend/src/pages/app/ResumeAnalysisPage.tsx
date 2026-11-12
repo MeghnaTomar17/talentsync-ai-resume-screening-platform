@@ -1,8 +1,12 @@
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Badge } from '@/components/ui/Badge';
+import Button from '@/components/ui/Button';
 import { Progress } from '@/components/ui/Progress';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@/components/ui/Card';
-import { getAnalysis, getUpload } from '@/store/resumeStore';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { getAnalysis, getResumeVersion, listAnalyses } from '@/services/resumeService';
 import type { ScoreBreakdown } from '@/types/api';
 
 const colors = ['#2563eb', '#10b981', '#f59e0b'];
@@ -15,13 +19,52 @@ function breakdownRows(breakdown: ScoreBreakdown) {
   ];
 }
 
-export function ResumeAnalysisPage() {
-  const analysis = getAnalysis();
-  const upload = getUpload();
+function Loading() {
+  return (
+    <div className="page-stack" aria-busy="true">
+      <Skeleton className="skeleton-heading" />
+      <div className="metric-grid"><Skeleton className="skeleton-card" /><Skeleton className="skeleton-card" /></div>
+    </div>
+  );
+}
 
-  if (!analysis) {
-    return <EmptyState title="No analysis yet" description="Upload a resume first to see ATS and matching insights." />;
+/** /app/analysis (no id) opens the newest saved analysis. */
+function LatestAnalysisRedirect() {
+  const list = useQuery({ queryKey: ['analyses'], queryFn: listAnalyses });
+  if (list.isLoading) return <Loading />;
+  if (list.isError) return <EmptyState title="Could not load analyses" description="Reload the page to try again." />;
+  const latest = list.data?.[0];
+  if (!latest) {
+    return (
+      <div className="page-stack">
+        <EmptyState title="No analysis yet" description="Upload a resume first to see ATS and matching insights." />
+        <div className="form-actions center"><Link to="/app/upload"><Button>Upload resume</Button></Link></div>
+      </div>
+    );
   }
+  return <Navigate replace to={`/app/analysis/${latest.id}`} />;
+}
+
+export function ResumeAnalysisPage() {
+  const { analysisId } = useParams();
+  if (!analysisId) return <LatestAnalysisRedirect />;
+  return <AnalysisView analysisId={analysisId} />;
+}
+
+function AnalysisView({ analysisId }: { analysisId: string }) {
+  const record = useQuery({ queryKey: ['analysis', analysisId], queryFn: () => getAnalysis(analysisId) });
+  const versionQuery = useQuery({
+    enabled: Boolean(record.data),
+    queryKey: ['resume-version', record.data?.resume_id, record.data?.version_number],
+    queryFn: () => getResumeVersion(record.data!.resume_id, record.data!.version_number),
+  });
+
+  if (record.isLoading) return <Loading />;
+  if (record.isError || !record.data) {
+    return <EmptyState title="Analysis not found" description="It may have been deleted. Open Analysis History to see saved analyses." />;
+  }
+  const analysis = record.data.result;
+  const upload = versionQuery.data ? { extraction_metadata: versionQuery.data.extraction_metadata } : undefined;
 
   const scoreData = [
     { name: 'ATS', value: analysis.ats_score || 0 },
@@ -41,7 +84,12 @@ export function ResumeAnalysisPage() {
               : 'Scored against the best matching job from the sample job dataset.'}{' '}
             ATS scoring, parser quality, skills, and top semantic job matches.
           </p>
-          {analysis.job_data_note && <p className="muted-note">{analysis.job_data_note}</p>}
+          <p className="muted-note">
+            {record.data.resume_name} · version {record.data.version_number} · analysed{' '}
+            {new Date(record.data.created_at).toLocaleString()} · scoring {record.data.scoring_version} · extractor{' '}
+            {record.data.extractor_version} (vocabulary {record.data.vocabulary_version})
+          </p>
+          {analysis.job_data_note && analysis.job_source !== 'provided' && <p className="muted-note">{analysis.job_data_note}</p>}
           {(analysis.retrieval_method === 'tfidf' || analysis.semantic_method === 'tfidf') && (
             <p className="muted-note">
               Semantic search was unavailable, so keyword (TF-IDF) matching was used for this analysis.
@@ -67,8 +115,8 @@ export function ResumeAnalysisPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Extraction Confidence</CardDescription>
-            <CardTitle>{upload?.extraction_metadata?.confidence ?? 0}%</CardTitle>
+            <CardDescription>Extraction quality indicator</CardDescription>
+            <CardTitle>{upload?.extraction_metadata?.quality_indicator ?? upload?.extraction_metadata?.confidence ?? '—'}/100</CardTitle>
           </CardHeader>
         </Card>
         <Card>
@@ -120,12 +168,14 @@ export function ResumeAnalysisPage() {
         <Card>
           <CardHeader><CardTitle>Matched Skills</CardTitle></CardHeader>
           <CardContent className="badge-row">
+            {analysis.matched_skills.length === 0 && <span className="muted-cell">None of the job's skills were found in the resume.</span>}
             {analysis.matched_skills.map((skill) => <Badge className="badge-success" key={skill}>{skill}</Badge>)}
           </CardContent>
         </Card>
         <Card>
           <CardHeader><CardTitle>Missing Skills</CardTitle></CardHeader>
           <CardContent className="badge-row">
+            {analysis.missing_skills.length === 0 && <span className="muted-cell">No missing skills for this job.</span>}
             {analysis.missing_skills.map((skill) => <Badge className="badge-warning" key={skill}>{skill}</Badge>)}
           </CardContent>
         </Card>
@@ -175,10 +225,42 @@ export function ResumeAnalysisPage() {
         </Card>
       )}
 
+      {(analysis.skill_details?.length ?? 0) > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Where each skill was found</CardTitle>
+            <CardDescription>
+              Evidence from your resume. A mention shows where a skill appears, not how well you know it.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr><th scope="col">Skill</th><th scope="col">Found in</th><th scope="col">Evidence</th></tr>
+                </thead>
+                <tbody>
+                  {analysis.skill_details?.map((detail) => (
+                    <tr key={detail.skill}>
+                      <td><strong>{detail.skill}</strong><br /><span className="muted-cell">{detail.category}</span></td>
+                      <td>{detail.evidence_type === 'skills_list' ? 'Skills list' : 'Text'}{detail.section ? ` · ${detail.section}` : ''}{detail.mentions > 1 ? ` · ${detail.mentions}×` : ''}</td>
+                      <td className="evidence-cell">{detail.evidence}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle>Top job matches</CardTitle>
-          <CardDescription>Ranked by backend semantic retrieval.</CardDescription>
+          <CardDescription>
+            Closest jobs in the sample dataset ({analysis.retrieval_method === 'tfidf' ? 'keyword matching' : 'semantic retrieval'}).
+            These are sample records, not live vacancies.
+          </CardDescription>
         </CardHeader>
         <CardContent className="job-list">
           {analysis.top_jobs.map((job, index) => (

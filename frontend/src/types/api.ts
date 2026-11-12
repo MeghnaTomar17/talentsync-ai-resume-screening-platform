@@ -205,3 +205,82 @@ export interface RankCandidatesData {
   candidates: CandidateRanking[];
   summary: RankingSummary;
 }
+
+// ---------------------------------------------------------------
+// Accounts, resumes, analyses and consent (persisted, Phase 3)
+// ---------------------------------------------------------------
+
+export type Role = 'candidate' | 'recruiter';
+
+export interface User {
+  id: string;
+  email: string;
+  display_name: string;
+  role: Role;
+  organization?: string | null;
+  created_at: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  display_name: string;
+  role: Role;
+  organization?: string;
+}
+
+export interface ResumeVersion {
+  version_number: number;
+  original_filename: string;
+  file_size: number;
+  content_hash: string;
+  parse_status: 'ok' | 'partial';
+  parser_version: string;
+  extraction_metadata: ExtractionMetadata;
+  created_at: string;
+}
+
+export interface ResumeVersionDetail extends ResumeVersion {
+  extracted_text: string;
+}
+
+export interface Resume {
+  id: string;
+  display_name: string;
+  created_at: string;
+  updated_at: string;
+  latest_version: ResumeVersion;
+  version_count: number;
+  versions: ResumeVersion[];
+}
+
+export interface AnalysisSummary {
+  id: string;
+  created_at: string;
+  resume_id: string;
+  resume_name: string;
+  version_number: number;
+  job_title?: string | null;
+  job_source: 'provided' | 'dataset' | 'none';
+  ats_score?: number | null;
+  scoring_version: string;
+  extractor_version: string;
+  vocabulary_version: string;
+}
+
+export interface Analysis extends AnalysisSummary {
+  job_description?: string | null;
+  result: AnalyzeResumeData;
+}
+
+export type ConsentPurpose = 'gemini_resume_feedback' | 'gemini_career_roadmap';
+
+export interface ConsentState {
+  purpose: ConsentPurpose;
+  provider: string;
+  granted: boolean;
+  policy_version?: string | null;
+  current_policy_version: string;
+  decided_at?: string | null;
+  description: string;
+}

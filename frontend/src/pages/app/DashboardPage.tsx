@@ -1,79 +1,106 @@
 import { Link } from 'react-router-dom';
-import { Activity, FileCheck2, LineChart, UploadCloud } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { FileText, History, UploadCloud, Users } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
-import { getAnalysis, getUpload } from '@/store/resumeStore';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useAuth } from '@/hooks/useAuth';
+import { listAnalyses, listResumes } from '@/services/resumeService';
 
-export function DashboardPage() {
-  const upload = getUpload();
-  const analysis = getAnalysis();
+function formatDate(value: string) {
+  return new Date(value).toLocaleString();
+}
 
-  const metrics = [
-    ['ATS Score', analysis?.ats_score ?? 0],
-    ['Semantic Match', analysis?.semantic_score ?? 0],
-    ['Skills Found', analysis?.skill_count ?? 0],
-  ];
-
+function RecruiterOverview({ name }: { name: string }) {
   return (
     <div className="page-stack">
       <section className="page-heading">
         <div>
-          <span className="section-kicker">Dashboard</span>
-          <h1>Resume intelligence workspace</h1>
-          <p>Upload, analyze, coach, and map growth from one focused interface.</p>
+          <span className="section-kicker">Recruiter workspace</span>
+          <h1>Welcome, {name}</h1>
+          <p>Screen a batch of resumes against one job description and review the score explanations.</p>
+        </div>
+        <Link to="/app/ranking">
+          <Button><Users size={18} /> Screen candidates</Button>
+        </Link>
+      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>What is available now</CardTitle>
+          <CardDescription>
+            Candidate screening ranks uploaded resumes for one job description. Screening results are not saved yet;
+            saved jobs and screening history come in a later release.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    </div>
+  );
+}
+
+export function DashboardPage() {
+  const { user } = useAuth();
+  const isCandidate = user?.role === 'candidate';
+  const resumes = useQuery({ queryKey: ['resumes'], queryFn: listResumes, enabled: isCandidate });
+  const analyses = useQuery({ queryKey: ['analyses'], queryFn: listAnalyses, enabled: isCandidate });
+
+  if (!user) return null;
+  if (!isCandidate) return <RecruiterOverview name={user.display_name} />;
+
+  const latest = analyses.data?.[0];
+  return (
+    <div className="page-stack">
+      <section className="page-heading">
+        <div>
+          <span className="section-kicker">Overview</span>
+          <h1>Welcome, {user.display_name}</h1>
+          <p>Your resumes and analyses are saved to your account.</p>
         </div>
         <Link to="/app/upload">
-          <Button>
-            <UploadCloud size={18} /> Upload resume
-          </Button>
+          <Button><UploadCloud size={18} /> Analyze a resume</Button>
         </Link>
       </section>
 
-      <div className="metric-grid">
-        {metrics.map(([label, value]) => (
-          <Card key={label as string}>
+      {resumes.isLoading || analyses.isLoading ? (
+        <div className="metric-grid"><Skeleton className="skeleton-card" /><Skeleton className="skeleton-card" /></div>
+      ) : (
+        <div className="metric-grid">
+          <Card><CardHeader><CardDescription>Resumes</CardDescription><CardTitle>{resumes.data?.length ?? 0}</CardTitle></CardHeader></Card>
+          <Card><CardHeader><CardDescription>Saved analyses</CardDescription><CardTitle>{analyses.data?.length ?? 0}</CardTitle></CardHeader></Card>
+          <Card>
             <CardHeader>
-              <CardDescription>{label}</CardDescription>
-              <CardTitle>{typeof value === 'number' ? Math.round(value) : value}</CardTitle>
+              <CardDescription>Latest ATS score</CardDescription>
+              <CardTitle>{latest?.ats_score != null ? Math.round(latest.ats_score) : '—'}</CardTitle>
             </CardHeader>
           </Card>
-        ))}
-      </div>
+        </div>
+      )}
 
       <div className="dashboard-grid">
         <Card>
           <CardHeader>
-            <FileCheck2 size={22} />
-            <CardTitle>Current resume</CardTitle>
+            <History size={22} />
+            <CardTitle>Latest analysis</CardTitle>
             <CardDescription>
-              {upload?.resume_text
-                ? `${upload.resume_text.slice(0, 160)}...`
-                : 'No resume uploaded yet.'}
-            </CardDescription>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader>
-            <Activity size={22} />
-            <CardTitle>Recommended next step</CardTitle>
-            <CardDescription>
-              {analysis ? 'Review missing skills and generate an AI roadmap.' : 'Upload a PDF resume to begin.'}
+              {latest
+                ? `${latest.resume_name} (v${latest.version_number}) · ${latest.job_title || 'Best sample-job match'} · ${formatDate(latest.created_at)}`
+                : 'No analysis yet. Upload a PDF resume to begin.'}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Link to={analysis ? '/app/roadmap' : '/app/upload'}>
-              <Button variant="outline">{analysis ? 'Open roadmap' : 'Upload resume'}</Button>
+            <Link to={latest ? `/app/analysis/${latest.id}` : '/app/upload'}>
+              <Button variant="outline">{latest ? 'Open analysis' : 'Upload resume'}</Button>
             </Link>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <LineChart size={22} />
-            <CardTitle>Best match</CardTitle>
-            <CardDescription>
-              {analysis?.best_match?.job_title || 'Run analysis to see top job matches.'}
-            </CardDescription>
+            <FileText size={22} />
+            <CardTitle>My resumes</CardTitle>
+            <CardDescription>Review extraction quality, upload new versions or delete resumes.</CardDescription>
           </CardHeader>
+          <CardContent>
+            <Link to="/app/resumes"><Button variant="outline">Manage resumes</Button></Link>
+          </CardContent>
         </Card>
       </div>
     </div>

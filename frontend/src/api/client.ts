@@ -7,14 +7,10 @@ export const API_BASE_URL =
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 90000,
-});
-
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('auth_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
+  // The session lives in an HttpOnly cookie set by the API; JavaScript never sees the token.
+  withCredentials: true,
+  // Required by the API on state-changing requests (CSRF defence).
+  headers: { 'X-Requested-With': 'XMLHttpRequest' },
 });
 
 // Show the backend's error message (e.g. "resume_text must not be empty")

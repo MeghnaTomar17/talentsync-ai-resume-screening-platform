@@ -1,0 +1,32 @@
+import { ApiError, apiClient, unwrapResponse } from '@/api/client';
+import type { RegisterRequest, User } from '@/types/api';
+
+/** The signed-in user, or null when there is no valid session. */
+export async function getCurrentUser(): Promise<User | null> {
+  try {
+    return await unwrapResponse<User>(apiClient.get('/auth/me'));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
+export function login(email: string, password: string): Promise<User> {
+  return unwrapResponse<User>(apiClient.post('/auth/login', { email, password }));
+}
+
+export function register(payload: RegisterRequest): Promise<User> {
+  return unwrapResponse<User>(apiClient.post('/auth/register', payload));
+}
+
+export function logout(): Promise<null> {
+  return unwrapResponse<null>(apiClient.post('/auth/logout'));
+}
+
+export function logoutEverywhere(): Promise<null> {
+  return unwrapResponse<null>(apiClient.post('/auth/logout_all'));
+}
+
+export function deleteAccount(password: string): Promise<null> {
+  return unwrapResponse<null>(apiClient.delete('/auth/me', { data: { password } }));
+}
