@@ -2,6 +2,8 @@ export interface ApiResponse<T> {
   success: boolean;
   message: string;
   data: T;
+  /** Stable code on failures, e.g. "not_a_pdf", "pdf_no_text". */
+  error_code?: string | null;
   timestamp: string;
   processing_time: number;
 }
@@ -9,7 +11,6 @@ export interface ApiResponse<T> {
 export interface HealthCheckData {
   status: string;
   version: string;
-  services: Record<string, string>;
 }
 
 export interface ExtractionMetadata {
@@ -19,6 +20,16 @@ export interface ExtractionMetadata {
   fallback_count?: number;
   success?: boolean;
   extraction_time?: number;
+  /** Heuristic 0-100 indicator, not a probability. */
+  quality_indicator?: number;
+  extraction_status?: 'ok' | 'partial';
+  page_count?: number;
+  pages_without_text?: number[];
+  character_count?: number;
+  word_count?: number;
+  warnings?: string[];
+  recommendations?: string[];
+  parser_version?: string;
 }
 
 export interface ResumeUploadData {
@@ -63,6 +74,7 @@ export interface JobMatch {
   semantic_score: number;
   skill_overlap_score?: number;
   ats_score?: number;
+  source?: 'sample_dataset' | 'provided';
 }
 
 export interface QualityReport {
@@ -94,7 +106,11 @@ export interface AnalyzeResumeData {
   partial_matches?: PartialMatch[];
   score_breakdown?: ScoreBreakdown | null;
   explanation?: string[];
-  job_source?: 'provided' | 'dataset';
+  job_source?: 'provided' | 'dataset' | 'none';
+  retrieval_method?: 'faiss' | 'tfidf' | null;
+  semantic_method?: 'embedding' | 'tfidf' | 'none' | null;
+  scoring_version?: string | null;
+  job_data_note?: string | null;
   skill_details?: SkillDetail[];
   extractor_version?: string | null;
   vocabulary_version?: string | null;

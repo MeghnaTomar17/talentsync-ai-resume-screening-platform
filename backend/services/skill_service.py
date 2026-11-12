@@ -49,6 +49,12 @@ class SkillService:
             "vocabulary_version": result["vocabulary_version"],
         }
     
+    def versions(self) -> Dict[str, str]:
+        """Extractor and vocabulary versions (stored with every analysis)."""
+        from preprocessing.regex_skill_extractor import EXTRACTOR_VERSION
+        from preprocessing.skill_normalizer import VOCABULARY_VERSION
+        return {"extractor_version": EXTRACTOR_VERSION, "vocabulary_version": VOCABULARY_VERSION}
+
     def extract_skills_simple(self, text: str, enable_llm: bool = False) -> List[str]:
         """
         Extract skills returning just the list (for backward compatibility).

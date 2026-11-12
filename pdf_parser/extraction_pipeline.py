@@ -37,7 +37,7 @@ class ExtractionPipeline:
        run EasyOCR (image-based/scanned PDFs) and select again
     """
     
-    def __init__(self, enable_ocr: bool = True):
+    def __init__(self, enable_ocr: bool = True, max_ocr_pages: int = None):
         """
         Initialize the extraction pipeline.
         
@@ -45,6 +45,7 @@ class ExtractionPipeline:
             enable_ocr: Whether to use OCR as last fallback (default: True)
         """
         self.enable_ocr = enable_ocr
+        self.max_ocr_pages = max_ocr_pages
         self.parsers = [
             ("PyMuPDF", extract_text_with_pymupdf),
             ("pdfplumber", extract_text_with_pdfplumber),
@@ -81,7 +82,11 @@ class ExtractionPipeline:
         # OCR fallback only when the text parsers were not good enough
         if self.enable_ocr and best_result["confidence"] < OCR_FALLBACK_THRESHOLD:
             parser_name, parser_func = self.ocr_parser
-            extractions.append(self._run_parser(parser_name, parser_func, pdf_path))
+            extractions.append(self._run_parser(
+                parser_name,
+                lambda path: parser_func(path, max_pages=self.max_ocr_pages),
+                pdf_path,
+            ))
             best_result = select_best_extraction(extractions)
         
         # Add metadata about the pipeline run
@@ -89,7 +94,9 @@ class ExtractionPipeline:
             {
                 "parser": e["parser"],
                 "success": e.get("success", False),
-                "text_length": len(e.get("text", ""))
+                "text_length": len(e.get("text", "")),
+                # Exception type only: messages may contain file paths
+                "error": (e.get("error") or "")[:120] or None,
             }
             for e in extractions
         ]
@@ -130,7 +137,7 @@ class ExtractionPipeline:
 # CONVENIENCE FUNCTION
 # ---------------------------------------------------
 
-def extract_text_from_pdf(pdf_path: str, enable_ocr: bool = True) -> Dict[str, Any]:
+def extract_text_from_pdf(pdf_path: str, enable_ocr: bool = True, max_ocr_pages: int = None) -> Dict[str, Any]:
     """
     Convenience function for PDF extraction with automatic parser selection.
     
@@ -149,5 +156,5 @@ def extract_text_from_pdf(pdf_path: str, enable_ocr: bool = True) -> Dict[str, A
         - fallback_count: Number of fallbacks used
         - success: Boolean indicating success
     """
-    pipeline = ExtractionPipeline(enable_ocr=enable_ocr)
+    pipeline = ExtractionPipeline(enable_ocr=enable_ocr, max_ocr_pages=max_ocr_pages)
     return pipeline.extract(pdf_path)

@@ -78,6 +78,7 @@ class JobMatch(BaseModel):
     semantic_score: float
     skill_overlap_score: Optional[float] = None
     ats_score: Optional[float] = None
+    source: str = Field(default="sample_dataset", description="'sample_dataset' (static jobs.csv, not live vacancies) or 'provided'")
 
 
 class AnalyzeResumeData(BaseModel):
@@ -98,7 +99,11 @@ class AnalyzeResumeData(BaseModel):
     partial_matches: List[PartialMatch] = []
     score_breakdown: Optional[Dict[str, Any]] = None
     explanation: List[str] = []
-    job_source: str = Field(default="dataset", description="'provided' (user job description) or 'dataset' (best FAISS match)")
+    job_source: str = Field(default="dataset", description="'provided' (user job description), 'dataset' (best sample job) or 'none'")
+    retrieval_method: Optional[str] = Field(default=None, description="'faiss' (semantic) or 'tfidf' (keyword fallback) for top_jobs")
+    semantic_method: Optional[str] = Field(default=None, description="'embedding' or 'tfidf' for semantic_score")
+    scoring_version: Optional[str] = None
+    job_data_note: Optional[str] = None
     skill_details: List[SkillDetail] = []
     extractor_version: Optional[str] = None
     vocabulary_version: Optional[str] = None
@@ -138,6 +143,7 @@ class CandidateRanking(BaseModel):
     missing_skills: List[str]
     partial_matches: List[PartialMatch] = []
     explanation: List[str] = []
+    score_breakdown: Optional[Dict[str, Any]] = None
 
 
 class RankCandidatesData(BaseModel):
@@ -146,6 +152,11 @@ class RankCandidatesData(BaseModel):
     job_skills: List[str]
     candidates: List[CandidateRanking]
     summary: Dict[str, Any]
+    semantic_method: Optional[str] = None
+    scoring_version: Optional[str] = None
+    extractor_version: Optional[str] = None
+    vocabulary_version: Optional[str] = None
+    tie_break: Optional[str] = None
 
 
 RankCandidatesResponse = RankCandidatesData
@@ -207,10 +218,16 @@ CareerRoadmapResponse = CareerRoadmapData
 # ============================================================
 
 class HealthCheckData(BaseModel):
-    """Health check payload."""
+    """Liveness payload: the process is running. Says nothing about dependencies."""
     status: str
     version: str
-    services: Dict[str, str]
+
+
+class ReadinessData(BaseModel):
+    """Readiness payload: state of each dependency, checked rather than assumed."""
+    status: str = Field(description="'ready', 'degraded' (fallbacks active) or 'not_ready'")
+    version: str
+    checks: Dict[str, Any]
 
 
 HealthCheckResponse = HealthCheckData

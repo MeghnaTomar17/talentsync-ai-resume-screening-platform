@@ -29,13 +29,14 @@ def get_ocr_reader():
     return _ocr_reader
 
 
-def extract_text_with_ocr(pdf_path: str) -> Dict[str, Any]:
+def extract_text_with_ocr(pdf_path: str, max_pages: int = None) -> Dict[str, Any]:
     """
     Extract text from PDF using OCR (EasyOCR).
     Converts each page to an image and performs OCR.
     
     Args:
         pdf_path: Path to PDF file
+        max_pages: OCR at most this many pages (OCR is slow; None = all)
         
     Returns:
         Dictionary containing:
@@ -50,6 +51,8 @@ def extract_text_with_ocr(pdf_path: str) -> Dict[str, Any]:
         text_parts = []
         
         for page_num, page in enumerate(doc):
+            if max_pages is not None and page_num >= max_pages:
+                break
             # Convert page to image
             pix = page.get_pixmap()
             img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(

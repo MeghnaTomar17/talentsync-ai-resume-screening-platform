@@ -178,3 +178,28 @@ Precision first, explainable rules, no new libraries or models, no change to ATS
 
 **Result / limitations**  
 See `docs/SKILL_EXTRACTION_EVALUATION.md` (v2). Remaining held-out error: "AWS Entry Level Welder" → AWS.
+
+---
+
+## 2026-11-12 — Phase 2: PDF and analysis pipeline reliability
+
+**Problem**  
+A text file renamed `.pdf` or a blank PDF returned HTTP 200 "Resume parsed successfully" with empty text; there was no size, page or signature check; OCR ran on garbage input; FAISS was imported when the API started, so a native FAISS/torch crash (seen on Windows) killed the whole API and the TF-IDF fallback never got a chance; `/health` reported FAISS "ready" because two files existed; responses did not say whether semantic or keyword matching ran; 422 responses and logs echoed full request bodies (resume text); CORS reflected any origin with credentials; ranking ties depended on input order.
+
+**Solution**  
+- `pdf_parser/pdf_inspector.py` (new): signature in the first 1,024 bytes, size limit, open-ability, encryption, page limit; per-page text-layer and two-column inspection.
+- `backend/services/resume_service.py`: validation before parsing; generated file names; client filename no longer logged (SHA-256 prefix instead); `ExtractionError` (HTTP 422, `pdf_no_text`) when no text is extracted; structured metadata (page/word/character counts, pages without text, OCR used, warnings, recommendations, `extraction_status`, `quality_indicator`, `parser_version`); file deleted in `finally`.
+- OCR limited to `MAX_OCR_PAGES`.
+- Error envelope gains `error_code`; validation errors returned and logged without input values.
+- `backend/services/retrieval_service.py`: FAISS imported lazily; a child-process probe imports FAISS + Sentence Transformers before first use and switches to TF-IDF if it crashes; index validated on load (metric, dimension 384, vectors = metadata rows); `RETRIEVAL_BACKEND=tfidf` switch; empty query returns no jobs; scores clamped 0–100; each job and analysis reports `retrieval_method` / `semantic_method`.
+- `/health` is liveness only; new `/ready` reports checked dependency state (`?check=true` runs the probe and index validation).
+- `backend/services/analysis_service.py` (new): the single analysis/ranking implementation used by every route; deterministic tie-break (ATS, skill overlap, semantic, candidate id); `scoring_version` (`ats-1.0`) in responses and breakdown; sample job data labelled (`source: sample_dataset`, `job_data_note`).
+- `matching/ats_scorer.py`: weights unchanged; inputs that are missing/NaN/infinite count as 0; scores clamped; weights asserted to sum to 1.
+- CORS: explicit origins from `CORS_ORIGINS`; startup refuses `*`.
+- Frontend: shows limits, page/word counts, warnings and recommendations after upload; labels sample job data and TF-IDF fallback; `ApiError` carries `error_code`.
+
+**Tests**  
+`tests/test_pipeline_reliability.py` (new, 32 cases): every upload error code, blank and scanned PDFs, OCR failure, partial scans, temp-file cleanup on failure, TF-IDF mode, simulated FAISS crash (`os._exit(139)` in the probe), index/metadata mismatch, missing index, shipped index valid, readiness not "ready" before checks, NaN/inf scores, clamping, deterministic ties, versions and sample-data label, JD skills from original text, no resume text in 422 responses, CORS. Full suite: 142 passed. Live run (Linux, real FAISS): `/ready?check=true` → `ready` in 9.4 s (first call), analysis reports `retrieval_method=faiss`, logs contain no file names or resume text.
+
+**Not verified**  
+The FAISS probe on Windows (needs the owner's machine); OCR on a real scanned resume; parser time limits (not implemented — page limits only).

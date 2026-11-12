@@ -27,6 +27,32 @@ INDEX_DIR = settings.faiss_index_path
 INDEX_FILE = INDEX_DIR / "job_index.faiss"
 METADATA_FILE = INDEX_DIR / "job_metadata.pkl"
 
+class IndexValidationError(ValueError):
+    """The index files exist but do not match each other or the embedding model."""
+
+
+def validate_index(index, job_metadata, expected_dimension: int) -> None:
+    """
+    Check that a loaded index can be trusted.
+
+    - metric is inner product (cosine on normalised vectors)
+    - dimension equals the embedding model's dimension
+    - number of vectors equals number of metadata records
+    """
+    if index.metric_type != faiss.METRIC_INNER_PRODUCT:
+        raise IndexValidationError("FAISS index metric is not inner product")
+    if index.d != expected_dimension:
+        raise IndexValidationError(
+            f"FAISS index dimension {index.d} does not match the embedding model ({expected_dimension})"
+        )
+    if index.ntotal != len(job_metadata):
+        raise IndexValidationError(
+            f"FAISS index has {index.ntotal} vectors but metadata has {len(job_metadata)} records"
+        )
+    if index.ntotal == 0:
+        raise IndexValidationError("FAISS index is empty")
+
+
 # Loaded indexes, keyed by directory. The index (3.5 MB) and metadata
 # (8 MB pickle) were previously read from disk on every request.
 _INDEX_CACHE: Dict[str, Tuple[Any, List[Dict[str, Any]]]] = {}
@@ -156,13 +182,13 @@ def load_faiss_index(
     
     # Load FAISS index
     index = faiss.read_index(str(index_path))
-    print(f"FAISS index loaded from {index_path}")
-    
-    # Load job metadata
+
+    # Load job metadata. The pickle is produced by build_index.py from this
+    # repository; never point index_dir at untrusted files (pickle can run code).
     with open(metadata_path, 'rb') as f:
         job_metadata = pickle.load(f)
-    print(f"Job metadata loaded from {metadata_path}")
-    
+
+    validate_index(index, job_metadata, settings.embedding_dimension)
     return index, job_metadata
 
 
@@ -237,7 +263,7 @@ def retrieve_top_jobs(
     # Build results with metadata and scores
     results = []
     for idx, score in zip(indices, distances):
-        if idx < len(job_metadata):  # Safety check
+        if 0 <= idx < len(job_metadata):  # FAISS returns -1 when fewer than k results
             job_info = job_metadata[idx].copy()
             job_info['similarity_score'] = float(score)
             results.append(job_info)
