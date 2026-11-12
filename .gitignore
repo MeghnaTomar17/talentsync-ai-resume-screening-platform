@@ -31,6 +31,8 @@ frontend/dist/
 # Runtime artifacts
 logs/
 uploads/
+# Private resume files (backend/storage.py)
+storage/
 temp_resume.pdf
 
 # OS and editor files

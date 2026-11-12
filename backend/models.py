@@ -231,3 +231,141 @@ class ReadinessData(BaseModel):
 
 
 HealthCheckResponse = HealthCheckData
+
+
+# ============================================================
+# ACCOUNTS AND SESSIONS (Phase 3)
+# ============================================================
+
+from datetime import datetime  # noqa: E402
+from typing import Literal  # noqa: E402
+
+from pydantic import field_validator  # noqa: E402
+
+_EMAIL_PATTERN = r"^[^\s@]+@[^\s@]+\.[^\s@]+$"
+
+
+class RegisterRequest(BaseModel):
+    email: str = Field(..., max_length=320, pattern=_EMAIL_PATTERN)
+    password: str = Field(..., min_length=10, max_length=128,
+                          description="10-128 characters")
+    display_name: str = Field(..., min_length=2, max_length=120)
+    role: Literal["candidate", "recruiter"]
+    organization: Optional[str] = Field(default=None, max_length=200)
+
+    @field_validator("display_name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = value.strip()
+        if len(value) < 2:
+            raise ValueError("Enter your name")
+        return value
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(..., max_length=320)
+    password: str = Field(..., max_length=128)
+
+
+class AccountDeleteRequest(BaseModel):
+    password: str = Field(..., max_length=128, description="Current password, to confirm deletion")
+
+
+class UserOut(BaseModel):
+    id: str
+    email: str
+    display_name: str
+    role: str
+    organization: Optional[str] = None
+    created_at: datetime
+
+
+# ============================================================
+# RESUMES (Phase 3)
+# ============================================================
+
+class ResumeVersionOut(BaseModel):
+    version_number: int
+    original_filename: str
+    file_size: int
+    content_hash: str
+    parse_status: str
+    parser_version: str
+    extraction_metadata: Dict[str, Any]
+    created_at: datetime
+
+
+class ResumeVersionDetail(ResumeVersionOut):
+    extracted_text: str
+
+
+class ResumeOut(BaseModel):
+    id: str
+    display_name: str
+    created_at: datetime
+    updated_at: datetime
+    latest_version: ResumeVersionOut
+    version_count: int
+    versions: List[ResumeVersionOut] = []
+
+
+# ============================================================
+# ANALYSES (Phase 3)
+# ============================================================
+
+class AnalysisCreateRequest(BaseModel):
+    resume_id: str
+    version_number: Optional[int] = Field(default=None, description="Defaults to the latest version")
+    job_title: Optional[str] = Field(default=None, max_length=255)
+    job_description: Optional[str] = Field(default=None, max_length=20000)
+
+
+class AnalysisSummary(BaseModel):
+    id: str
+    created_at: datetime
+    resume_id: str
+    resume_name: str
+    version_number: int
+    job_title: Optional[str] = None
+    job_source: str
+    ats_score: Optional[float] = None
+    scoring_version: str
+    extractor_version: str
+    vocabulary_version: str
+
+
+class AnalysisOut(AnalysisSummary):
+    job_description: Optional[str] = None
+    result: AnalyzeResumeData
+
+
+# ============================================================
+# CONSENT (Phase 3: recorded and enforced; Phase 6 refines the UX)
+# ============================================================
+
+ConsentPurpose = Literal["gemini_resume_feedback", "gemini_career_roadmap"]
+
+
+class ConsentUpdate(BaseModel):
+    granted: bool
+    policy_version: str = Field(..., max_length=40, description="Version of the notice the user saw")
+
+
+class ConsentState(BaseModel):
+    purpose: str
+    provider: str
+    granted: bool
+    policy_version: Optional[str] = None
+    current_policy_version: str
+    decided_at: Optional[datetime] = None
+    description: str
+
+
+class AiFeedbackRequest(BaseModel):
+    """Coach request for a stored analysis; the server loads the resume text."""
+    analysis_id: str
+
+
+class AiRoadmapRequest(BaseModel):
+    analysis_id: str
+    target_role: Optional[str] = Field(default=None, max_length=255)

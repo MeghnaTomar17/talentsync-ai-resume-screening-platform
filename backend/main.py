@@ -5,13 +5,18 @@ REST API for resume analysis, job matching, and career intelligence.
 """
 
 import os
+from pathlib import Path
 from time import perf_counter
 
-from fastapi import FastAPI, File, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
+from backend.auth import CSRF_HEADER, SAFE_METHODS, get_current_user, rate_limit, require_candidate, require_recruiter
 from backend.core.config import settings
-from backend.core.exceptions import FileUploadError, register_exception_handlers
+from backend.core.exceptions import register_exception_handlers
 from backend.core.logger import logger
 from backend.core.responses import APIResponse, build_response, start_timer
 from backend.models import (
@@ -28,16 +33,15 @@ from backend.models import (
     RankCandidatesResponse,
 )
 
-from backend.services import (
-    ResumeService,
-    SkillService,
-    RetrievalService,
-    ATSService,
-    FeedbackService,
-    RoadmapService,
-    AnalysisService,
-)
+from backend.db.models import User
+from backend.db.session import get_db
+from backend.routers import analyses as analyses_router
+from backend.routers import auth as auth_router
+from backend.routers import consents as consents_router
+from backend.routers import resumes as resumes_router
 from backend.services.analysis_service import reject_llm_extraction
+
+ROOT = Path(__file__).resolve().parent.parent
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -60,6 +64,28 @@ app.add_middleware(
 
 register_exception_handlers(app)
 
+app.include_router(auth_router.router)
+app.include_router(resumes_router.router)
+app.include_router(analyses_router.router)
+app.include_router(consents_router.router)
+
+
+@app.middleware("http")
+async def require_csrf_header(request: Request, call_next):
+    """
+    State-changing requests must carry X-Requested-With. Browsers cannot add
+    a custom header to a cross-site form post without a CORS preflight, and
+    CORS only allows the configured origins, so a malicious site cannot use
+    the signed-in session cookie (defence in depth on top of SameSite=Lax).
+    """
+    if request.method not in SAFE_METHODS and not request.headers.get(CSRF_HEADER):
+        return JSONResponse(status_code=403, content={
+            "success": False, "message": "Missing X-Requested-With header", "data": None,
+            "error_code": "csrf_header_missing", "processing_time": 0.0,
+            "timestamp": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        })
+    return await call_next(request)
+
 
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
@@ -75,27 +101,17 @@ async def log_requests(request: Request, call_next):
     )
     return response
 
-# Initialize services
-resume_service = ResumeService(upload_dir=settings.upload_dir)
-skill_service = SkillService()
-retrieval_service = RetrievalService(index_dir=settings.faiss_index_dir)
-ats_service = ATSService()
-feedback_service = FeedbackService()
-roadmap_service = RoadmapService()
-analysis_service = AnalysisService(skill_service, retrieval_service, ats_service)
-
-
-async def read_upload(file: UploadFile) -> bytes:
-    """Read an upload without accepting more than the configured limit."""
-    # The filename and declared content type are hints only; the PDF
-    # signature and structure are checked in ResumeService.validate().
-    content = await file.read(settings.max_upload_bytes + 1)
-    if len(content) > settings.max_upload_bytes:
-        raise FileUploadError(
-            f"The file is larger than the {settings.max_upload_mb} MB limit.",
-            status_code=413, code="file_too_large",
-        )
-    return content
+# Shared service instances (see backend/container.py)
+from backend.container import (  # noqa: E402
+    analysis_service,
+    ats_service,
+    feedback_service,
+    read_upload,
+    resume_service,
+    retrieval_service,
+    roadmap_service,
+    skill_service,
+)
 
 
 # ============================================================
@@ -114,10 +130,29 @@ async def health_check():
     return build_response(success=True, message="API is running", data=data, start_time=start_time)
 
 
-def readiness_checks(check: bool) -> dict:
-    """Dependency state. Extended by later phases (database, authentication)."""
+def database_check(db: Session) -> dict:
+    """Connect, and confirm the schema is at the latest migration."""
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception as exc:
+        return {"status": "unavailable", "reason": type(exc).__name__}
+    try:
+        from alembic.script import ScriptDirectory
+        from alembic.config import Config
+        head = ScriptDirectory.from_config(Config(str(ROOT / "alembic.ini"))).get_current_head()
+        current = db.execute(text("SELECT version_num FROM alembic_version")).scalar()
+    except Exception:
+        return {"status": "not_migrated", "reason": "Run: alembic upgrade head"}
+    if current != head:
+        return {"status": "not_migrated", "current": current, "head": head, "reason": "Run: alembic upgrade head"}
+    return {"status": "ok", "revision": current}
+
+
+def readiness_checks(check: bool, db: Session) -> dict:
+    """Dependency state, checked rather than assumed."""
     gemini_ready = bool(settings.gemini_api_key or os.getenv("GEMINI_API_KEY"))
     return {
+        "database": database_check(db),
         "retrieval": retrieval_service.status(check=check),
         "gemini": "configured" if gemini_ready else "not_configured",
         "resume_parsing": "available",
@@ -126,7 +161,7 @@ def readiness_checks(check: bool) -> dict:
 
 
 @app.get("/ready", response_model=APIResponse[ReadinessData])
-async def readiness(check: bool = False):
+def readiness(check: bool = False, db: Session = Depends(get_db)):
     """
     Readiness: state of each dependency.
 
@@ -136,7 +171,7 @@ async def readiness(check: bool = False):
     reported as loaded only after it was actually loaded.
     """
     start_time = start_timer()
-    checks = readiness_checks(check)
+    checks = readiness_checks(check, db)
     retrieval = checks["retrieval"]
     if retrieval["active_mode"] == "faiss":
         status = "ready"
@@ -146,7 +181,7 @@ async def readiness(check: bool = False):
         status = "unknown"
     else:
         status = "not_ready"
-    if checks.get("database", {}).get("status", "ok") != "ok":
+    if checks["database"]["status"] != "ok":
         status = "not_ready"
     data = ReadinessData(status=status, version=settings.app_version, checks=checks)
     return build_response(success=True, message=f"Readiness: {status}", data=data, start_time=start_time)
@@ -156,10 +191,13 @@ async def readiness(check: bool = False):
 # RESUME UPLOAD & PARSING
 # ============================================================
 
-@app.post("/upload_resume", response_model=APIResponse[ResumeUploadResponse])
-async def upload_resume(file: UploadFile = File(...), enable_ocr: bool = True):
+@app.post("/upload_resume", response_model=APIResponse[ResumeUploadResponse],
+          dependencies=[Depends(rate_limit("upload", "rate_limit_upload_per_minute"))])
+async def upload_resume(file: UploadFile = File(...), enable_ocr: bool = True,
+                        user: User = Depends(get_current_user)):
     """
-    Upload and parse a resume PDF (not stored).
+    Parse a resume PDF without storing it (any signed-in user; used by the
+    recruiter screening page). Candidates store resumes with POST /resumes.
 
     Errors (error_code): empty_file, file_too_large,
     not_a_pdf, pdf_corrupted, pdf_encrypted, pdf_no_pages,
@@ -182,13 +220,15 @@ async def upload_resume(file: UploadFile = File(...), enable_ocr: bool = True):
 # RESUME ANALYSIS
 # ============================================================
 
-@app.post("/analyze_resume", response_model=APIResponse[AnalyzeResumeResponse])
-async def analyze_resume(request: AnalyzeResumeRequest):
+@app.post("/analyze_resume", response_model=APIResponse[AnalyzeResumeResponse],
+          dependencies=[Depends(rate_limit("analysis", "rate_limit_analysis_per_minute"))])
+def analyze_resume(request: AnalyzeResumeRequest, user: User = Depends(get_current_user)):
     """
     Analyze resume text: skills, sample-job recommendations and ATS score.
 
     With a job description the resume is scored against it; otherwise
-    against the best matching sample job. Nothing is stored.
+    against the best matching sample job. Nothing is stored (candidates
+    save analyses with POST /analyses).
     """
     start_time = start_timer()
     reject_llm_extraction(request.enable_llm)
@@ -202,8 +242,9 @@ async def analyze_resume(request: AnalyzeResumeRequest):
 # CANDIDATE RANKING
 # ============================================================
 
-@app.post("/rank_candidates", response_model=APIResponse[RankCandidatesResponse])
-async def rank_candidates(request: RankCandidatesRequest):
+@app.post("/rank_candidates", response_model=APIResponse[RankCandidatesResponse],
+          dependencies=[Depends(rate_limit("analysis", "rate_limit_analysis_per_minute"))])
+def rank_candidates(request: RankCandidatesRequest, user: User = Depends(require_recruiter)):
     """
     Rank several resumes against one job description.
 
@@ -225,10 +266,16 @@ async def rank_candidates(request: RankCandidatesRequest):
 # RESUME FEEDBACK
 # ============================================================
 
-@app.post("/resume_feedback", response_model=APIResponse[ResumeFeedbackResponse])
-async def get_resume_feedback(request: ResumeFeedbackRequest):
-    """Get AI-powered resume feedback using Gemini."""
+@app.post("/resume_feedback", response_model=APIResponse[ResumeFeedbackResponse],
+          dependencies=[Depends(rate_limit("ai", "rate_limit_ai_per_minute"))])
+def get_resume_feedback(request: ResumeFeedbackRequest, user: User = Depends(require_candidate),
+                        db: Session = Depends(get_db)):
+    """
+    Legacy stateless Gemini feedback for text sent by the client.
+    Requires consent like POST /ai/resume_feedback (which the React app uses).
+    """
     start_time = start_timer()
+    consents_router.require_consent(db, user, "gemini_resume_feedback")
     result = feedback_service.generate_feedback(
         request.resume_text,
         request.resume_skills,
@@ -248,10 +295,16 @@ async def get_resume_feedback(request: ResumeFeedbackRequest):
 # CAREER ROADMAP
 # ============================================================
 
-@app.post("/career_roadmap", response_model=APIResponse[CareerRoadmapResponse])
-async def get_career_roadmap(request: CareerRoadmapRequest):
-    """Generate a career roadmap using Gemini."""
+@app.post("/career_roadmap", response_model=APIResponse[CareerRoadmapResponse],
+          dependencies=[Depends(rate_limit("ai", "rate_limit_ai_per_minute"))])
+def get_career_roadmap(request: CareerRoadmapRequest, user: User = Depends(require_candidate),
+                       db: Session = Depends(get_db)):
+    """
+    Legacy stateless Gemini roadmap. Requires consent like
+    POST /ai/career_roadmap (which the React app uses).
+    """
     start_time = start_timer()
+    consents_router.require_consent(db, user, "gemini_career_roadmap")
     result = roadmap_service.generate_roadmap(
         request.resume_skills,
         request.missing_skills,

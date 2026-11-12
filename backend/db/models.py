@@ -1,0 +1,176 @@
+"""
+ORM models. See docs/DATABASE.md for the schema description, ownership
+rules and deletion behaviour. Every change here needs an Alembic migration.
+"""
+
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+from sqlalchemy import (
+    JSON, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from backend.db.session import Base
+
+
+def new_id() -> str:
+    return str(uuid.uuid4())
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+ROLES = ("candidate", "recruiter")
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("role IN ('candidate', 'recruiter')", name="ck_users_role"),
+        CheckConstraint("status IN ('active', 'deactivated')", name="ck_users_status"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)  # stored normalised (lower-case)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    organization: Mapped[Optional[str]] = mapped_column(String(200))  # recruiters (optional)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+class UserSession(Base):
+    """Server-side session. Only a SHA-256 hash of the cookie token is stored."""
+    __tablename__ = "user_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+class Resume(Base):
+    """A candidate's resume (the document); its files and text live in versions."""
+    __tablename__ = "resumes"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    display_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+    versions: Mapped[List["ResumeVersion"]] = relationship(
+        back_populates="resume", cascade="all, delete-orphan", passive_deletes=True,
+        order_by="ResumeVersion.version_number",
+    )
+
+
+class ResumeVersion(Base):
+    """One uploaded file of a resume. Immutable once created."""
+    __tablename__ = "resume_versions"
+    __table_args__ = (UniqueConstraint("resume_id", "version_number", name="uq_resume_version_number"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    resume_id: Mapped[str] = mapped_column(ForeignKey("resumes.id", ondelete="CASCADE"), nullable=False, index=True)
+    version_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(80), nullable=False, unique=True)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)  # display only
+    file_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    mime_type: Mapped[str] = mapped_column(String(100), nullable=False, default="application/pdf")
+    parse_status: Mapped[str] = mapped_column(String(20), nullable=False)  # ok | partial
+    parser_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    extracted_text: Mapped[str] = mapped_column(Text, nullable=False)
+    extraction_metadata: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    resume: Mapped[Resume] = relationship(back_populates="versions")
+
+
+class Analysis(Base):
+    """
+    Immutable result of analysing one resume version (optionally against a
+    supplied job description). Stores the versions that produced it.
+    """
+    __tablename__ = "analyses"
+    __table_args__ = (Index("ix_analyses_owner_created", "owner_id", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    resume_version_id: Mapped[str] = mapped_column(
+        ForeignKey("resume_versions.id", ondelete="CASCADE"), nullable=False, index=True)
+    job_title: Mapped[Optional[str]] = mapped_column(String(255))
+    job_description: Mapped[Optional[str]] = mapped_column(Text)  # only when supplied by the user
+    job_source: Mapped[str] = mapped_column(String(20), nullable=False)
+    ats_score: Mapped[Optional[float]] = mapped_column(Float)
+    semantic_score: Mapped[Optional[float]] = mapped_column(Float)
+    skill_overlap_score: Mapped[Optional[float]] = mapped_column(Float)
+    quality_score: Mapped[Optional[float]] = mapped_column(Float)
+    scoring_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    extractor_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    vocabulary_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    retrieval_method: Mapped[Optional[str]] = mapped_column(String(20))
+    semantic_method: Mapped[Optional[str]] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="completed")
+    result: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    resume_version: Mapped[ResumeVersion] = relationship()
+    skills: Mapped[List["ExtractedSkill"]] = relationship(
+        back_populates="analysis", cascade="all, delete-orphan", passive_deletes=True)
+
+
+class ExtractedSkill(Base):
+    __tablename__ = "extracted_skills"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    analysis_id: Mapped[str] = mapped_column(ForeignKey("analyses.id", ondelete="CASCADE"), nullable=False, index=True)
+    skill: Mapped[str] = mapped_column(String(120), nullable=False)
+    category: Mapped[str] = mapped_column(String(80), nullable=False)
+    method: Mapped[str] = mapped_column(String(30), nullable=False)
+    section: Mapped[Optional[str]] = mapped_column(String(40))
+    evidence: Mapped[Optional[str]] = mapped_column(Text)
+    evidence_type: Mapped[str] = mapped_column(String(30), nullable=False)
+
+    analysis: Mapped[Analysis] = relationship(back_populates="skills")
+
+
+CONSENT_PURPOSES = ("gemini_resume_feedback", "gemini_career_roadmap")
+
+
+class ConsentRecord(Base):
+    """Append-only consent log. The latest record per (user, purpose) is the current decision."""
+    __tablename__ = "consent_records"
+    __table_args__ = (
+        CheckConstraint("decision IN ('granted', 'withdrawn')", name="ck_consent_decision"),
+        Index("ix_consent_user_purpose_created", "user_id", "purpose", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    purpose: Mapped[str] = mapped_column(String(60), nullable=False)
+    provider: Mapped[str] = mapped_column(String(40), nullable=False, default="google_gemini")
+    decision: Mapped[str] = mapped_column(String(20), nullable=False)
+    policy_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class AuditEvent(Base):
+    """Security-relevant actions. Never stores resume text, passwords or tokens."""
+    __tablename__ = "audit_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    actor_id: Mapped[Optional[str]] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    action: Mapped[str] = mapped_column(String(60), nullable=False)
+    resource_type: Mapped[Optional[str]] = mapped_column(String(40))
+    resource_id: Mapped[Optional[str]] = mapped_column(String(36))
+    details: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
