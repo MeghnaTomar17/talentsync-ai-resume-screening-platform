@@ -1,0 +1,777 @@
+{
+  "schema": "talentsync.skill_labels/v2",
+  "label_policy": "expected = skills the resume explicitly claims or clearly demonstrates that map to a canonical skill in preprocessing/skill_normalizer.py (or are planned for it); acceptable = defensible either way, counted neither as hit nor false positive; out_of_vocabulary = real skills the taxonomy cannot represent yet (coverage report only).",
+  "review_status": "Labels drafted during Phase 1 and NOT yet reviewed by a human; 'reviewed' must be set to true by a reviewer.",
+  "splits": "dev = used to design rules; validation = used to check rule changes; test = held out, evaluated once per release, never used for tuning.",
+  "cases": [
+    {
+      "id": "synthetic_python_backend",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Rahul Mehta\nPune, Maharashtra | rahul.mehta@example.com\n\nSUMMARY\nBackend developer with 2 years of experience building REST APIs.\n\nTECHNICAL SKILLS\nLanguages: Python, C++, SQL\nFrameworks: FastAPI, Django, Flask\nDatabases: Postgres, MongoDB, Redis\nTools: Git, Docker, Linux\n\nEXPERIENCE\nSoftware Engineer Intern - Acme Corp, Rest Ave, Bengaluru\n- Built a RESTful service using FastAPI and PostgreSQL deployed on AWS EC2.\n- Containerised services with Docker and set up CI/CD pipelines with GitHub Actions.\n\nPROJECTS\nResume Ranker - Implemented semantic search with scikit learn and NumPy.",
+      "expected": [
+        "AWS",
+        "C++",
+        "CI/CD",
+        "Django",
+        "Docker",
+        "FastAPI",
+        "Flask",
+        "Git",
+        "GitHub Actions",
+        "Linux",
+        "MongoDB",
+        "NumPy",
+        "PostgreSQL",
+        "Python",
+        "REST API",
+        "Redis",
+        "SQL",
+        "scikit-learn"
+      ],
+      "acceptable": [
+        "GitHub"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "v1 labelled set (2026-09)"
+    },
+    {
+      "id": "synthetic_dotnet_fullstack",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Priya R\nChennai\n\nFull stack developer skilled in C#, ASP.NET Core, .NET 6, ReactJS, Node.js,\nTypeScript, HTML5 and CSS3.\n\nEXPERIENCE\nDeveloper, Go Digital Solutions (2021 - Present)\n- Developed Web API services in C# backed by SQL Server.\n- Built single page apps with React.js and wrote unit tests with Jest.\n\nSKILLS\nC#, .NET, ASP.NET, React, Node.js, TypeScript, JavaScript, HTML, CSS,\nMicrosoft SQL Server, Jest, Agile, Scrum",
+      "expected": [
+        ".NET",
+        "ASP.NET",
+        "Agile Methodology",
+        "C#",
+        "CSS",
+        "HTML",
+        "JavaScript",
+        "Jest",
+        "Microsoft SQL Server",
+        "Node.js",
+        "React",
+        "Scrum",
+        "TypeScript",
+        "Web API"
+      ],
+      "acceptable": [
+        "SQL"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "v1 labelled set (2026-09)"
+    },
+    {
+      "id": "synthetic_data_scientist",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Aman Verma | Delhi\nData Scientist\n\nSkills\nMachine Learning, Deep Learning, NLP, sklearn, TensorFlow, PyTorch, Pandas,\nNumPy, Matplotlib, Tableau, Power BI, Excel\n\nExperience\nAnalyst, Spring Valley Foods\n- Built churn prediction models using XGBoost and scikit-learn on Spark.\n- Presented dashboards in Power BI to leadership; strong communication skills.\n\nEducation: B.Tech, Computer Science",
+      "expected": [
+        "Apache Spark",
+        "Communication",
+        "Deep Learning",
+        "Machine Learning",
+        "Matplotlib",
+        "Microsoft Excel",
+        "Natural Language Processing",
+        "NumPy",
+        "Pandas",
+        "Power BI",
+        "PyTorch",
+        "Tableau",
+        "TensorFlow",
+        "XGBoost",
+        "scikit-learn"
+      ],
+      "acceptable": [
+        "Leadership"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "v1 labelled set (2026-09)"
+    },
+    {
+      "id": "synthetic_non_technical_traps",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Neha Kapoor\nSales Executive\n\nSummary: Energetic sales professional. Ready to go the extra mile and\nenjoys rest days spent travelling.\n\nExperience\nSales Executive, Oracle Towers Realty\nAccount Manager, Swift Logistics\n- Managed client relationships and negotiation with vendors.\n- Prepared weekly reports in MS Excel.\n\nSkills: Negotiation, Communication, Time Management, MS Excel",
+      "expected": [
+        "Communication",
+        "Microsoft Excel",
+        "Negotiation",
+        "Time Management"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "v1 labelled set (2026-09)"
+    },
+    {
+      "id": "sample_resume_pdf",
+      "split": "dev",
+      "source": "pdf",
+      "pdf": "sample_resume/sample.pdf",
+      "expected": [
+        "Active Directory",
+        "Communication",
+        "Microsoft Exchange",
+        "Microsoft Office",
+        "PowerShell",
+        "SQL",
+        "Scrum",
+        "VMware",
+        "Windows"
+      ],
+      "acceptable": [
+        "Project Management"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "v1 labelled set; dataset IT resume"
+    },
+    {
+      "id": "syn_dotnet_angular",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Karthik S\nSoftware Developer\n\nSKILLS\nLanguages: C#, JavaScript, SQL\nWeb: ASP.NET MVC, .NET Framework, AngularJS, HTML, CSS\nReporting: QlikView\n\nEXPERIENCE\nDeveloper, Bright Retail Systems\n- Developed RESTful Web API services in C# and ASP.NET.\n- Built AngularJS screens and reports in QlikView.\n- Known for innovation, communication, time management and problem solving.",
+      "expected": [
+        ".NET",
+        "ASP.NET",
+        "AngularJS",
+        "C#",
+        "CSS",
+        "Communication",
+        "HTML",
+        "JavaScript",
+        "Problem Solving",
+        "QlikView",
+        "REST API",
+        "SQL",
+        "Time Management",
+        "Web API"
+      ],
+      "acceptable": [
+        "Innovation"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "synthetic replacement for the removed real resume (temp_resume.pdf)"
+    },
+    {
+      "id": "syn_data_engineer_apache",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Meera Iyer - Data Engineer\n\nBuilt ETL pipelines with Apache Spark and Apache Kafka, orchestrated in Apache Airflow.\nLoaded curated tables into Snowflake on AWS. Python and SQL daily; jobs packaged with Docker.\nHelped spark interest in data quality across teams.",
+      "expected": [
+        "AWS",
+        "Apache Airflow",
+        "Apache Kafka",
+        "Apache Spark",
+        "Docker",
+        "ETL",
+        "Python",
+        "SQL",
+        "Snowflake"
+      ],
+      "acceptable": [
+        "PySpark"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "traps: 'Apache' inside product names, 'spark' as a verb"
+    },
+    {
+      "id": "syn_java_spring",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Rohit Sharma\nJava Developer\n\nSkills: Java, Spring, Spring Boot, Hibernate, MySQL, Git, JUnit\n- Migrated a Spring MVC monolith to Spring Boot microservices.\n- Published events to Kafka.\nWorked at Spring Valley Foods as an intern.",
+      "expected": [
+        "Apache Kafka",
+        "Git",
+        "JUnit",
+        "Java",
+        "Microservices",
+        "MySQL",
+        "Spring Boot",
+        "Spring Framework"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "Spring framework vs Spring Boot; company named Spring"
+    },
+    {
+      "id": "syn_mobile_react_native",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Ananya Das\nMobile Developer\n\nBuilt cross-platform apps with React Native and TypeScript for Android and iOS.\nState management with Redux; push notifications with Firebase. JavaScript since 2018.",
+      "expected": [
+        "Android",
+        "Firebase",
+        "JavaScript",
+        "React Native",
+        "Redux",
+        "TypeScript",
+        "iOS"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "React must not be inferred from React Native"
+    },
+    {
+      "id": "syn_electrical_engineer_traps",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Vikram Patel\nElectrical Engineer\n\nMaintained power transformers and switchgear at a 220 kV substation.\nField engineer at Shell India Markets for two years.\nSimulated load flows in MATLAB and kept test logs in Microsoft Excel.\nStrong communication with site teams.",
+      "expected": [
+        "Communication",
+        "MATLAB",
+        "Microsoft Excel"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "traps: transformers (equipment), Shell (company)"
+    },
+    {
+      "id": "syn_nurse_traps",
+      "split": "dev",
+      "source": "synthetic",
+      "text": "Sunita Rao, RN\nStaff Nurse\n\nAdministered 5 ml IV doses and monitored vitals for 30 patients per shift.\nPrepared a conical flask of saline for lab demonstrations.\nExcel at patient education and family communication.\nSkills: Time Management, Microsoft Office, teamwork",
+      "expected": [
+        "Communication",
+        "Microsoft Office",
+        "Time Management"
+      ],
+      "acceptable": [
+        "Teamwork"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "traps: ml (unit), flask (lab), 'Excel at' (verb)"
+    },
+    {
+      "id": "syn_go_backend",
+      "split": "validation",
+      "source": "synthetic",
+      "text": "Arjun Nair\nBackend Engineer\n\nWrote high-throughput services in Go and exposed them over gRPC.\nData in PostgreSQL and Redis; deployed to Kubernetes with Docker images on Linux.\nMonitoring with Prometheus. Previously at Go Digital Solutions.",
+      "expected": [
+        "Docker",
+        "Go",
+        "Kubernetes",
+        "Linux",
+        "PostgreSQL",
+        "Prometheus",
+        "Redis",
+        "gRPC"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "Go in prose vs company 'Go Digital'"
+    },
+    {
+      "id": "syn_oracle_dba",
+      "split": "validation",
+      "source": "synthetic",
+      "text": "Fatima Sheikh\nDatabase Administrator\n\nAdministered Oracle 19c and Microsoft SQL Server databases; tuned SQL queries.\nAutomated backups with shell scripts on Linux.\nClients included Oracle Towers Realty and Swift Logistics.",
+      "expected": [
+        "Linux",
+        "Microsoft SQL Server",
+        "Oracle Database",
+        "SQL",
+        "Shell Scripting"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "Oracle product vs company names"
+    },
+    {
+      "id": "syn_sysadmin_windows",
+      "split": "validation",
+      "source": "synthetic",
+      "text": "Deepak Kumar\nSystem Administrator\n\nManaged Windows Server 2019, Active Directory and VMware clusters.\nAutomated user provisioning with PowerShell.\nWeb servers: Apache, Nginx on Linux.",
+      "expected": [
+        "Active Directory",
+        "Apache HTTP Server",
+        "Linux",
+        "Nginx",
+        "PowerShell",
+        "VMware",
+        "Windows"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "bare Apache in a list; Windows Server"
+    },
+    {
+      "id": "syn_finance_analyst",
+      "split": "validation",
+      "source": "synthetic",
+      "text": "Kavya Menon\nFinancial Analyst\n\nBuilt monthly forecasts in Excel and dashboards in Power BI; pulled data with SQL.\nDelivered a presentation to the board each quarter.\nSkills: financial modelling, public speaking, communication",
+      "expected": [
+        "Communication",
+        "Microsoft Excel",
+        "Power BI",
+        "Presentation Skills",
+        "SQL"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "'Excel' as a tool in prose; presentation vs presentation skills"
+    },
+    {
+      "id": "syn_devops",
+      "split": "test",
+      "source": "synthetic",
+      "text": "Nikhil Joshi | DevOps Engineer\n\nTOOLS: Terraform, Ansible, Jenkins, Docker, Kubernetes, Helm, Git\n- Provisioned AWS infrastructure as code with Terraform and built CI/CD pipelines in Jenkins.\n- Packaged services as Helm charts; observability with Prometheus and Grafana.\n- Wrote Bash scripts for routine maintenance.",
+      "expected": [
+        "AWS",
+        "Ansible",
+        "CI/CD",
+        "Docker",
+        "Git",
+        "Grafana",
+        "Helm",
+        "Jenkins",
+        "Kubernetes",
+        "Prometheus",
+        "Shell Scripting",
+        "Terraform"
+      ],
+      "acceptable": [
+        "GitHub"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "syn_ml_engineer",
+      "split": "test",
+      "source": "synthetic",
+      "text": "Isha Gupta\nML Engineer\n\nFine-tuned BERT models with Hugging Face Transformers in PyTorch for NLP tasks.\nBuilt computer vision classifiers in TensorFlow; served models through FastAPI in Docker.\nStrong foundation in machine learning and deep learning; NumPy and Pandas for analysis.",
+      "expected": [
+        "Computer Vision",
+        "Deep Learning",
+        "Docker",
+        "FastAPI",
+        "Hugging Face Transformers",
+        "Machine Learning",
+        "Natural Language Processing",
+        "NumPy",
+        "Pandas",
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "acceptable": [
+        "Hugging Face"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "Label corrected after baseline: the text never mentions Python (labelling error, not a rule change)."
+    },
+    {
+      "id": "syn_frontend",
+      "split": "test",
+      "source": "synthetic",
+      "text": "Sara Khan\nFrontend Developer\n\nStack: React, Next.js, TypeScript, Tailwind CSS, GraphQL\n- Rebuilt the storefront in Next.js; unit tests in Jest and end-to-end tests in Cypress.\n- Translated Figma designs into accessible HTML/CSS components.\n- Small Node.js tooling scripts.",
+      "expected": [
+        "CSS",
+        "Cypress",
+        "Figma",
+        "GraphQL",
+        "HTML",
+        "Jest",
+        "Next.js",
+        "Node.js",
+        "React",
+        "Tailwind CSS",
+        "TypeScript"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "Label corrected after baseline: the text never mentions JavaScript (labelling error, not a rule change)."
+    },
+    {
+      "id": "syn_multicolumn_flattened",
+      "split": "test",
+      "source": "synthetic",
+      "text": "EDUCATION PROFESSIONAL EXPERIENCE\nB.Tech Computer Science Software Engineer, Nimbus Labs\n2016 - 2020 2020 - Present\nSKILLS - Developed Java services with MySQL\nJava Python - Agile team using Scrum and Jira\nGit Linux - Wrote Python automation\nCommunication Leadership",
+      "expected": [
+        "Agile Methodology",
+        "Communication",
+        "Git",
+        "Java",
+        "Jira",
+        "Leadership",
+        "Linux",
+        "MySQL",
+        "Python",
+        "Scrum"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "two-column layout read in interleaved order"
+    },
+    {
+      "id": "syn_no_skills",
+      "split": "test",
+      "source": "synthetic",
+      "text": "Ramesh Yadav\nDelivery Associate\n\nDelivered parcels across the city on time. Collected cash payments.\nKept the vehicle clean and maintained a route log book.",
+      "expected": [],
+      "acceptable": [],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": "no skills expected"
+    },
+    {
+      "id": "syn_project_embedded",
+      "split": "test",
+      "source": "synthetic",
+      "text": "PROJECTS\nSmart Attendance System - captured faces with OpenCV on a Raspberry Pi, stored records in SQLite\nand exposed a small Flask dashboard written in Python.",
+      "expected": [
+        "Flask",
+        "OpenCV",
+        "Python",
+        "SQLite"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [
+        "Raspberry Pi"
+      ],
+      "reviewed": false,
+      "notes": "skills only inside a project description"
+    },
+    {
+      "id": "corpus_64017585",
+      "split": "validation",
+      "source": "corpus",
+      "corpus_id": 64017585,
+      "expected": [
+        "Active Directory",
+        "Linux",
+        "Microsoft Exchange"
+      ],
+      "acceptable": [
+        "Creativity",
+        "Leadership"
+      ],
+      "out_of_vocabulary": [
+        "Final Cut Pro",
+        "IBM AIX",
+        "Lotus Notes"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_40018190",
+      "split": "validation",
+      "source": "corpus",
+      "corpus_id": 40018190,
+      "expected": [
+        "Active Directory"
+      ],
+      "acceptable": [
+        "Communication",
+        "Critical Thinking",
+        "Project Management",
+        "iOS"
+      ],
+      "out_of_vocabulary": [
+        "Cisco",
+        "SAP",
+        "SharePoint",
+        "Visio",
+        "WordPress"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_25127518",
+      "split": "validation",
+      "source": "corpus",
+      "corpus_id": 25127518,
+      "expected": [
+        "Communication",
+        "Microsoft Office"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [
+        "Pivot Tables",
+        "Sage"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_64471954",
+      "split": "validation",
+      "source": "corpus",
+      "corpus_id": 64471954,
+      "expected": [
+        "Communication",
+        "Microsoft Office",
+        "Problem Solving",
+        "Time Management"
+      ],
+      "acceptable": [
+        "Mentoring"
+      ],
+      "out_of_vocabulary": [
+        "HIPAA"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_39581020",
+      "split": "validation",
+      "source": "corpus",
+      "corpus_id": 39581020,
+      "expected": [
+        "Communication",
+        "Leadership",
+        "Problem Solving",
+        "Teamwork"
+      ],
+      "acceptable": [
+        "Creativity"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_39718499",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 39718499,
+      "expected": [
+        "Communication",
+        "Leadership",
+        "Teamwork"
+      ],
+      "acceptable": [],
+      "out_of_vocabulary": [
+        "Coaching",
+        "Customer Service"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_19612167",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 19612167,
+      "expected": [
+        "Adaptability",
+        "Communication",
+        "Project Management"
+      ],
+      "acceptable": [
+        "Collaboration",
+        "Leadership",
+        "Microsoft Excel"
+      ],
+      "out_of_vocabulary": [
+        "Outlook"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_15601399",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 15601399,
+      "expected": [
+        "Communication"
+      ],
+      "acceptable": [
+        "Teamwork"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_20836112",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 20836112,
+      "expected": [
+        "Presentation Skills"
+      ],
+      "acceptable": [
+        "Leadership",
+        "Mentoring"
+      ],
+      "out_of_vocabulary": [
+        "Event Planning",
+        "Social Media Marketing"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_14528265",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 14528265,
+      "expected": [],
+      "acceptable": [
+        "Project Management"
+      ],
+      "out_of_vocabulary": [
+        "CAD",
+        "SketchUp",
+        "Welding"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_90685127",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 90685127,
+      "expected": [],
+      "acceptable": [
+        "Communication",
+        "Mentoring"
+      ],
+      "out_of_vocabulary": [
+        "CRM",
+        "Google Analytics",
+        "Looker",
+        "SEM"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_34953092",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 34953092,
+      "expected": [
+        "C",
+        "C++",
+        "Lua",
+        "MATLAB",
+        "Machine Learning",
+        "Python",
+        "R",
+        "SQL"
+      ],
+      "acceptable": [
+        "Communication",
+        "Computer Vision",
+        "Deep Learning"
+      ],
+      "out_of_vocabulary": [
+        "VBA"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_19918523",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 19918523,
+      "expected": [
+        "Communication",
+        "Leadership"
+      ],
+      "acceptable": [
+        "Adaptability",
+        "Collaboration",
+        "Critical Thinking",
+        "Decision Making"
+      ],
+      "out_of_vocabulary": [],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_27018550",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 27018550,
+      "expected": [
+        "Conflict Resolution",
+        "Microsoft Excel"
+      ],
+      "acceptable": [
+        "Communication",
+        "Microsoft Office",
+        "Presentation Skills",
+        "Teamwork"
+      ],
+      "out_of_vocabulary": [
+        "Microsoft Access",
+        "Microsoft Outlook",
+        "Microsoft PowerPoint",
+        "Microsoft Word"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_11650031",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 11650031,
+      "expected": [
+        "Leadership",
+        "Problem Solving",
+        "Time Management"
+      ],
+      "acceptable": [
+        "Teamwork"
+      ],
+      "out_of_vocabulary": [
+        "Carpentry"
+      ],
+      "reviewed": false,
+      "notes": ""
+    },
+    {
+      "id": "corpus_43720116",
+      "split": "test",
+      "source": "corpus",
+      "corpus_id": 43720116,
+      "expected": [
+        "CSS",
+        "HTML",
+        "Microsoft Excel",
+        "Python"
+      ],
+      "acceptable": [
+        "Communication",
+        "Microsoft Office"
+      ],
+      "out_of_vocabulary": [
+        "AutoCAD",
+        "MicroStation",
+        "VBA"
+      ],
+      "reviewed": false,
+      "notes": ""
+    }
+  ]
+}

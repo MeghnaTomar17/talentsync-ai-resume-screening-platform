@@ -23,7 +23,7 @@ SKILL_CATEGORIES = {
     },
     
     "Backend Frameworks": {
-        "Node.js", "Express.js", "Django", "Flask", "FastAPI", "Spring Boot",
+        "Node.js", "Express.js", "Django", "Flask", "FastAPI", "Spring Boot", "Spring Framework",
         "Ruby on Rails", "Laravel", "ASP.NET", "NestJS", "Koa.js", "Hapi.js",
         "Falcon", "Tornado", "Sanic", "aiohttp", ".NET", "Web API"
     },
@@ -44,7 +44,7 @@ SKILL_CATEGORIES = {
         "Machine Learning", "Deep Learning", "Natural Language Processing",
         "Computer Vision", "TensorFlow", "PyTorch", "Keras", "scikit-learn",
         "Pandas", "NumPy", "SciPy", "Matplotlib", "Seaborn", "OpenCV",
-        "Hugging Face Transformers", "LangChain", "OpenAI", "Anthropic",
+        "Hugging Face", "Hugging Face Transformers", "LangChain", "OpenAI", "Anthropic",
         "Stable Diffusion", "Large Language Models", "Generative AI",
         "Reinforcement Learning", "XGBoost", "LightGBM", "CatBoost",
         "Apache Spark", "PySpark", "MLflow", "Weights & Biases", "Comet ML"

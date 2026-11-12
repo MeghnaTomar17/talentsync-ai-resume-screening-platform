@@ -95,6 +95,21 @@ export interface AnalyzeResumeData {
   score_breakdown?: ScoreBreakdown | null;
   explanation?: string[];
   job_source?: 'provided' | 'dataset';
+  skill_details?: SkillDetail[];
+  extractor_version?: string | null;
+  vocabulary_version?: string | null;
+}
+
+/** Where a skill was found. Says nothing about how well it is known. */
+export interface SkillDetail {
+  skill: string;
+  category: string;
+  method: 'alias' | 'list_only' | 'case_sensitive' | 'context' | 'llm';
+  section?: string | null;
+  evidence?: string | null;
+  evidence_type: 'skills_list' | 'prose' | 'llm_suggestion';
+  mentions: number;
+  aliases: string[];
 }
 
 export interface ResumeFeedbackRequest {

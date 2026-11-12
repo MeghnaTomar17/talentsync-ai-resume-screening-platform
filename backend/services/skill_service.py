@@ -40,10 +40,13 @@ class SkillService:
         
         return {
             "extracted_skills": result["extracted_skills"],
+            "skill_details": result["skill_details"],
             "categorized_skills": result["categorized_skills"],
             "confidence_score": result["confidence_score"],
             "extraction_method": result["extraction_method"],
-            "skill_count": result["skill_count"]
+            "skill_count": result["skill_count"],
+            "extractor_version": result["extractor_version"],
+            "vocabulary_version": result["vocabulary_version"],
         }
     
     def extract_skills_simple(self, text: str, enable_llm: bool = False) -> List[str]:

@@ -53,3 +53,48 @@ def test_is_known_skill():
 def test_normalize_skills_deduplicates_across_casing():
     skills = [skill for skill, _ in normalize_skills(["JavaScript", "javascript", "js"])]
     assert skills == ["JavaScript"]
+
+
+# ------------------------------------------------------------------
+# Taxonomy consistency
+# ------------------------------------------------------------------
+
+from preprocessing.skill_categorizer import SKILL_CATEGORIES, categorize_skill
+from preprocessing.skill_normalizer import (
+    AMBIGUOUS_ALIASES,
+    CASE_SENSITIVE_ALIASES,
+    CONTEXT_ALIASES,
+    CONTEXT_ALLOWED_FOLLOWERS,
+    LIST_ONLY_ALIASES,
+    SKILL_ALIASES,
+    VOCABULARY_VERSION,
+)
+
+
+def test_every_canonical_skill_has_a_category():
+    uncategorized = sorted(c for c in set(SKILL_ALIASES.values()) if categorize_skill(c) == "Uncategorized")
+    assert uncategorized == []
+
+
+def test_every_categorized_skill_can_be_extracted():
+    vocabulary = set(SKILL_ALIASES.values())
+    assert sorted(set().union(*SKILL_CATEGORIES.values()) - vocabulary) == []
+
+
+def test_ambiguous_alias_lists_point_to_known_aliases():
+    for table in (LIST_ONLY_ALIASES, CASE_SENSITIVE_ALIASES, CONTEXT_ALIASES):
+        for alias, surface in table.items():
+            assert alias in SKILL_ALIASES
+            assert surface.lower() == alias
+    assert set(CONTEXT_ALLOWED_FOLLOWERS) <= set(CONTEXT_ALIASES)
+    # An alias belongs to exactly one ambiguity rule
+    total = len(LIST_ONLY_ALIASES) + len(CASE_SENSITIVE_ALIASES) + len(CONTEXT_ALIASES)
+    assert total == len(AMBIGUOUS_ALIASES)
+
+
+def test_aliases_are_lowercase_keys():
+    assert all(alias == alias.lower() for alias in SKILL_ALIASES)
+
+
+def test_vocabulary_version_is_set():
+    assert VOCABULARY_VERSION

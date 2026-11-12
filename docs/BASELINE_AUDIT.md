@@ -184,7 +184,7 @@ If a line exits without output, note which one; `-X faulthandler` prints the nat
 | `/analyze_resume` resume skills | original text | OK |
 | `/analyze_resume` & `/rank_candidates` job skills | original JD / dataset `job_description` | OK |
 | `/rank_candidates` candidates | original text (frontend sends `resume_text`) | OK |
-| Streamlit (API call) | `cleaned_text`, and sent as form data to a JSON endpoint (fails → local fallback) | LEGACY / BROKEN |
+| Streamlit (API call) | `cleaned_text` sent to `/analyze_resume` (correction 2026-11-12: the request is sent as JSON; the earlier note that it was sent as form data was wrong — `call_api` uses `json=` when no file is attached) | LEGACY / BROKEN (fixed in Phase 1) |
 | Streamlit local fallback | `advanced_clean_text(...)` | LEGACY / loses symbol skills |
 | `extract_skills()` / `extract_skills_simple()` defaults | `enable_llm=True` by default — any new caller that forgets the flag sends text to Gemini | RISK |
 | API `enable_llm=true` | sends up to 8,000 chars of resume to Gemini when a key is set, no consent; LLM output bypasses the vocabulary filter | RISK (S4) |

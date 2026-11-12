@@ -177,7 +177,7 @@ def _score_resume_against_job(cleaned_resume_text: str,
     if job_skills is None:
         job_skills = skill_service.extract_skills(
             job_description,
-            enable_llm=enable_llm
+            enable_llm=False
         )["extracted_skills"]
 
     skill_comparison = ats_service.get_matched_missing_skills(
@@ -218,6 +218,18 @@ def _score_resume_against_job(cleaned_resume_text: str,
     }
 
 
+def _reject_llm_extraction(enable_llm: bool) -> None:
+    """
+    Gemini skill extraction sends resume text to a third party. It stays
+    disabled until an explicit, recorded user consent exists for it.
+    """
+    if enable_llm:
+        raise InvalidInputError(
+            "LLM skill extraction is not available: it would send resume text to Gemini "
+            "and requires explicit consent. Use the deterministic extractor (enable_llm=false)."
+        )
+
+
 def _require_text(value: str, field_name: str) -> str:
     """Reject empty or whitespace-only text input."""
     if not value or not value.strip():
@@ -242,6 +254,7 @@ async def analyze_resume(request: AnalyzeResumeRequest):
     """
     start_time = start_timer()
     _require_text(request.resume_text, "resume_text")
+    _reject_llm_extraction(request.enable_llm)
 
     # Skills are extracted from the original text. The cleaned text is
     # lowercased and stripped of symbols, which destroys skills such as
@@ -252,7 +265,7 @@ async def analyze_resume(request: AnalyzeResumeRequest):
 
     skill_result = skill_service.extract_skills(
         request.resume_text,
-        enable_llm=request.enable_llm
+        enable_llm=False
     )
 
     resume_skills = skill_result["extracted_skills"]
@@ -303,7 +316,10 @@ async def analyze_resume(request: AnalyzeResumeRequest):
             semantic_score=None,
             skill_overlap_score=None,
             ats_score=None,
-            quality_report=None
+            quality_report=None,
+            skill_details=skill_result["skill_details"],
+            extractor_version=skill_result["extractor_version"],
+            vocabulary_version=skill_result["vocabulary_version"],
         )
         return build_response(success=True, message="No jobs found for analysis", data=data, start_time=start_time)
 
@@ -312,7 +328,7 @@ async def analyze_resume(request: AnalyzeResumeRequest):
         skill_result,
         best_job["job_description"],
         best_job["semantic_score"],
-        request.enable_llm
+        False
     )
 
     data = AnalyzeResumeResponse(
@@ -338,7 +354,10 @@ async def analyze_resume(request: AnalyzeResumeRequest):
         quality_report=result["quality_report"],
         score_breakdown=result["score_breakdown"],
         explanation=result["explanation"],
-        job_source=job_source
+        job_source=job_source,
+        skill_details=skill_result["skill_details"],
+        extractor_version=skill_result["extractor_version"],
+        vocabulary_version=skill_result["vocabulary_version"],
     )
     return build_response(success=True, message="Resume analyzed successfully", data=data, start_time=start_time)
 
@@ -364,10 +383,11 @@ async def rank_candidates(request: RankCandidatesRequest):
     """
     start_time = start_timer()
     _require_text(request.job_description, "job_description")
+    _reject_llm_extraction(request.enable_llm)
 
     job_skills = skill_service.extract_skills(
         request.job_description,
-        enable_llm=request.enable_llm
+        enable_llm=False
     )["extracted_skills"]
     cleaned_jd = advanced_clean_text(request.job_description)
 
@@ -377,7 +397,7 @@ async def rank_candidates(request: RankCandidatesRequest):
         cleaned_resume_text = advanced_clean_text(candidate.resume_text)
         skill_result = skill_service.extract_skills(
             candidate.resume_text,
-            enable_llm=request.enable_llm
+            enable_llm=False
         )
         semantic_score = retrieval_service.score_job_description(cleaned_resume_text, cleaned_jd)
         result = _score_resume_against_job(
@@ -385,7 +405,7 @@ async def rank_candidates(request: RankCandidatesRequest):
             skill_result,
             request.job_description,
             semantic_score,
-            request.enable_llm,
+            False,
             job_skills=job_skills
         )
         scored.append((candidate, skill_result, result))
