@@ -79,6 +79,10 @@ class JobMatch(BaseModel):
     skill_overlap_score: Optional[float] = None
     ats_score: Optional[float] = None
     source: str = Field(default="sample_dataset", description="'sample_dataset' (static jobs.csv, not live vacancies) or 'provided'")
+    # Recommendation signals (Phase 4; absent in analyses saved earlier)
+    matched_skills: Optional[List[str]] = Field(default=None, description="Job skills found in the resume")
+    missing_skills: Optional[List[str]] = Field(default=None, description="Job skills not found in the resume")
+    match_explanation: Optional[str] = Field(default=None, description="Plain-language reason for the recommendation")
 
 
 class AnalyzeResumeData(BaseModel):
@@ -277,7 +281,30 @@ class UserOut(BaseModel):
     display_name: str
     role: str
     organization: Optional[str] = None
+    target_role: Optional[str] = None
     created_at: datetime
+
+
+class ProfileUpdate(BaseModel):
+    """Profile fields the user may change. Omitted fields are unchanged; "" clears an optional field."""
+    display_name: Optional[str] = Field(default=None, max_length=120)
+    organization: Optional[str] = Field(default=None, max_length=200, description="Recruiters only")
+    target_role: Optional[str] = Field(default=None, max_length=255, description="Candidates only")
+
+    @field_validator("display_name")
+    @classmethod
+    def strip_display_name(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return value
+        value = value.strip()
+        if len(value) < 2:
+            raise ValueError("Enter your name")
+        return value
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(..., max_length=128)
+    new_password: str = Field(..., min_length=10, max_length=128, description="10-128 characters")
 
 
 # ============================================================
@@ -297,6 +324,10 @@ class ResumeVersionOut(BaseModel):
 
 class ResumeVersionDetail(ResumeVersionOut):
     extracted_text: str
+
+
+class ResumeRename(BaseModel):
+    display_name: str = Field(..., min_length=1, max_length=255)
 
 
 class ResumeOut(BaseModel):
@@ -337,6 +368,27 @@ class AnalysisSummary(BaseModel):
 class AnalysisOut(AnalysisSummary):
     job_description: Optional[str] = None
     result: AnalyzeResumeData
+
+
+class ScoreDelta(BaseModel):
+    first: Optional[float] = None
+    second: Optional[float] = None
+    change: Optional[float] = Field(default=None, description="second - first; null when either is missing")
+
+
+class AnalysisComparison(BaseModel):
+    """Two of the user's own analyses side by side ("first" is the older one)."""
+    first: AnalysisSummary
+    second: AnalysisSummary
+    scores: Dict[str, ScoreDelta]
+    skills_added: List[str] = Field(description="Skills found in the second analysis only")
+    skills_removed: List[str] = Field(description="Skills found in the first analysis only")
+    skills_in_both: List[str]
+    missing_skills_first: List[str]
+    missing_skills_second: List[str]
+    same_job: bool = Field(description="Both analyses compared the resume with the same job")
+    comparable: bool = Field(description="Same scoring version and same job: score changes are meaningful")
+    warnings: List[str] = []
 
 
 # ============================================================

@@ -82,6 +82,29 @@ class AnalysisService:
         }
 
     # ------------------------------------------------------------------
+    # Job recommendations
+    # ------------------------------------------------------------------
+
+    def recommendation_signals(self, resume_skills: List[str], job_description: str,
+                               semantic_score: float, retrieval_method: Optional[str]) -> Dict[str, Any]:
+        """
+        Explainable signals for one recommended (sample) job: which of its
+        skills the resume shows, which it lacks, and a plain-language reason.
+        Uses the same skill extractor and skill-gap logic as the ATS score.
+        """
+        job_skills = self.skills.extract_skills(job_description)["extracted_skills"]
+        comparison = self.ats.get_matched_missing_skills(resume_skills, job_skills)
+        matched, missing = comparison["matched_skills"], comparison["missing_skills"]
+        similarity = "semantic similarity" if retrieval_method == "faiss" else "keyword similarity"
+        if job_skills:
+            reason = (f"Your resume shows {len(matched)} of the {len(job_skills)} skills detected in this job"
+                      + (f" ({', '.join(matched[:4])})" if matched else "")
+                      + f"; {similarity} {round(semantic_score)}%.")
+        else:
+            reason = f"No specific skills were detected in this job description; {similarity} {round(semantic_score)}%."
+        return {"matched_skills": matched, "missing_skills": missing, "match_explanation": reason}
+
+    # ------------------------------------------------------------------
     # Candidate analysis
     # ------------------------------------------------------------------
 
@@ -101,7 +124,9 @@ class AnalysisService:
         retrieval_method = jobs[0].get("retrieval_method") if jobs else None
         top_jobs = [
             {"job_title": j["job_title"], "job_description": j["job_description"],
-             "semantic_score": j["semantic_score"], "source": "sample_dataset"}
+             "semantic_score": j["semantic_score"], "source": "sample_dataset",
+             **self.recommendation_signals(skill_result["extracted_skills"], j["job_description"],
+                                           j["semantic_score"], retrieval_method)}
             for j in jobs
         ]
 

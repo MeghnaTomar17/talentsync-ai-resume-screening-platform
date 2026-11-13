@@ -321,7 +321,25 @@ def test_logs_contain_no_resume_content_or_filenames(client):
 def test_readiness_reports_database_and_migration_state(client):
     checks = client.get("/ready").json()["data"]["checks"]
     assert checks["database"]["status"] == "ok"
-    assert checks["database"]["revision"] == "0001"
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+    head = ScriptDirectory.from_config(Config(str(ROOT / "alembic.ini"))).get_current_head()
+    assert checks["database"]["revision"] == head
+
+
+def test_upgrade_from_previous_schema_keeps_existing_rows(tmp_path):
+    """Upgrading a database created at revision 0001 keeps its users (spec 9.4)."""
+    from sqlalchemy import create_engine, text
+    url = f"sqlite:///{tmp_path / 'upgrade.db'}"
+    run_migrations(url, "0001")
+    engine = create_engine(url)
+    with engine.begin() as connection:
+        connection.execute(text(
+            "INSERT INTO users (id, email, password_hash, role, display_name, status, created_at, updated_at) "
+            "VALUES ('u1', 'old@example.com', 'x', 'candidate', 'Old User', 'active', '2026-11-12', '2026-11-12')"))
+    run_migrations(url)
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT email FROM users")).scalars().all() == ["old@example.com"]
 
 
 def test_migrations_downgrade_and_upgrade_cleanly(tmp_path):

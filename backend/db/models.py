@@ -39,6 +39,7 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(20), nullable=False)
     display_name: Mapped[str] = mapped_column(String(120), nullable=False)
     organization: Mapped[Optional[str]] = mapped_column(String(200))  # recruiters (optional)
+    target_role: Mapped[Optional[str]] = mapped_column(String(255))  # candidates (optional, user-supplied)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)

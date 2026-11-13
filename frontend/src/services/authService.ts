@@ -1,5 +1,6 @@
 import { ApiError, apiClient, unwrapResponse } from '@/api/client';
-import type { RegisterRequest, User } from '@/types/api';
+import type { ProfileUpdate, RegisterRequest, User } from '@/types/api';
+import { saveBlob } from '@/utils/download';
 
 /** The signed-in user, or null when there is no valid session. */
 export async function getCurrentUser(): Promise<User | null> {
@@ -29,4 +30,20 @@ export function logoutEverywhere(): Promise<null> {
 
 export function deleteAccount(password: string): Promise<null> {
   return unwrapResponse<null>(apiClient.delete('/auth/me', { data: { password } }));
+}
+
+export function updateProfile(payload: ProfileUpdate): Promise<User> {
+  return unwrapResponse<User>(apiClient.patch('/auth/me', payload));
+}
+
+export function changePassword(currentPassword: string, newPassword: string): Promise<null> {
+  return unwrapResponse<null>(
+    apiClient.post('/auth/password', { current_password: currentPassword, new_password: newPassword })
+  );
+}
+
+/** Download a JSON copy of the account's data. */
+export async function exportMyData(): Promise<void> {
+  const response = await apiClient.get('/auth/me/export', { responseType: 'blob' });
+  saveBlob(response.data as Blob, 'talentsync-my-data.json');
 }

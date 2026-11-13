@@ -75,6 +75,10 @@ export interface JobMatch {
   skill_overlap_score?: number;
   ats_score?: number;
   source?: 'sample_dataset' | 'provided';
+  /** Recommendation signals (absent in analyses saved before Phase 4). */
+  matched_skills?: string[] | null;
+  missing_skills?: string[] | null;
+  match_explanation?: string | null;
 }
 
 export interface QualityReport {
@@ -218,7 +222,14 @@ export interface User {
   display_name: string;
   role: Role;
   organization?: string | null;
+  target_role?: string | null;
   created_at: string;
+}
+
+export interface ProfileUpdate {
+  display_name?: string;
+  organization?: string;
+  target_role?: string;
 }
 
 export interface RegisterRequest {
@@ -283,4 +294,24 @@ export interface ConsentState {
   current_policy_version: string;
   decided_at?: string | null;
   description: string;
+}
+
+export interface ScoreDelta {
+  first?: number | null;
+  second?: number | null;
+  change?: number | null;
+}
+
+export interface AnalysisComparison {
+  first: AnalysisSummary;
+  second: AnalysisSummary;
+  scores: Record<'ats_score' | 'semantic_score' | 'skill_overlap_score' | 'quality_score', ScoreDelta>;
+  skills_added: string[];
+  skills_removed: string[];
+  skills_in_both: string[];
+  missing_skills_first: string[];
+  missing_skills_second: string[];
+  same_job: boolean;
+  comparable: boolean;
+  warnings: string[];
 }
