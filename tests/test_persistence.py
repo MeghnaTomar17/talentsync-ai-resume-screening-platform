@@ -243,12 +243,7 @@ def test_account_deletion_removes_everything(client, other_client):
 # Consent
 # ------------------------------------------------------------------
 
-def test_ai_features_never_call_gemini_without_consent(client, monkeypatch):
-    calls = []
-    monkeypatch.setattr("backend.services.feedback_service.generate_resume_feedback",
-                        lambda *a: calls.append(a) or "# Suggestions\n- x")
-    monkeypatch.setattr("backend.services.roadmap_service.generate_career_roadmap",
-                        lambda *a: calls.append(a) or "- step")
+def test_ai_features_never_call_gemini_without_consent(client, fake_gemini):
     resume = upload_resume(client)
     analysis = analyze(client, resume["id"])
 
@@ -259,13 +254,10 @@ def test_ai_features_never_call_gemini_without_consent(client, monkeypatch):
         response = client.post(path, json=body)
         assert response.status_code == 403, path
         assert response.json()["error_code"] == "consent_required"
-    assert calls == []
+    assert fake_gemini.prompts == []
 
 
-def test_consent_grant_and_withdrawal_are_recorded(client, monkeypatch):
-    calls = []
-    monkeypatch.setattr("backend.services.feedback_service.generate_resume_feedback",
-                        lambda *a: calls.append(a) or "# Suggestions\n- Quantify results")
+def test_consent_grant_and_withdrawal_are_recorded(client, fake_gemini):
     resume = upload_resume(client)
     analysis = analyze(client, resume["id"])
     policy = settings.consent_policy_version
@@ -278,21 +270,20 @@ def test_consent_grant_and_withdrawal_are_recorded(client, monkeypatch):
 
     client.put("/consents/gemini_resume_feedback", json={"granted": True, "policy_version": policy})
     response = client.post("/ai/resume_feedback", json={"analysis_id": analysis["id"]})
-    assert response.status_code == 200
+    assert response.status_code == 200, response.text
     assert response.json()["data"]["suggestions"] == ["Quantify results"]
-    assert len(calls) == 1
-    assert SECRET_NAME in calls[0][0]  # resume text was sent only after consent
+    assert len(fake_gemini.prompts) == 1
+    assert SECRET_NAME in fake_gemini.prompts[0]  # resume text was sent only after consent
 
     client.put("/consents/gemini_resume_feedback", json={"granted": False, "policy_version": policy})
     assert client.post("/ai/resume_feedback", json={"analysis_id": analysis["id"]}).status_code == 403
-    assert len(calls) == 1
+    assert len(fake_gemini.prompts) == 1
     with SessionLocal() as db:
         decisions = db.scalars(select(ConsentRecord.decision).order_by(ConsentRecord.created_at)).all()
     assert decisions == ["granted", "withdrawn"]
 
 
-def test_consent_is_per_purpose(client, monkeypatch):
-    monkeypatch.setattr("backend.services.roadmap_service.generate_career_roadmap", lambda *a: "- Learn Kubernetes")
+def test_consent_is_per_purpose(client, fake_gemini):
     resume = upload_resume(client)
     analysis = analyze(client, resume["id"])
     client.put("/consents/gemini_career_roadmap",

@@ -10,7 +10,8 @@ import { useToast } from '@/hooks/useToast';
 import { changePassword, deleteAccount, exportMyData, logoutEverywhere, updateProfile } from '@/services/authService';
 import { ME_KEY } from '@/hooks/useAuth';
 import type { User } from '@/types/api';
-import { listConsents } from '@/services/resumeService';
+import { listConsentHistory, listConsents } from '@/services/resumeService';
+import { PURPOSE_LABEL } from '@/lib/consent';
 
 function ProfileCard({ user }: { user: User }) {
   const queryClient = useQueryClient();
@@ -135,6 +136,7 @@ export function AccountPage() {
   const [password, setPassword] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const consents = useQuery({ queryKey: ['consents'], queryFn: listConsents, enabled: user?.role === 'candidate' });
+  const history = useQuery({ queryKey: ['consent-history'], queryFn: listConsentHistory, enabled: user?.role === 'candidate' });
 
   const signOutAll = useMutation({
     mutationFn: logoutEverywhere,
@@ -197,10 +199,30 @@ export function AccountPage() {
           <CardContent className="page-stack">
             {consents.data?.map((state) => (
               <div className="consent-row" key={state.purpose}>
-                <strong>{state.purpose === 'gemini_resume_feedback' ? 'Resume Coach' : 'Career Roadmap'}</strong>
+                <strong>{PURPOSE_LABEL[state.purpose]}</strong>
                 <ConsentPanel state={state} />
               </div>
             ))}
+            <details>
+              <summary className="details-summary">Consent history ({history.data?.length ?? 0} decisions)</summary>
+              {(history.data?.length ?? 0) === 0 ? (
+                <p className="muted-cell">No decisions recorded yet.</p>
+              ) : (
+                <table className="data-table compact" aria-label="Consent history">
+                  <thead><tr><th scope="col">Date</th><th scope="col">Feature</th><th scope="col">Decision</th><th scope="col">Notice version</th></tr></thead>
+                  <tbody>
+                    {history.data?.map((r, i) => (
+                      <tr key={`${r.created_at}-${i}`}>
+                        <td>{new Date(r.created_at).toLocaleString()}</td>
+                        <td>{PURPOSE_LABEL[r.purpose]}</td>
+                        <td>{r.decision === 'granted' ? 'Agreed' : 'Withdrawn'}</td>
+                        <td>{r.policy_version}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </details>
           </CardContent>
         </Card>
       )}

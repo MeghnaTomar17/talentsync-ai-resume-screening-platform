@@ -140,9 +140,38 @@ export interface ResumeFeedbackRequest {
   missing_skills?: string[];
 }
 
+export interface CoachEvidence {
+  quote: string;
+  /** False when the quote could not be found in the resume text. */
+  verified: boolean;
+}
+
+export interface CoachSection {
+  area: string;
+  title: string;
+  assessment: string;
+  evidence: CoachEvidence[];
+  suggestions: string[];
+  confidence: 'high' | 'medium' | 'low';
+}
+
+export interface CoachStructured {
+  overall_summary: string;
+  sections: CoachSection[];
+  missing_evidence: string[];
+  top_suggestions: string[];
+  uncertainties: string[];
+  unverified_evidence_count: number;
+}
+
 export interface ResumeFeedbackData {
   feedback: string;
   suggestions: string[];
+  structured?: CoachStructured | null;
+  model?: string | null;
+  prompt_version?: string | null;
+  generated_at?: string | null;
+  target?: string | null;
 }
 
 export interface CareerRoadmapRequest {
@@ -151,11 +180,28 @@ export interface CareerRoadmapRequest {
   target_role?: string;
 }
 
+export interface RoadmapStep {
+  order: number;
+  skill: string;
+  why_it_matters: string;
+  learning_sequence: string[];
+  practice_activity: string;
+  estimated_effort?: string | null;
+  completion_criteria: string[];
+  already_in_resume: boolean;
+}
+
 export interface CareerRoadmapData {
   target_role: string;
   roadmap: string;
   recommendations: string[];
+  structured?: { goal: string; summary: string; steps: RoadmapStep[]; notes: string[] } | null;
+  model?: string | null;
+  prompt_version?: string | null;
+  generated_at?: string | null;
 }
+
+export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
 
 export interface ResumeWorkspaceState {
   uploaded?: ResumeUploadData;
@@ -290,6 +336,10 @@ export interface ConsentState {
   purpose: ConsentPurpose;
   provider: string;
   granted: boolean;
+  /** Agreed to an older version of the notice: must review and agree again. */
+  needs_review?: boolean;
+  data_sent?: string[];
+  data_not_sent?: string[];
   policy_version?: string | null;
   current_policy_version: string;
   decided_at?: string | null;
@@ -489,4 +539,12 @@ export interface JobAnalytics {
   common_matched_skills: SkillStat[];
   common_missing_skills: SkillStat[];
   failure_reasons: Record<string, number>;
+}
+
+export interface ConsentRecord {
+  purpose: ConsentPurpose;
+  provider: string;
+  decision: 'granted' | 'withdrawn';
+  policy_version: string;
+  created_at: string;
 }

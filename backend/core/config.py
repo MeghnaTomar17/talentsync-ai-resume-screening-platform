@@ -45,6 +45,9 @@ class Settings(BaseSettings):
 
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.5-flash"
+    gemini_timeout_seconds: float = 30.0
+    gemini_max_retries: int = 1          # extra attempts for transient provider errors only
+    ai_daily_limit_per_user: int = 20    # Coach + Roadmap requests per user per 24 hours
     embedding_model: str = "all-MiniLM-L6-v2"
     embedding_dimension: int = 384
 
@@ -72,7 +75,8 @@ class Settings(BaseSettings):
     password_min_length: int = 10
 
     # Version of the Gemini data-use notice shown in the consent dialog
-    consent_policy_version: str = "2026-11-12"
+    # (changing it asks every user to review the notice and agree again)
+    consent_policy_version: str = "2026-11-13"
 
     # Simple per-process rate limits (requests per minute)
     rate_limit_login_per_minute: int = 10
