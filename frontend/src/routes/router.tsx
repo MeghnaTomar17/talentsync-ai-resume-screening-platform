@@ -16,7 +16,12 @@ import { ResumeUploadPage } from '@/pages/app/ResumeUploadPage';
 import { ResumeAnalysisPage } from '@/pages/app/ResumeAnalysisPage';
 import { ResumeCoachPage } from '@/pages/app/ResumeCoachPage';
 import { CareerRoadmapPage } from '@/pages/app/CareerRoadmapPage';
-import { CandidateRankingPage } from '@/pages/app/CandidateRankingPage';
+import { JobsPage } from '@/pages/app/recruiter/JobsPage';
+import { JobFormPage } from '@/pages/app/recruiter/JobFormPage';
+import { JobDetailPage } from '@/pages/app/recruiter/JobDetailPage';
+import { CandidateDetailPage } from '@/pages/app/recruiter/CandidateDetailPage';
+import { CandidateComparePage } from '@/pages/app/recruiter/CandidateComparePage';
+import { ScreeningHistoryPage } from '@/pages/app/recruiter/ScreeningHistoryPage';
 import { JobMatchesPage } from '@/pages/app/JobMatchesPage';
 import { SkillGapsPage } from '@/pages/app/SkillGapsPage';
 import { AnalysisComparePage } from '@/pages/app/AnalysisComparePage';
@@ -58,7 +63,15 @@ export const router = createBrowserRouter([
       { path: 'compare', element: candidate(<AnalysisComparePage />) },
       { path: 'coach', element: candidate(<ResumeCoachPage />) },
       { path: 'roadmap', element: candidate(<CareerRoadmapPage />) },
-      { path: 'ranking', element: recruiter(<CandidateRankingPage />) },
+      // The unsaved one-off ranking page was replaced by job-based screening
+      { path: 'ranking', element: <Navigate replace to="/app/jobs" /> },
+      { path: 'jobs', element: recruiter(<JobsPage />) },
+      { path: 'jobs/new', element: recruiter(<JobFormPage />) },
+      { path: 'jobs/:jobId', element: recruiter(<JobDetailPage />) },
+      { path: 'jobs/:jobId/edit', element: recruiter(<JobFormPage />) },
+      { path: 'jobs/:jobId/candidates/:candidateId', element: recruiter(<CandidateDetailPage />) },
+      { path: 'jobs/:jobId/compare', element: recruiter(<CandidateComparePage />) },
+      { path: 'screenings', element: recruiter(<ScreeningHistoryPage />) },
       { path: 'account', element: <AccountPage /> },
     ],
   },

@@ -7,11 +7,8 @@ import type {
   CareerRoadmapData,
   ConsentPurpose,
   ConsentState,
-  RankCandidatesData,
-  RankCandidatesRequest,
   Resume,
   ResumeFeedbackData,
-  ResumeUploadData,
   ResumeVersionDetail,
 } from '@/types/api';
 
@@ -19,21 +16,6 @@ function pdfForm(file: File) {
   const formData = new FormData();
   formData.append('file', file);
   return formData;
-}
-
-/** Parse a PDF without storing it (recruiter screening). */
-export async function uploadResume(file: File): Promise<ResumeUploadData> {
-  return unwrapResponse<ResumeUploadData>(
-    apiClient.post('/upload_resume', pdfForm(file), {
-      // enable_ocr is a query parameter on the FastAPI endpoint
-      params: { enable_ocr: true },
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
-  );
-}
-
-export async function rankCandidates(payload: RankCandidatesRequest): Promise<RankCandidatesData> {
-  return unwrapResponse<RankCandidatesData>(apiClient.post('/rank_candidates', payload));
 }
 
 // ---------------- Resume library ----------------

@@ -42,6 +42,14 @@ def reject_llm_extraction(enable_llm: bool) -> None:
         )
 
 
+TIE_BREAK = "ats_score desc, skill_overlap_score desc, semantic_score desc, candidate_id asc"
+
+
+def ranking_key(ats_score: float, skill_overlap_score: float, semantic_score: float, candidate_id: str):
+    """The one documented ordering for every ranking (see TIE_BREAK)."""
+    return (-ats_score, -skill_overlap_score, -semantic_score, candidate_id)
+
+
 class AnalysisService:
     """Resume-vs-job scoring shared by every analysis and ranking route."""
 
@@ -195,6 +203,51 @@ class AnalysisService:
         return payload
 
     # ------------------------------------------------------------------
+    # Recruiter job screening
+    # ------------------------------------------------------------------
+
+    def score_for_job(self, resume_text: str, job_text: str, required_skills: List[str],
+                      preferred_skills: List[str]) -> Dict[str, Any]:
+        """
+        Score one resume against a recruiter's job with the same ATS formula
+        as every other route. The skill-overlap component uses the
+        recruiter-confirmed REQUIRED skills (or, when none are set, the
+        skills detected in the job text); preferred skills are reported
+        separately and never change the score.
+        """
+        require_text(resume_text, "resume_text")
+        require_text(job_text, "job_description")
+        cleaned = advanced_clean_text(resume_text)
+        skill_result = self.skills.extract_skills(resume_text)
+        job_skills = list(required_skills) or self.skills.extract_skills(job_text)["extracted_skills"]
+        semantic_score, method = self.retrieval.score_job_description_with_method(cleaned, advanced_clean_text(job_text))
+        result = self.score_against_job(cleaned, skill_result, job_text, semantic_score, job_skills=job_skills)
+        preferred = self.ats.get_matched_missing_skills(skill_result["extracted_skills"], list(preferred_skills))
+        return {
+            "extracted_skills": skill_result["extracted_skills"],
+            "skill_details": skill_result["skill_details"],
+            "categorized_skills": skill_result["categorized_skills"],
+            "job_skills": job_skills,
+            "job_skills_source": "required" if required_skills else "detected",
+            "matched_skills": result["skill_comparison"]["matched_skills"],
+            "missing_skills": result["skill_comparison"]["missing_skills"],
+            "partial_matches": result["skill_comparison"]["partial_matches"],
+            "preferred_matched": preferred["matched_skills"],
+            "preferred_missing": preferred["missing_skills"],
+            "semantic_score": result["semantic_score"],
+            "semantic_method": method,
+            "skill_overlap_score": result["skill_overlap_score"],
+            "quality_score": result["quality_report"]["ats_score"],
+            "quality_report": result["quality_report"],
+            "ats_score": result["ats_score"],
+            "score_breakdown": result["score_breakdown"],
+            "explanation": result["explanation"],
+            "scoring_version": SCORING_VERSION,
+            "extractor_version": skill_result["extractor_version"],
+            "vocabulary_version": skill_result["vocabulary_version"],
+        }
+
+    # ------------------------------------------------------------------
     # Ranking
     # ------------------------------------------------------------------
 
@@ -222,10 +275,8 @@ class AnalysisService:
                                             job_skills=job_skills)
             scored.append((candidate, skill_result, result))
 
-        scored.sort(key=lambda item: (
-            -item[2]["ats_score"], -item[2]["skill_overlap_score"],
-            -item[2]["semantic_score"], item[0]["candidate_id"],
-        ))
+        scored.sort(key=lambda item: ranking_key(
+            item[2]["ats_score"], item[2]["skill_overlap_score"], item[2]["semantic_score"], item[0]["candidate_id"]))
         rankings = [
             {
                 "rank": position,
@@ -254,5 +305,5 @@ class AnalysisService:
             "scoring_version": SCORING_VERSION,
             "extractor_version": self.skills.versions()["extractor_version"],
             "vocabulary_version": self.skills.versions()["vocabulary_version"],
-            "tie_break": "ats_score desc, skill_overlap_score desc, semantic_score desc, candidate_id asc",
+            "tie_break": TIE_BREAK,
         }

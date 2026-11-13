@@ -86,6 +86,11 @@ class Settings(BaseSettings):
     max_pdf_pages: int = 10
     max_ocr_pages: int = 5
 
+    # Recruiter screening limits
+    max_batch_files: int = 20          # PDFs per upload request
+    max_job_candidates: int = 200      # stored candidates per job
+    max_compare_candidates: int = 4    # side-by-side comparison
+
     # Job retrieval: "faiss" (semantic, default) or "tfidf" (keyword fallback).
     # Use "tfidf" on machines where FAISS cannot be loaded.
     retrieval_backend: str = "faiss"

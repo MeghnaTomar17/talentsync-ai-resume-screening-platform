@@ -38,6 +38,7 @@ from backend.db.session import get_db
 from backend.routers import analyses as analyses_router
 from backend.routers import auth as auth_router
 from backend.routers import consents as consents_router
+from backend.routers import jobs as jobs_router
 from backend.routers import resumes as resumes_router
 from backend.services.analysis_service import reject_llm_extraction
 
@@ -68,6 +69,7 @@ app.include_router(auth_router.router)
 app.include_router(resumes_router.router)
 app.include_router(analyses_router.router)
 app.include_router(consents_router.router)
+app.include_router(jobs_router.router)
 
 
 @app.middleware("http")
@@ -338,7 +340,9 @@ async def root():
             "analyze_resume": "POST /analyze_resume",
             "resume_feedback": "POST /resume_feedback",
             "career_roadmap": "POST /career_roadmap",
-            "rank_candidates": "POST /rank_candidates"
+            "rank_candidates": "POST /rank_candidates",
+            "jobs": "GET/POST /jobs (recruiter)",
+            "docs": "GET /docs"
         }
     }
     return build_response(success=True, message="TalentSync API is running", data=data, start_time=start_time)
