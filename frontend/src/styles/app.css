@@ -316,3 +316,25 @@ button, input { font: inherit; }
 ol.timeline { margin: 0; padding: 0; list-style: none; }
 .timeline-item > div p { margin: 0; color: var(--text); white-space: normal; }
 @media (max-width: 980px) { .consent-columns { grid-template-columns: 1fr; } }
+
+/* Small screens: never let wide content stretch the page beyond the viewport */
+@media (max-width: 980px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .breadcrumbs { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .breadcrumbs > * { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 640px) {
+  .topbar { gap: 8px; }
+  .breadcrumbs a, .breadcrumbs > span[aria-hidden] { display: none; }
+}
+@media (max-width: 640px) {
+  /* Long button labels wrap instead of widening the page */
+  .btn { white-space: normal; text-align: center; }
+  .btn-sm { height: auto; min-height: 34px; padding-block: 6px; }
+  .btn-md { height: auto; min-height: 40px; padding-block: 8px; }
+  .btn-lg { height: auto; min-height: 48px; padding-block: 10px; }
+  .card-content, .card-header { padding-left: 16px; padding-right: 16px; }
+}
+td.actions-cell { display: table-cell; text-align: right; }
+td.actions-cell > * { margin: 2px 0 2px 6px; vertical-align: middle; }
+@media (max-width: 640px) { td.actions-cell { text-align: left; } td.actions-cell > * { margin: 2px 6px 2px 0; } }
