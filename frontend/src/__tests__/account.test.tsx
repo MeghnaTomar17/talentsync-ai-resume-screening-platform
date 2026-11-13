@@ -14,7 +14,7 @@ vi.mock('@/services/authService', () => ({
   changePassword: vi.fn(async () => null),
   updateProfile: vi.fn(async (payload: Record<string, string>) => ({ ...candidateUser, ...payload })),
 }));
-vi.mock('@/services/resumeService', () => ({ listConsents: vi.fn(async () => []) }));
+vi.mock('@/services/resumeService', () => ({ listConsents: vi.fn(async () => []), listConsentHistory: vi.fn(async () => []) }));
 
 describe('account and privacy', () => {
   it('saves the profile with the target role', async () => {

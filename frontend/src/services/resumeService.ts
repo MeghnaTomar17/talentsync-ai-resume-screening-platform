@@ -6,6 +6,8 @@ import type {
   AnalysisSummary,
   CareerRoadmapData,
   ConsentPurpose,
+  ConsentRecord,
+  ExperienceLevel,
   ConsentState,
   Resume,
   ResumeFeedbackData,
@@ -119,8 +121,23 @@ export function requestResumeFeedback(analysisId: string): Promise<ResumeFeedbac
   return unwrapResponse<ResumeFeedbackData>(apiClient.post('/ai/resume_feedback', { analysis_id: analysisId }));
 }
 
-export function requestCareerRoadmap(analysisId: string, targetRole?: string): Promise<CareerRoadmapData> {
+export interface RoadmapOptions {
+  targetRole?: string;
+  experienceLevel?: ExperienceLevel | '';
+  learningGoals?: string;
+}
+
+export function requestCareerRoadmap(analysisId: string, options: RoadmapOptions = {}): Promise<CareerRoadmapData> {
   return unwrapResponse<CareerRoadmapData>(
-    apiClient.post('/ai/career_roadmap', { analysis_id: analysisId, target_role: targetRole || undefined })
+    apiClient.post('/ai/career_roadmap', {
+      analysis_id: analysisId,
+      target_role: options.targetRole?.trim() || undefined,
+      experience_level: options.experienceLevel || undefined,
+      learning_goals: options.learningGoals?.trim() || undefined,
+    })
   );
+}
+
+export function listConsentHistory(): Promise<ConsentRecord[]> {
+  return unwrapResponse<ConsentRecord[]>(apiClient.get('/consents/history'));
 }

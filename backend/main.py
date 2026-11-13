@@ -4,7 +4,6 @@ TalentSync FastAPI Backend
 REST API for resume analysis, job matching, and career intelligence.
 """
 
-import os
 from pathlib import Path
 from time import perf_counter
 
@@ -152,7 +151,8 @@ def database_check(db: Session) -> dict:
 
 def readiness_checks(check: bool, db: Session) -> dict:
     """Dependency state, checked rather than assumed."""
-    gemini_ready = bool(settings.gemini_api_key or os.getenv("GEMINI_API_KEY"))
+    from backend.services.gemini_client import is_configured
+    gemini_ready = is_configured()
     return {
         "database": database_check(db),
         "retrieval": retrieval_service.status(check=check),
@@ -278,6 +278,8 @@ def get_resume_feedback(request: ResumeFeedbackRequest, user: User = Depends(req
     """
     start_time = start_timer()
     consents_router.require_consent(db, user, "gemini_resume_feedback")
+    consents_router.enforce_daily_ai_limit(db, user)
+    consents_router.record_ai_request(db, user, "gemini_feedback_requested", None, "legacy")
     result = feedback_service.generate_feedback(
         request.resume_text,
         request.resume_skills,
@@ -286,10 +288,7 @@ def get_resume_feedback(request: ResumeFeedbackRequest, user: User = Depends(req
         missing_skills=request.missing_skills
     )
 
-    data = ResumeFeedbackResponse(
-        feedback=result["feedback"],
-        suggestions=result["suggestions"]
-    )
+    data = ResumeFeedbackResponse(**result)
     return build_response(success=True, message="Feedback generated successfully", data=data, start_time=start_time)
 
 
@@ -307,17 +306,15 @@ def get_career_roadmap(request: CareerRoadmapRequest, user: User = Depends(requi
     """
     start_time = start_timer()
     consents_router.require_consent(db, user, "gemini_career_roadmap")
+    consents_router.enforce_daily_ai_limit(db, user)
+    consents_router.record_ai_request(db, user, "gemini_roadmap_requested", None, "legacy")
     result = roadmap_service.generate_roadmap(
         request.resume_skills,
         request.missing_skills,
         request.target_role
     )
 
-    data = CareerRoadmapResponse(
-        target_role=result["target_role"],
-        roadmap=result["roadmap"],
-        recommendations=result["recommendations"]
-    )
+    data = CareerRoadmapResponse(**result)
     return build_response(success=True, message="Roadmap generated successfully", data=data, start_time=start_time)
 
 

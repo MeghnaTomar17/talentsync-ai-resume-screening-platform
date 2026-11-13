@@ -16,8 +16,6 @@ pytest.importorskip("sentence_transformers")
 
 
 import backend.main as main
-from backend.services import feedback_service as feedback_module
-from backend.services import roadmap_service as roadmap_module
 from matching.ats_scorer import calculate_final_ats_score
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -138,45 +136,35 @@ def grant(client, purpose):
     assert response.status_code == 200
 
 
-def test_feedback_passes_missing_skills(client, monkeypatch):
+def test_feedback_passes_missing_skills(client, fake_gemini):
     grant(client, "gemini_resume_feedback")
-    captured = {}
-
-    def fake_feedback(resume_text, resume_skills, missing_skills, target_job):
-        captured["missing"] = missing_skills
-        return "# ATS Improvement Suggestions\n- Add Docker"
-
-    monkeypatch.setattr(feedback_module, "generate_resume_feedback", fake_feedback)
     response = client.post("/resume_feedback", json={
         "resume_text": RESUME,
         "resume_skills": ["Python"],
         "missing_skills": ["AWS"],
         "job_title": "Backend Engineer",
     })
-    assert response.status_code == 200
-    assert captured["missing"] == ["AWS"]
-    assert response.json()["data"]["suggestions"] == ["Add Docker"]
+    assert response.status_code == 200, response.text
+    assert "SKILLS THE TARGET JOB MENTIONS BUT THE RESUME DOES NOT SHOW: AWS" in fake_gemini.prompts[0]
+    assert response.json()["data"]["suggestions"] == ["Quantify results"]
 
 
-def test_feedback_failure_is_reported_as_error(client, monkeypatch):
+def test_feedback_failure_is_reported_as_error(client, fake_gemini):
     grant(client, "gemini_resume_feedback")
-    monkeypatch.setattr(
-        feedback_module, "generate_resume_feedback",
-        lambda *args: feedback_module.FEEDBACK_ERROR_PREFIX + "\n\nError:\ninvalid key",
-    )
+    fake_gemini.error = RuntimeError("invalid key")
     response = client.post("/resume_feedback", json={"resume_text": RESUME, "resume_skills": []})
     assert response.status_code == 502
     assert response.json()["success"] is False
+    assert "invalid key" not in response.text  # provider details stay in the server log
 
 
-def test_roadmap_failure_is_reported_as_error(client, monkeypatch):
+def test_roadmap_failure_is_reported_as_error(client, fake_gemini):
+    from google.api_core.exceptions import ResourceExhausted
     grant(client, "gemini_career_roadmap")
-    monkeypatch.setattr(
-        roadmap_module, "generate_career_roadmap",
-        lambda *args: roadmap_module.ROADMAP_ERROR_PREFIX + ": quota exceeded",
-    )
+    fake_gemini.error = ResourceExhausted("quota exceeded")
     response = client.post("/career_roadmap", json={"resume_skills": [], "missing_skills": []})
-    assert response.status_code == 502
+    assert response.status_code == 503
+    assert response.json()["error_code"] == "ai_rate_limited"
 
 
 def test_upload_rejects_non_pdf(client):

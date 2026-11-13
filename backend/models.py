@@ -4,6 +4,7 @@ Pydantic Models for TalentSync API
 Request and response models for all API endpoints.
 """
 
+from datetime import datetime
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
 
@@ -180,9 +181,14 @@ class ResumeFeedbackRequest(BaseModel):
 
 
 class ResumeFeedbackData(BaseModel):
-    """Resume feedback payload."""
+    """Resume feedback payload. `structured` holds the validated Coach output (Phase 6)."""
     feedback: str
     suggestions: List[str]
+    structured: Optional[Dict[str, Any]] = None
+    model: Optional[str] = None
+    prompt_version: Optional[str] = None
+    generated_at: Optional[datetime] = None
+    target: Optional[str] = None
 
 
 ResumeFeedbackResponse = ResumeFeedbackData
@@ -208,10 +214,14 @@ class RoadmapMilestone(BaseModel):
 
 
 class CareerRoadmapData(BaseModel):
-    """Career roadmap payload."""
+    """Career roadmap payload. `structured` holds the validated roadmap (Phase 6)."""
     target_role: str
     roadmap: str
     recommendations: List[str]
+    structured: Optional[Dict[str, Any]] = None
+    model: Optional[str] = None
+    prompt_version: Optional[str] = None
+    generated_at: Optional[datetime] = None
 
 
 CareerRoadmapResponse = CareerRoadmapData
@@ -407,6 +417,9 @@ class ConsentState(BaseModel):
     purpose: str
     provider: str
     granted: bool
+    needs_review: bool = Field(default=False, description="Agreed to an older version of the notice")
+    data_sent: List[str] = []
+    data_not_sent: List[str] = []
     policy_version: Optional[str] = None
     current_policy_version: str
     decided_at: Optional[datetime] = None
@@ -421,6 +434,16 @@ class AiFeedbackRequest(BaseModel):
 class AiRoadmapRequest(BaseModel):
     analysis_id: str
     target_role: Optional[str] = Field(default=None, max_length=255)
+    experience_level: Optional[Literal["beginner", "intermediate", "advanced"]] = None
+    learning_goals: Optional[str] = Field(default=None, max_length=500)
+
+
+class ConsentRecordOut(BaseModel):
+    purpose: str
+    provider: str
+    decision: str
+    policy_version: str
+    created_at: datetime
 
 
 # ============================================================

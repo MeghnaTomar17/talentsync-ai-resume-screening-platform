@@ -1,31 +1,99 @@
+import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { AlertTriangle, CheckCircle2, Copy } from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AnalysisPicker } from '@/components/privacy/AnalysisPicker';
-import { useSelectedAnalysis } from '@/hooks/useSelectedAnalysis';
 import { ConsentPanel } from '@/components/privacy/ConsentPanel';
+import { AiError } from '@/components/privacy/AiError';
+import { useSelectedAnalysis } from '@/hooks/useSelectedAnalysis';
 import { useConsent } from '@/hooks/useConsent';
+import { useToast } from '@/hooks/useToast';
 import { requestResumeFeedback } from '@/services/resumeService';
+import type { CoachSection } from '@/types/api';
 
-function sectionFromFeedback(markdown: string, heading: string) {
-  const parts = markdown.split(/^# /gm);
-  const match = parts.find((part) => part.toLowerCase().startsWith(heading.toLowerCase()));
-  return match?.replace(new RegExp(`^${heading}`, 'i'), '').trim() || '';
+/** A suggestion the user can edit, keep or dismiss before copying it. */
+function EditableSuggestion({ initial }: { initial: string }) {
+  const [text, setText] = useState(initial);
+  const [dismissed, setDismissed] = useState(false);
+  const { showToast } = useToast();
+  if (dismissed) {
+    return (
+      <li className="suggestion dismissed">
+        <span>Dismissed.</span>
+        <Button onClick={() => setDismissed(false)} size="sm" variant="ghost">Undo</Button>
+      </li>
+    );
+  }
+  return (
+    <li className="suggestion">
+      <label className="sr-only" htmlFor={`s-${initial.slice(0, 24)}`}>Edit suggestion</label>
+      <textarea className="textarea compact" id={`s-${initial.slice(0, 24)}`} onChange={(e) => setText(e.target.value)} rows={2} value={text} />
+      <div className="actions-cell">
+        <Button
+          aria-label="Copy suggestion"
+          onClick={() => navigator.clipboard?.writeText(text).then(() => showToast('Copied.'), () => showToast('Copy failed', 'error'))}
+          size="sm"
+          variant="ghost"
+        >
+          <Copy size={14} /> Copy
+        </Button>
+        <Button onClick={() => setDismissed(true)} size="sm" variant="ghost">Dismiss</Button>
+      </div>
+    </li>
+  );
+}
+
+function SectionCard({ section }: { section: CoachSection }) {
+  return (
+    <Card>
+      <CardHeader>
+        <div className="card-title-row">
+          <CardTitle>{section.title}</CardTitle>
+          <Badge className={section.confidence === 'low' ? 'badge-warning' : ''}>Confidence: {section.confidence}</Badge>
+        </div>
+        <CardDescription>{section.assessment}</CardDescription>
+      </CardHeader>
+      <CardContent className="form-stack">
+        {section.evidence.length > 0 && (
+          <div>
+            <strong className="label-small">From your resume</strong>
+            <ul className="evidence-list">
+              {section.evidence.map((e) => (
+                <li key={e.quote}>
+                  {e.verified ? (
+                    <CheckCircle2 aria-label="Found in your resume" className="ok-icon" size={15} />
+                  ) : (
+                    <AlertTriangle aria-label="Not found in your resume" className="warn-icon" size={15} />
+                  )}
+                  <q>{e.quote}</q>
+                  {!e.verified && <span className="muted-cell"> — not found in your resume text; treat with caution</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {section.suggestions.length > 0 && (
+          <div>
+            <strong className="label-small">Suggestions (optional — edit or dismiss)</strong>
+            <ul className="suggestion-list">
+              {section.suggestions.map((s) => <EditableSuggestion initial={s} key={s} />)}
+            </ul>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
 }
 
 export function ResumeCoachPage() {
   const { list, selected, select } = useSelectedAnalysis();
   const consent = useConsent('gemini_resume_feedback');
   const feedback = useMutation({ mutationFn: (analysisId: string) => requestResumeFeedback(analysisId) });
-
-  const text = feedback.data?.feedback || '';
-  const cards = [
-    ['Strengths', sectionFromFeedback(text, 'Strengths')],
-    ['Weaknesses', sectionFromFeedback(text, 'Weaknesses')],
-    ['ATS recommendations', sectionFromFeedback(text, 'ATS Improvement Suggestions')],
-    ['Learning recommendations', sectionFromFeedback(text, 'Learning Recommendations')],
-  ].filter(([, body]) => body);
+  const data = feedback.data;
+  const structured = data?.structured;
 
   return (
     <div className="page-stack">
@@ -33,7 +101,10 @@ export function ResumeCoachPage() {
         <div>
           <span className="section-kicker">Career Coach (optional AI)</span>
           <h1>Resume feedback</h1>
-          <p>Suggestions generated by Google Gemini after you agree. They are suggestions, not facts, and never change your score.</p>
+          <p>
+            Suggestions generated by Google Gemini, only after you agree and press Generate. They are suggestions, not facts:
+            never add anything to your resume that you have not done. They never change your score.
+          </p>
         </div>
       </section>
 
@@ -41,35 +112,65 @@ export function ResumeCoachPage() {
 
       {selected && consent.isLoading && <Skeleton className="skeleton-card" />}
       {selected && consent.isError && <EmptyState title="Could not load consent settings" description="Reload the page to try again." />}
-      {selected && consent.state && !consent.state.granted && <ConsentPanel state={consent.state} />}
+      {selected && consent.state && <ConsentPanel state={consent.state} />}
 
       {selected && consent.state?.granted && (
         <>
-          <ConsentPanel state={consent.state} />
-          <div className="form-actions">
+          <div className="form-actions wrap">
             <Button disabled={feedback.isPending} onClick={() => feedback.mutate(selected.id)}>
-              {feedback.isPending ? 'Generating…' : feedback.data ? 'Generate again' : 'Generate feedback'}
+              {feedback.isPending ? 'Generating…' : data ? 'Generate again' : 'Generate feedback'}
             </Button>
+            <span className="muted-cell">Sends the resume version used by this analysis ({selected.resume_name} v{selected.version_number}).</span>
           </div>
-          {feedback.isPending && <Skeleton className="skeleton-card" />}
-          {feedback.isError && (
-            <EmptyState
-              title="Feedback unavailable"
-              description={feedback.error instanceof Error ? feedback.error.message : 'The AI service returned an error.'}
-            />
-          )}
-          {feedback.data && (
-            <div className="analysis-grid">
-              {(cards.length ? cards : [['Feedback', text]]).map(([title, body]) => (
-                <Card key={title}>
-                  <CardHeader>
-                    <CardTitle>{title}</CardTitle>
-                    <CardDescription>AI-generated suggestion — check it against your real experience.</CardDescription>
-                  </CardHeader>
-                  <CardContent><p className="markdown-copy">{body}</p></CardContent>
-                </Card>
-              ))}
-            </div>
+          {feedback.isPending && <Skeleton className="skeleton-card tall" />}
+          {feedback.isError && <AiError error={feedback.error} />}
+          {data && structured && (
+            <>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Overall</CardTitle>
+                  <CardDescription>
+                    AI-generated for {data.target || 'your target role'} · {data.model} · {data.generated_at ? new Date(data.generated_at).toLocaleString() : ''}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="form-stack">
+                  <p>{structured.overall_summary}</p>
+                  {structured.unverified_evidence_count > 0 && (
+                    <p className="notice" role="note">
+                      {structured.unverified_evidence_count} quoted passage(s) could not be found in your resume text and are marked below.
+                    </p>
+                  )}
+                  {structured.top_suggestions.length > 0 && (
+                    <div>
+                      <strong className="label-small">Most useful suggestions</strong>
+                      <ul className="suggestion-list">{structured.top_suggestions.map((s) => <EditableSuggestion initial={s} key={s} />)}</ul>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+              <div className="analysis-grid">
+                {structured.sections.map((section) => <SectionCard key={section.area} section={section} />)}
+              </div>
+              {(structured.missing_evidence.length > 0 || structured.uncertainties.length > 0) && (
+                <div className="analysis-grid">
+                  {structured.missing_evidence.length > 0 && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Missing evidence</CardTitle>
+                        <CardDescription>What the role needs that the resume does not show. Add it only if it is true.</CardDescription>
+                      </CardHeader>
+                      <CardContent><ul className="notice-list">{structured.missing_evidence.map((m) => <li key={m}>{m}</li>)}</ul></CardContent>
+                    </Card>
+                  )}
+                  {structured.uncertainties.length > 0 && (
+                    <Card>
+                      <CardHeader><CardTitle>Where the AI was unsure</CardTitle></CardHeader>
+                      <CardContent><ul className="notice-list">{structured.uncertainties.map((u) => <li key={u}>{u}</li>)}</ul></CardContent>
+                    </Card>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </>
       )}

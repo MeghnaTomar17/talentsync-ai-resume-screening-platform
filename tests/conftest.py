@@ -107,3 +107,57 @@ def recruiter_client():
     c = _client()
     register(c, "recruiter")
     return c
+
+
+# ------------------------------------------------------------------
+# Gemini test double (the real provider is never called by the suite)
+# ------------------------------------------------------------------
+
+COACH_JSON = {
+    "overall_summary": "A backend profile with clear Python and FastAPI experience.",
+    "sections": [
+        {"area": "skills_presentation", "assessment": "Skills are listed clearly.",
+         "evidence": ["Python, FastAPI, Docker"], "suggestions": ["Consider grouping skills by area."], "confidence": "high"},
+        {"area": "measurable_impact", "assessment": "Few results are quantified.",
+         "evidence": ["Increased revenue by 300%"], "suggestions": ["Consider adding your real figures."], "confidence": "medium"},
+    ],
+    "missing_evidence": ["Kubernetes"],
+    "top_suggestions": ["Quantify results"],
+    "uncertainties": [],
+}
+ROADMAP_JSON = {
+    "goal": "Become a backend engineer",
+    "summary": "Close the Kubernetes gap first.",
+    "steps": [{"order": 1, "skill": "Kubernetes", "why_it_matters": "Deployments use it. See https://example.com/course",
+               "learning_sequence": ["Pods", "Deployments"], "practice_activity": "Deploy your API to a local cluster",
+               "estimated_effort": "about 2 weeks part-time", "completion_criteria": ["App runs on kind"]}],
+    "notes": [],
+}
+
+
+class FakeGemini:
+    def __init__(self):
+        self.prompts = []
+        self.error = None        # exception to raise instead of answering
+        self.text = None         # raw text to return instead of the default JSON
+
+    def __call__(self, prompt, timeout):
+        import json
+        self.prompts.append(prompt)
+        if self.error is not None:
+            raise self.error
+        if self.text is not None:
+            return self.text
+        return json.dumps(ROADMAP_JSON if "career mentor" in prompt else COACH_JSON)
+
+
+@pytest.fixture
+def fake_gemini(monkeypatch):
+    """Configured Gemini whose calls are recorded; set .error or .text to simulate failures."""
+    from backend.core.config import settings
+    from backend.services import gemini_client
+    fake = FakeGemini()
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key-not-real")
+    monkeypatch.setattr(gemini_client, "call_provider", fake)
+    monkeypatch.setattr(gemini_client.time, "sleep", lambda s: None)
+    return fake
