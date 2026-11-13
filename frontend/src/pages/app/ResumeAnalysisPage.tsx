@@ -1,15 +1,17 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { ConfirmButton } from '@/components/ui/ConfirmButton';
+import { useToast } from '@/hooks/useToast';
 import { Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import { Progress } from '@/components/ui/Progress';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { getAnalysis, getResumeVersion, listAnalyses } from '@/services/resumeService';
+import { deleteAnalysis, getAnalysis, getResumeVersion, listAnalyses } from '@/services/resumeService';
 import type { ScoreBreakdown } from '@/types/api';
 
-const colors = ['#2563eb', '#10b981', '#f59e0b'];
+const colors = ['#2563eb', '#10b981', '#8b5cf6', '#f59e0b'];
 
 function breakdownRows(breakdown: ScoreBreakdown) {
   return [
@@ -53,6 +55,19 @@ export function ResumeAnalysisPage() {
 
 function AnalysisView({ analysisId }: { analysisId: string }) {
   const record = useQuery({ queryKey: ['analysis', analysisId], queryFn: () => getAnalysis(analysisId) });
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { showToast } = useToast();
+  const remove = useMutation({
+    mutationFn: () => deleteAnalysis(analysisId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['analyses'] });
+      queryClient.removeQueries({ queryKey: ['analysis', analysisId] });
+      showToast('Analysis deleted.');
+      navigate('/app/history', { replace: true });
+    },
+    onError: (e) => showToast(e instanceof Error ? e.message : 'Delete failed', 'error'),
+  });
   const versionQuery = useQuery({
     enabled: Boolean(record.data),
     queryKey: ['resume-version', record.data?.resume_id, record.data?.version_number],
@@ -69,6 +84,7 @@ function AnalysisView({ analysisId }: { analysisId: string }) {
   const scoreData = [
     { name: 'ATS', value: analysis.ats_score || 0 },
     { name: 'Semantic', value: analysis.semantic_score || 0 },
+    { name: 'Skill overlap', value: analysis.skill_overlap_score || 0 },
     { name: 'Quality', value: analysis.quality_report?.quality_score || 0 },
   ];
 
@@ -96,7 +112,22 @@ function AnalysisView({ analysisId }: { analysisId: string }) {
             </p>
           )}
         </div>
+        <div className="heading-actions">
+          <Link to={`/app/job-matches?analysis=${analysisId}`}><Button size="sm" variant="outline">Job matches</Button></Link>
+          <Link to={`/app/skill-gaps?analysis=${analysisId}`}><Button size="sm" variant="outline">Skill gaps</Button></Link>
+          <Link to={`/app/compare?first=${analysisId}`}><Button size="sm" variant="outline">Compare…</Button></Link>
+          <ConfirmButton disabled={remove.isPending} onConfirm={() => remove.mutate()} question="Delete this analysis?">
+            Delete
+          </ConfirmButton>
+        </div>
       </section>
+
+      {record.data.job_source === 'provided' && record.data.job_description && (
+        <details className="card context-details">
+          <summary className="details-summary">Job description used for this analysis</summary>
+          <p className="markdown-copy">{record.data.job_description}</p>
+        </details>
+      )}
 
       <div className="metric-grid">
         {scoreData.map((metric) => (
@@ -130,20 +161,32 @@ function AnalysisView({ analysisId }: { analysisId: string }) {
       <div className="analysis-grid">
         <Card>
           <CardHeader>
-            <CardTitle>Score mix</CardTitle>
-            <CardDescription>ATS, semantic, and quality signals.</CardDescription>
+            <CardTitle>Score signals</CardTitle>
+            <CardDescription>Each signal on a 0–100 scale. The ATS score combines the other three (see “Why this score?”).</CardDescription>
           </CardHeader>
           <CardContent className="chart-wrap">
-            <ResponsiveContainer height={240} width="100%">
-              <PieChart>
-                <Pie data={scoreData} dataKey="value" innerRadius={62} outerRadius={92}>
-                  {scoreData.map((entry, index) => (
-                    <Cell fill={colors[index % colors.length]} key={entry.name} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+            <div aria-hidden="true">
+              <ResponsiveContainer height={240} width="100%">
+                <BarChart data={scoreData} layout="vertical" margin={{ left: 24, right: 16 }}>
+                  <XAxis domain={[0, 100]} tick={{ fontSize: 12 }} type="number" />
+                  <YAxis dataKey="name" tick={{ fontSize: 12 }} type="category" width={90} />
+                  <Tooltip />
+                  <Bar dataKey="value" radius={4}>
+                    {scoreData.map((entry, index) => (
+                      <Cell fill={colors[index % colors.length]} key={entry.name} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <table className="sr-only">
+              <caption>Score signals</caption>
+              <tbody>
+                {scoreData.map((row) => (
+                  <tr key={row.name}><th scope="row">{row.name}</th><td>{Math.round(row.value)} out of 100</td></tr>
+                ))}
+              </tbody>
+            </table>
           </CardContent>
         </Card>
         <Card>
@@ -268,7 +311,7 @@ function AnalysisView({ analysisId }: { analysisId: string }) {
               <span>{index + 1}</span>
               <div>
                 <strong>{job.job_title}</strong>
-                <p>{job.job_description.slice(0, 160)}...</p>
+                <p>{job.match_explanation || `${job.job_description.slice(0, 160)}...`}</p>
               </div>
               <b>{Math.round(job.semantic_score)}%</b>
             </div>

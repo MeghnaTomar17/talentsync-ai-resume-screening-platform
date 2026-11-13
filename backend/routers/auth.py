@@ -2,18 +2,23 @@
 
 from datetime import datetime, timezone
 
+import json
+
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from backend.auth import audit, clear_session_cookie, create_session, get_current_user, rate_limit, revoke_current_session
+from backend.auth import (
+    _session_from_request, audit, clear_session_cookie, create_session, get_current_user, rate_limit,
+    revoke_current_session,
+)
 from backend.core.exceptions import AuthenticationError, ConflictError, InvalidInputError
 from backend.core.logger import logger
 from backend.core.responses import APIResponse, build_response, start_timer
 from backend.core.security import burn_password_check, hash_password, needs_rehash, verify_password
-from backend.db.models import Resume, ResumeVersion, User, UserSession
+from backend.db.models import Analysis, ConsentRecord, Resume, ResumeVersion, User, UserSession
 from backend.db.session import get_db
-from backend.models import AccountDeleteRequest, LoginRequest, RegisterRequest, UserOut
+from backend.models import AccountDeleteRequest, LoginRequest, PasswordChange, ProfileUpdate, RegisterRequest, UserOut
 from backend.storage import get_storage
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -27,7 +32,15 @@ def normalize_email(email: str) -> str:
 
 def user_out(user: User) -> UserOut:
     return UserOut(id=user.id, email=user.email, display_name=user.display_name, role=user.role,
-                   organization=user.organization, created_at=user.created_at)
+                   organization=user.organization, target_role=user.target_role, created_at=user.created_at)
+
+
+def check_password_strength(email: str, password: str) -> None:
+    if len(set(password)) < 4:
+        raise InvalidInputError("Choose a less repetitive password.", code="weak_password")
+    local = email.split("@")[0]
+    if local and local in password.lower():
+        raise InvalidInputError("The password must not contain your email name.", code="weak_password")
 
 
 @router.post("/register", response_model=APIResponse[UserOut], status_code=201,
@@ -42,10 +55,7 @@ def register(body: RegisterRequest, response: Response, db: Session = Depends(ge
     """
     start_time = start_timer()
     email = normalize_email(body.email)
-    if len(set(body.password)) < 4:
-        raise InvalidInputError("Choose a less repetitive password.", code="weak_password")
-    if email.split("@")[0] and email.split("@")[0] in body.password.lower():
-        raise InvalidInputError("The password must not contain your email name.", code="weak_password")
+    check_password_strength(email, body.password)
     if db.scalar(select(User).where(func.lower(User.email) == email)):
         raise ConflictError("An account with this email already exists.", code="email_taken")
 
@@ -100,6 +110,100 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
 def me(user: User = Depends(get_current_user)):
     start_time = start_timer()
     return build_response(success=True, message="Current user", data=user_out(user), start_time=start_time)
+
+
+@router.patch("/me", response_model=APIResponse[UserOut])
+def update_profile(body: ProfileUpdate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """
+    Update the profile. Organization applies to recruiters and target role to
+    candidates; sending the other role's field is rejected. Email and role
+    cannot be changed here.
+    """
+    start_time = start_timer()
+    if body.organization is not None and user.role != "recruiter":
+        raise InvalidInputError("Organization is only available for recruiter accounts.", code="field_not_allowed")
+    if body.target_role is not None and user.role != "candidate":
+        raise InvalidInputError("Target role is only available for candidate accounts.", code="field_not_allowed")
+    changed = []
+    if body.display_name is not None:
+        user.display_name = body.display_name
+        changed.append("display_name")
+    if body.organization is not None:
+        user.organization = body.organization.strip() or None
+        changed.append("organization")
+    if body.target_role is not None:
+        user.target_role = body.target_role.strip() or None
+        changed.append("target_role")
+    audit(db, user, "profile_updated", "user", user.id, fields=changed)
+    db.commit()
+    return build_response(success=True, message="Profile updated", data=user_out(user), start_time=start_time)
+
+
+@router.post("/password", response_model=APIResponse[None],
+             dependencies=[Depends(rate_limit("login", "rate_limit_login_per_minute"))])
+def change_password(body: PasswordChange, request: Request, user: User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    """Change the password. Every other session of the account is signed out; this one stays."""
+    start_time = start_timer()
+    if not verify_password(user.password_hash, body.current_password):
+        audit(db, user, "password_change_failed", "user", user.id)
+        db.commit()
+        raise AuthenticationError("The current password is not correct.", code="invalid_credentials")
+    check_password_strength(user.email, body.new_password)
+    user.password_hash = hash_password(body.new_password)
+    current = _session_from_request(request, db)
+    now = datetime.now(timezone.utc)
+    for session in db.scalars(select(UserSession).where(UserSession.user_id == user.id,
+                                                        UserSession.revoked_at.is_(None))):
+        if current is None or session.id != current.id:
+            session.revoked_at = now
+    audit(db, user, "password_changed", "user", user.id)
+    db.commit()
+    return build_response(success=True, message="Password changed. Other devices were signed out.",
+                          start_time=start_time)
+
+
+@router.get("/me/export")
+def export_my_data(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """
+    Download a JSON copy of the account's data: profile, resumes with
+    versions and extracted text, analyses and the consent log. Original PDF
+    files are downloaded per version from the resume library.
+    """
+    resumes = db.scalars(select(Resume).where(Resume.owner_id == user.id).order_by(Resume.created_at)).all()
+    analyses = db.scalars(select(Analysis).where(Analysis.owner_id == user.id).order_by(Analysis.created_at)).all()
+    consents = db.scalars(select(ConsentRecord).where(ConsentRecord.user_id == user.id)
+                          .order_by(ConsentRecord.created_at)).all()
+    payload = {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "profile": user_out(user).model_dump(mode="json"),
+        "resumes": [{
+            "id": r.id, "display_name": r.display_name, "created_at": r.created_at.isoformat(),
+            "versions": [{
+                "version_number": v.version_number, "original_filename": v.original_filename,
+                "file_size": v.file_size, "content_hash": v.content_hash, "parse_status": v.parse_status,
+                "parser_version": v.parser_version, "created_at": v.created_at.isoformat(),
+                "extraction_metadata": v.extraction_metadata, "extracted_text": v.extracted_text,
+            } for v in r.versions],
+        } for r in resumes],
+        "analyses": [{
+            "id": a.id, "created_at": a.created_at.isoformat(), "resume_version_id": a.resume_version_id,
+            "job_title": a.job_title, "job_description": a.job_description, "job_source": a.job_source,
+            "scoring_version": a.scoring_version, "extractor_version": a.extractor_version,
+            "vocabulary_version": a.vocabulary_version, "result": a.result,
+        } for a in analyses],
+        "consent_records": [{
+            "purpose": c.purpose, "provider": c.provider, "decision": c.decision,
+            "policy_version": c.policy_version, "created_at": c.created_at.isoformat(),
+        } for c in consents],
+    }
+    audit(db, user, "data_exported", "user", user.id)
+    db.commit()
+    return Response(json.dumps(payload, indent=2, default=str), media_type="application/json", headers={
+        "Content-Disposition": 'attachment; filename="talentsync-my-data.json"',
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
 
 
 @router.post("/logout_all", response_model=APIResponse[None])

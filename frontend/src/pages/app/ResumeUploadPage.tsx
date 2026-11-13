@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, UploadCloud } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Progress } from '@/components/ui/Progress';
 import { useToast } from '@/hooks/useToast';
-import { createAnalysis, createResume } from '@/services/resumeService';
+import { createAnalysis, createResume, listResumes } from '@/services/resumeService';
 
 export function ResumeUploadPage() {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -19,6 +19,20 @@ export function ResumeUploadPage() {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const savedId = params.get('resume') ?? '';
+  const resumes = useQuery({ queryKey: ['resumes'], queryFn: listResumes });
+  const saved = resumes.data?.find((r) => r.id === savedId);
+
+  const existing = useMutation({
+    mutationFn: (resumeId: string) => createAnalysis(resumeId, { description: jobDescription, title: jobTitle }),
+    onSuccess: (analysis) => {
+      queryClient.invalidateQueries({ queryKey: ['analyses'] });
+      showToast('Analysis saved.');
+      navigate(`/app/analysis/${analysis.id}`);
+    },
+    onError: (failure) => showToast(failure instanceof Error ? failure.message : 'Analysis failed', 'error'),
+  });
 
   const mutation = useMutation({
     mutationFn: async (selectedFile: File) => {
@@ -64,10 +78,36 @@ export function ResumeUploadPage() {
         <div>
           <span className="section-kicker">Resume upload</span>
           <h1>Analyze your resume</h1>
-          <p>Upload a PDF. It is saved privately to your account so you can revisit the results.</p>
+          <p>Upload a PDF or choose a saved resume. Resumes are saved privately to your account so you can revisit the results.</p>
         </div>
       </section>
 
+      {(resumes.data?.length ?? 0) > 0 && (
+        <Card>
+          <CardContent>
+            <label className="field-label">
+              Use a saved resume (optional)
+              <select
+                className="select"
+                onChange={(event) => {
+                  const next = new URLSearchParams(params);
+                  if (event.target.value) next.set('resume', event.target.value);
+                  else next.delete('resume');
+                  setParams(next, { replace: true });
+                }}
+                value={saved ? saved.id : ''}
+              >
+                <option value="">— Upload a new PDF instead —</option>
+                {resumes.data?.map((r) => (
+                  <option key={r.id} value={r.id}>{r.display_name} (latest: version {r.latest_version.version_number})</option>
+                ))}
+              </select>
+            </label>
+          </CardContent>
+        </Card>
+      )}
+
+      {!saved && (
       <Card>
         <CardContent>
           <div
@@ -83,6 +123,7 @@ export function ResumeUploadPage() {
             <p>PDF only · up to 5 MB · up to 10 pages. Text-based PDFs give the most accurate results.</p>
             <input
               accept="application/pdf"
+              aria-label="Choose a PDF resume"
               hidden
               onChange={(event) => selectFile(event.target.files?.[0])}
               ref={inputRef}
@@ -95,6 +136,7 @@ export function ResumeUploadPage() {
           {error && <p className="field-error">{error}</p>}
         </CardContent>
       </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -126,7 +168,24 @@ export function ResumeUploadPage() {
         </CardContent>
       </Card>
 
-      {file && (
+      {saved && (
+        <Card>
+          <CardHeader>
+            <FileText size={22} />
+            <CardTitle>{saved.display_name}</CardTitle>
+            <CardDescription>The latest version ({saved.latest_version.version_number}) will be analyzed and saved to your history.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="form-actions">
+              <Button disabled={existing.isPending} onClick={() => existing.mutate(saved.id)}>
+                {existing.isPending ? 'Analyzing…' : 'Analyze saved resume'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {!saved && file && (
         <Card>
           <CardHeader>
             <FileText size={22} />

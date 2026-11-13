@@ -13,7 +13,7 @@ from backend.core.logger import logger
 from backend.core.responses import APIResponse, build_response, start_timer
 from backend.db.models import Resume, ResumeVersion, User
 from backend.db.session import get_db
-from backend.models import ResumeOut, ResumeVersionDetail, ResumeVersionOut
+from backend.models import ResumeOut, ResumeRename, ResumeVersionDetail, ResumeVersionOut
 from backend.container import read_upload, resume_service
 from backend.storage import get_storage
 
@@ -147,6 +147,21 @@ def get_resume(resume_id: str, user: User = Depends(require_candidate), db: Sess
     start_time = start_timer()
     resume = get_owned_resume(db, user, resume_id)
     return build_response(success=True, message="Resume", data=resume_out(resume, include_versions=True),
+                          start_time=start_time)
+
+
+@router.patch("/{resume_id}", response_model=APIResponse[ResumeOut])
+def rename_resume(resume_id: str, body: ResumeRename, user: User = Depends(require_candidate),
+                  db: Session = Depends(get_db)):
+    """Change the display name (versions, files and analyses are unchanged)."""
+    start_time = start_timer()
+    resume = get_owned_resume(db, user, resume_id)
+    name = safe_display_name(body.display_name)
+    resume.display_name = name
+    audit(db, user, "resume_renamed", "resume", resume.id)
+    db.commit()
+    resume = get_owned_resume(db, user, resume_id)
+    return build_response(success=True, message="Resume renamed", data=resume_out(resume, include_versions=True),
                           start_time=start_time)
 
 

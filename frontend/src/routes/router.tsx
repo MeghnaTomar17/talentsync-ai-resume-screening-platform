@@ -17,6 +17,9 @@ import { ResumeAnalysisPage } from '@/pages/app/ResumeAnalysisPage';
 import { ResumeCoachPage } from '@/pages/app/ResumeCoachPage';
 import { CareerRoadmapPage } from '@/pages/app/CareerRoadmapPage';
 import { CandidateRankingPage } from '@/pages/app/CandidateRankingPage';
+import { JobMatchesPage } from '@/pages/app/JobMatchesPage';
+import { SkillGapsPage } from '@/pages/app/SkillGapsPage';
+import { AnalysisComparePage } from '@/pages/app/AnalysisComparePage';
 
 const candidate = (element: ReactNode) => <RequireAuth role="candidate">{element}</RequireAuth>;
 const recruiter = (element: ReactNode) => <RequireAuth role="recruiter">{element}</RequireAuth>;
@@ -50,6 +53,9 @@ export const router = createBrowserRouter([
       { path: 'history', element: candidate(<AnalysisHistoryPage />) },
       { path: 'analysis', element: candidate(<ResumeAnalysisPage />) },
       { path: 'analysis/:analysisId', element: candidate(<ResumeAnalysisPage />) },
+      { path: 'job-matches', element: candidate(<JobMatchesPage />) },
+      { path: 'skill-gaps', element: candidate(<SkillGapsPage />) },
+      { path: 'compare', element: candidate(<AnalysisComparePage />) },
       { path: 'coach', element: candidate(<ResumeCoachPage />) },
       { path: 'roadmap', element: candidate(<CareerRoadmapPage />) },
       { path: 'ranking', element: recruiter(<CandidateRankingPage />) },

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Briefcase,
   BrainCircuit,
   ChevronDown,
   FileSearch,
@@ -12,6 +13,7 @@ import {
   Menu,
   Moon,
   Settings,
+  Target,
   UploadCloud,
   Users,
   X,
@@ -24,12 +26,14 @@ import type { Role } from '@/types/api';
 const navItems: Record<Role, { to: string; label: string; icon: typeof LayoutDashboard }[]> = {
   candidate: [
     { to: '/app', label: 'Overview', icon: LayoutDashboard },
-    { to: '/app/upload', label: 'Analyze Resume', icon: UploadCloud },
     { to: '/app/resumes', label: 'My Resumes', icon: FileText },
+    { to: '/app/upload', label: 'Analyze Resume', icon: UploadCloud },
     { to: '/app/analysis', label: 'Latest Analysis', icon: FileSearch },
-    { to: '/app/history', label: 'Analysis History', icon: History },
+    { to: '/app/job-matches', label: 'Job Matches', icon: Briefcase },
+    { to: '/app/skill-gaps', label: 'Skill Gaps', icon: Target },
     { to: '/app/coach', label: 'Career Coach', icon: BrainCircuit },
     { to: '/app/roadmap', label: 'Career Roadmap', icon: Map },
+    { to: '/app/history', label: 'Analysis History', icon: History },
     { to: '/app/account', label: 'Account & Privacy', icon: Settings },
   ],
   recruiter: [
@@ -39,15 +43,31 @@ const navItems: Record<Role, { to: string; label: string; icon: typeof LayoutDas
   ],
 };
 
+const segmentLabels: Record<string, string> = {
+  overview: 'Overview',
+  upload: 'Analyze resume',
+  resumes: 'My resumes',
+  analysis: 'Analysis',
+  'job-matches': 'Job matches',
+  'skill-gaps': 'Skill gaps',
+  compare: 'Compare analyses',
+  history: 'Analysis history',
+  coach: 'Career coach',
+  roadmap: 'Career roadmap',
+  account: 'Account & privacy',
+  jobs: 'Jobs',
+  screenings: 'Screening history',
+};
+
 function Breadcrumbs() {
   const location = useLocation();
   const segment = location.pathname.split('/').filter(Boolean)[1] || 'overview';
   return (
-    <div className="breadcrumbs">
+    <nav aria-label="Breadcrumb" className="breadcrumbs">
       <Link to="/app">Workspace</Link>
-      <span>/</span>
-      <span>{segment.replace('-', ' ')}</span>
-    </div>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{segmentLabels[segment] ?? segment.replaceAll('-', ' ')}</span>
+    </nav>
   );
 }
 

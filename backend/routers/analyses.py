@@ -8,11 +8,11 @@ from sqlalchemy.orm import Session, joinedload
 
 from backend.auth import audit, rate_limit, require_candidate
 from backend.container import analysis_service
-from backend.core.exceptions import MissingResourceError
+from backend.core.exceptions import InvalidInputError, MissingResourceError
 from backend.core.responses import APIResponse, build_response, start_timer
 from backend.db.models import Analysis, ExtractedSkill, Resume, ResumeVersion, User
 from backend.db.session import get_db
-from backend.models import AnalysisCreateRequest, AnalysisOut, AnalysisSummary
+from backend.models import AnalysisComparison, AnalysisCreateRequest, AnalysisOut, AnalysisSummary, ScoreDelta
 from backend.routers.resumes import get_owned_resume
 
 router = APIRouter(prefix="/analyses", tags=["analyses"])
@@ -100,6 +100,56 @@ def list_analyses(resume_id: str = None, user: User = Depends(require_candidate)
     analyses = db.scalars(query.order_by(Analysis.created_at.desc())).unique().all()
     return build_response(success=True, message="Analyses",
                           data=[AnalysisSummary(**_summary_fields(a)) for a in analyses], start_time=start_time)
+
+
+def _delta(first, second) -> ScoreDelta:
+    change = round(second - first, 2) if first is not None and second is not None else None
+    return ScoreDelta(first=first, second=second, change=change)
+
+
+def compare_analyses(first: Analysis, second: Analysis) -> AnalysisComparison:
+    """Pure comparison of two stored analyses (the older one is "first")."""
+    if second.created_at < first.created_at:
+        first, second = second, first
+    a, b = first.result, second.result
+    skills_a, skills_b = set(a.get("extracted_skills", [])), set(b.get("extracted_skills", []))
+    same_job = (first.job_source == second.job_source and first.job_title == second.job_title
+                and (first.job_description or "") == (second.job_description or ""))
+    warnings = []
+    if first.scoring_version != second.scoring_version:
+        warnings.append(f"Different scoring versions ({first.scoring_version} vs {second.scoring_version}): "
+                        "score changes may come from the scoring method, not the resume.")
+    if (first.extractor_version, first.vocabulary_version) != (second.extractor_version, second.vocabulary_version):
+        warnings.append("Different skill-extractor versions: some skill differences may come from the extractor.")
+    if not same_job:
+        warnings.append("The analyses compared the resume with different jobs, so their scores are not directly "
+                        "comparable.")
+    if first.resume_version_id == second.resume_version_id and same_job:
+        warnings.append("Both analyses used the same resume version and job.")
+    return AnalysisComparison(
+        first=AnalysisSummary(**_summary_fields(first)), second=AnalysisSummary(**_summary_fields(second)),
+        scores={
+            "ats_score": _delta(first.ats_score, second.ats_score),
+            "semantic_score": _delta(first.semantic_score, second.semantic_score),
+            "skill_overlap_score": _delta(first.skill_overlap_score, second.skill_overlap_score),
+            "quality_score": _delta(first.quality_score, second.quality_score),
+        },
+        skills_added=sorted(skills_b - skills_a), skills_removed=sorted(skills_a - skills_b),
+        skills_in_both=sorted(skills_a & skills_b),
+        missing_skills_first=list(a.get("missing_skills", [])), missing_skills_second=list(b.get("missing_skills", [])),
+        same_job=same_job, comparable=same_job and first.scoring_version == second.scoring_version,
+        warnings=warnings,
+    )
+
+
+@router.get("/compare", response_model=APIResponse[AnalysisComparison])
+def compare(first: str, second: str, user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    """Compare two of the user's own analyses (e.g. two resume versions against the same job)."""
+    start_time = start_timer()
+    if first == second:
+        raise InvalidInputError("Choose two different analyses to compare.", code="same_analysis")
+    data = compare_analyses(get_owned_analysis(db, user, first), get_owned_analysis(db, user, second))
+    return build_response(success=True, message="Comparison", data=data, start_time=start_time)
 
 
 @router.get("/{analysis_id}", response_model=APIResponse[AnalysisOut])

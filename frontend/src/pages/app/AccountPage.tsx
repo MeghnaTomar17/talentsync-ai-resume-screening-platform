@@ -1,14 +1,132 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { ConsentPanel } from '@/components/privacy/ConsentPanel';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
-import { deleteAccount, logoutEverywhere } from '@/services/authService';
+import { changePassword, deleteAccount, exportMyData, logoutEverywhere, updateProfile } from '@/services/authService';
+import { ME_KEY } from '@/hooks/useAuth';
+import type { User } from '@/types/api';
 import { listConsents } from '@/services/resumeService';
+
+function ProfileCard({ user }: { user: User }) {
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const [name, setName] = useState(user.display_name);
+  const [extra, setExtra] = useState((user.role === 'recruiter' ? user.organization : user.target_role) ?? '');
+  const save = useMutation({
+    mutationFn: () =>
+      updateProfile(
+        user.role === 'recruiter'
+          ? { display_name: name.trim(), organization: extra }
+          : { display_name: name.trim(), target_role: extra }
+      ),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(ME_KEY, updated);
+      showToast('Profile saved.');
+    },
+    onError: (e) => showToast(e instanceof Error ? e.message : 'Could not save the profile', 'error'),
+  });
+  const nameError = name.trim().length < 2 ? 'Enter your name (at least 2 characters).' : '';
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Profile</CardTitle>
+        <CardDescription>Your email and account type cannot be changed.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          className="form-stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!nameError) save.mutate();
+          }}
+        >
+          <label className="field-label">
+            Name
+            <Input aria-invalid={Boolean(nameError)} maxLength={120} onChange={(e) => setName(e.target.value)} value={name} />
+            {nameError && <span className="field-error">{nameError}</span>}
+          </label>
+          <label className="field-label">
+            {user.role === 'recruiter' ? 'Organization (optional)' : 'Target role (optional)'}
+            <Input
+              maxLength={user.role === 'recruiter' ? 200 : 255}
+              onChange={(e) => setExtra(e.target.value)}
+              placeholder={user.role === 'recruiter' ? 'e.g. Acme Talent Team' : 'e.g. Backend Engineer'}
+              value={extra}
+            />
+            {user.role === 'candidate' && (
+              <span className="muted-cell">Used as the default target role for the optional Career Roadmap.</span>
+            )}
+          </label>
+          <div className="form-actions">
+            <Button disabled={Boolean(nameError) || save.isPending} type="submit">
+              {save.isPending ? 'Saving…' : 'Save profile'}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+function PasswordCard() {
+  const { showToast } = useToast();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [repeat, setRepeat] = useState('');
+  const mutation = useMutation({
+    mutationFn: () => changePassword(current, next),
+    onSuccess: () => {
+      setCurrent('');
+      setNext('');
+      setRepeat('');
+      showToast('Password changed. Other devices were signed out.');
+    },
+    onError: (e) => showToast(e instanceof Error ? e.message : 'Could not change the password', 'error'),
+  });
+  const error =
+    next && next.length < 10 ? 'Use at least 10 characters.' : repeat && next !== repeat ? 'The new passwords do not match.' : '';
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Change password</CardTitle>
+        <CardDescription>Changing the password signs out every other device.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          className="form-stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!error) mutation.mutate();
+          }}
+        >
+          <label className="field-label">
+            Current password
+            <Input autoComplete="current-password" onChange={(e) => setCurrent(e.target.value)} type="password" value={current} />
+          </label>
+          <label className="field-label">
+            New password
+            <Input autoComplete="new-password" onChange={(e) => setNext(e.target.value)} type="password" value={next} />
+          </label>
+          <label className="field-label">
+            Repeat new password
+            <Input autoComplete="new-password" onChange={(e) => setRepeat(e.target.value)} type="password" value={repeat} />
+          </label>
+          {error && <p className="field-error" role="alert">{error}</p>}
+          <div className="form-actions">
+            <Button disabled={!current || !next || next !== repeat || Boolean(error) || mutation.isPending} type="submit">
+              {mutation.isPending ? 'Changing…' : 'Change password'}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
 
 export function AccountPage() {
   const { user, setUser } = useAuth();
@@ -50,6 +168,26 @@ export function AccountPage() {
         </div>
       </section>
 
+      <ProfileCard key={user.id} user={user} />
+      <PasswordCard />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Your data</CardTitle>
+          <CardDescription>
+            Download a JSON copy of your account data (profile{user.role === 'candidate' ? ', resumes with extracted text, analyses and consent log' : ', jobs and screening results'}).
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            onClick={() => exportMyData().catch((e) => showToast(e instanceof Error ? e.message : 'Export failed', 'error'))}
+            variant="outline"
+          >
+            Download my data
+          </Button>
+        </CardContent>
+      </Card>
+
       {user.role === 'candidate' && (
         <Card>
           <CardHeader>
@@ -83,7 +221,9 @@ export function AccountPage() {
         <CardHeader>
           <CardTitle>Delete account</CardTitle>
           <CardDescription>
-            Permanently deletes your account, resumes, stored files, analyses and consent records. This cannot be undone.
+            {user.role === 'candidate'
+              ? 'Permanently deletes your account, resumes, stored files, analyses and consent records. This cannot be undone.'
+              : 'Permanently deletes your account, jobs, uploaded candidate resumes and screening results. This cannot be undone.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="form-stack">
