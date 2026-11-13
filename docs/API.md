@@ -78,3 +78,45 @@ Analysis result fields: `extracted_skills, skill_details[] (skill, category, met
 ## Other error codes
 
 `validation_error` (422, field locations and messages only — submitted values are not echoed), `empty_text`, `resume_not_found`, `resume_version_not_found`, `analysis_not_found`, `file_missing`, `unknown_purpose`, `internal_error`.
+
+## Phase 4 additions (candidate)
+
+| Method | Path | Notes |
+|---|---|---|
+| PATCH | `/auth/me` | `display_name?`, `target_role?` (candidates), `organization?` (recruiters). `""` clears an optional field. 400 `field_not_allowed` for the other role's field |
+| POST | `/auth/password` | `current_password, new_password`. Signs out every other session. 401 `invalid_credentials`, 400 `weak_password` |
+| GET | `/auth/me/export` | JSON download of the account's data (candidates: profile, resumes + versions + extracted text, analyses, consent log; recruiters: jobs with scores, no resume text) |
+| PATCH | `/resumes/{id}` | `display_name` |
+| GET | `/analyses/compare?first=&second=` | Score deltas (older analysis first), skills added/removed, missing skills of each, `same_job`, `comparable`, `warnings` (different scoring/extractor version or job). 400 `same_analysis`; 404 for another user's analysis |
+
+`top_jobs[]` items now also carry `matched_skills`, `missing_skills` and `match_explanation` (absent in analyses saved before Phase 4).
+
+## Phase 5: recruiter (role recruiter; another recruiter's ids → 404)
+
+| Method | Path | Body / notes |
+|---|---|---|
+| POST | `/jobs/parse` | `description, title?` → suggested `required_skills`, `preferred_skills`, `responsibilities`, `min/max_experience_years` (+ `experience_evidence`), `education`, `work_mode`, `location`, `role_level`, `notes`, `parser_version`. Nothing is saved |
+| POST | `/jobs` | `title`, `description?`, `required_skills?`, `preferred_skills?`, `responsibilities?`, `min/max_experience_years?`, `role_level?`, `location?`, `work_mode?` (onsite/hybrid/remote), `organization?`, `status` (draft/open), `extraction?`. Errors: `job_requirements_missing`, `invalid_experience_range`, `skill_required_and_preferred`, `validation_error` |
+| GET | `/jobs?status=` | Own jobs with candidate/parsed/failed/stale counts |
+| GET / PATCH / DELETE | `/jobs/{id}` | PATCH on a closed job → 409 `job_closed`. Changing title/description/skills bumps `requirements_version` |
+| POST | `/jobs/{id}/status` | `status` ∈ draft/open/paused/closed |
+| POST | `/jobs/{id}/candidates?enable_ocr=` | multipart `files` (≤ `MAX_BATCH_FILES`=20; job total ≤ `MAX_JOB_CANDIDATES`=200). Response lists every file: `parsed`, `failed` (+ `error_code`, same codes as resume upload) or `duplicate`. Errors: `batch_too_large`, `job_candidate_limit`, `job_closed` |
+| POST | `/jobs/{id}/candidates/{cid}/retry` | multipart `file`; failed rows only (409 `candidate_not_failed`) |
+| POST | `/jobs/{id}/rescore` | Re-score parsed candidates against current requirements |
+| GET | `/jobs/{id}/candidates` | Ranked parsed candidates, then failed files (`rank` null); `tie_break`, `note`, per-row `stale` |
+| GET / DELETE | `/jobs/{id}/candidates/{cid}` | Detail includes extracted text, metadata and full score result |
+| GET | `/jobs/{id}/compare?ids=a,b[,c,d]` | 2–4 parsed candidates; required/preferred coverage per skill (`matched`/`partial`/`missing`); warnings for mixed scoring versions or stale scores. Errors: `invalid_comparison_size`, `candidate_not_parsed` |
+| GET | `/jobs/{id}/analytics` | Counts, score distribution (20-point buckets), average/median (null when no data), required-skill coverage, common matched/missing skills, failure reasons, sample-size note |
+| GET | `/jobs/{id}/export.csv` | Job context rows, one row per candidate, column definitions; formula-injection safe; audited |
+| GET | `/screenings` | Own screening batches across jobs, newest first |
+
+## Phase 6: optional AI
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/consents` | Now also `needs_review` (agreed to an older notice), `data_sent[]`, `data_not_sent[]` |
+| GET | `/consents/history` | Every decision, newest first |
+| POST | `/ai/resume_feedback` | `analysis_id` → `feedback` (text), `suggestions`, `structured` {`overall_summary`, `sections[]` (area, title, assessment, `evidence[]` {quote, verified}, suggestions, confidence), `missing_evidence`, `top_suggestions`, `uncertainties`, `unverified_evidence_count`}, `model`, `prompt_version`, `generated_at` |
+| POST | `/ai/career_roadmap` | `analysis_id, target_role?, experience_level?` (beginner/intermediate/advanced), `learning_goals?` (≤500) → `roadmap` (text), `structured` {goal, summary, `steps[]` (order, skill, why_it_matters, learning_sequence, practice_activity, estimated_effort, completion_criteria, already_in_resume), notes}. Target role defaults to the profile's target role |
+
+AI error codes: 403 `consent_required`, 429 `ai_daily_limit`, 503 `ai_not_configured`, 503 `ai_rate_limited`, 504 `ai_timeout`, 502 `ai_unavailable`, 502 `ai_output_invalid`.

@@ -233,3 +233,79 @@ Frontend: cookie-based API client, `useAuth`, `RequireAuth` route guard, real si
 
 **Known limitations / not done**  
 No password reset or email verification; rate limits are per process; no retention schedule; backup/restore not drilled; recruiter jobs/screening persistence (Phase 5); frontend unit tests (Phase 4); Streamlit legacy app cannot use the authenticated API and falls back to local processing; Windows setup not executed by us.
+
+---
+
+## 2026-11-13 — Phase 4: candidate product completion
+
+**Already present (Phase 3)**  
+Accounts, resume library with versions, saved immutable analyses, history, consent panel, Account & Privacy (consents, sign out everywhere, delete account).
+
+**Gaps**  
+No profile editing or password change; no way to compare analyses; no data export; versions other than the latest could not be analysed, downloaded or reviewed from the UI; job recommendations showed only a similarity number; no Job Matches / Skill Gaps pages; no frontend unit tests.
+
+**Solution**  
+- API: `PATCH /auth/me` (name; target role for candidates, organisation for recruiters), `POST /auth/password` (revokes other sessions), `GET /auth/me/export`, `PATCH /resumes/{id}`, `GET /analyses/compare`. Recommendations carry `matched_skills`, `missing_skills` and `match_explanation` computed with the same extractor and skill-gap logic as the score (`AnalysisService.recommendation_signals`). Scoring unchanged (`ats-1.0`).
+- Migration `0002`: `users.target_role` (nullable).
+- React: Job Matches, Skill Gaps and Compare pages; history selects two analyses; resume library lists every version (analyse, download PDF, view text) and renames; analyse a saved resume against a job; overview with a score trend (with a screen-reader table) and top gaps; profile, password and export cards; analysis page actions (delete, compare, job matches) and job-description context; score pie chart replaced by a bar chart with a text table (a pie implied the scores were parts of a whole).
+- Frontend tests: Vitest + Testing Library + jsdom added (no test stack existed; this is the standard Vite pairing).
+
+**Tests**  
+`tests/test_candidate_product.py` (12). Full suite 191 passed (SQLite). Vitest 14 passed.
+
+---
+
+## 2026-11-13 — Phase 5: recruiter product completion
+
+**Already present**  
+Stateless `/rank_candidates` (≤ 50 texts, recruiter only) and a React page that parsed PDFs one by one and ranked them; nothing was saved.
+
+**Decisions**  
+- Tables `jobs`, `screening_batches`, `screening_candidates` (migration `0003`). Screening copies belong to the recruiter and are never linked to candidate accounts (spec 3.2).
+- Same ATS formula as candidate analysis (`AnalysisService.score_for_job` → `score_against_job`); skill overlap uses the recruiter-confirmed **required** skills, falling back to skills detected in the description; preferred skills are reported but never scored, so required and preferred stay separate without changing the weights. One ordering function (`ranking_key`) for every ranking.
+- Each file is processed in its own transaction; failures become visible `failed` rows (retryable), duplicates (same SHA-256 in the job) are reported and not stored. Batch processing stays synchronous (≤ 20 files per request): no measurement showed a need for background workers.
+- Editing scoring-relevant job fields bumps `requirements_version`; old scores are marked stale and only change after an explicit re-score (no silent rewrites).
+- JD parsing is rules-based (`preprocessing/jd_parser.py`): headings and "nice to have / a plus" lines decide required vs preferred; experience only when a number of years is stated; education only when a degree is named. Output is a suggestion the recruiter edits.
+- The unsaved one-off ranking page was replaced by job-based screening (`/app/ranking` redirects to `/app/jobs`); the stateless API route is kept.
+
+**Tests**  
+`tests/test_recruiter.py` (24): lifecycle and validation, parser, mixed batch (valid, not-a-PDF, blank, duplicate), preferred not scored, ranking reproducible and equal to the single-analysis formula, stale + re-score, retry, limits, closed job, detail, comparison, analytics zero-vs-unavailable, CSV formula injection and no resume text, file deletion, recruiter-to-recruiter isolation on every route, account deletion, export. Full suite 215 passed. Vitest 23 passed.
+
+---
+
+## 2026-11-13 — Phase 6: Gemini consent and optional AI features
+
+**Already present (Phase 3)**  
+Purpose-specific consent records, server-side enforcement, withdrawal; Coach/Roadmap only on request.
+
+**Gaps**  
+Free-text Markdown output parsed with string heuristics; no timeout, retry or quota handling; provider errors surfaced through a magic text prefix; `genai.configure` at import time; resume sent with contact details; roadmap prompt asked for "resources" (risk of invented links); consent notice did not list exactly what is sent; no consent history; no usage cap.
+
+**Solution**  
+- `backend/services/gemini_client.py`: lazy SDK import, configurable model/timeout/retries, retries only for transient errors, JSON mode + Pydantic validation, stable error codes, metadata-only logging, `call_provider` seam for tests.
+- Coach (`feedback_service.py`): contact details removed before sending (phone detection ignores date ranges), structured sections for the spec areas, prompt rules against invented facts and protected-trait inference, every quoted evidence string checked against the resume (`verified` flag).
+- Roadmap (`roadmap_service.py`): no resume text; optional experience level and learning goals; links stripped; effort labelled as an estimate; target role defaults to the profile.
+- Consent: notice lists data sent / not sent, `needs_review` after a notice change, `CONSENT_POLICY_VERSION` → `2026-11-13` (the notice text changed, so earlier grants must be renewed), `GET /consents/history`, per-user daily limit (`AI_DAILY_LIMIT_PER_USER`) counted from audit events, legacy routes use the same checks.
+- React: consent panel with the data lists, editable/dismissable suggestions, verified/unverified evidence, roadmap form and steps, AI error states that say the analysis is unaffected; consent history in Account & Privacy.
+
+**Tests**  
+`tests/test_ai_features.py` (28) plus updated consent tests: provider not called without consent (feedback, roadmap, legacy routes), withdrawal blocks later calls, old-notice consent blocked, minimisation, roadmap without resume text, invalid model output rejected, timeout/quota/unavailable codes and retry counts, analysis unaffected by failures, not-configured makes no call, daily limit, no resume text/key in logs. `tests/manual/test_gemini_live.py` is opt-in and was **not run** (no key here): the real Gemini integration remains **unverified**.
+
+---
+
+## 2026-11-13 — Phases 4–6 verification
+
+Environment: Linux, Python 3.13.18, PostgreSQL 16, Node 22.23.4, Chromium (Playwright).
+
+| Command | Result |
+|---|---|
+| `python -m pytest tests -q` (SQLite) | 241 passed, 2 skipped (manual live Gemini tests) |
+| `TEST_DATABASE_URL=postgresql+psycopg://…/talentsync_test python -m pytest tests -q` | 241 passed, 2 skipped |
+| `alembic upgrade head` → `downgrade base` → `upgrade 0002` → `upgrade head` (PostgreSQL 16) | OK, head `0003` |
+| `npm run lint` / `npm test` / `npm run build` | no findings / 30 passed / OK (single ~870 kB chunk warning, unchanged in kind) |
+| `node e2e/journey.cjs` (uvicorn on PostgreSQL with real FAISS, `npm run dev`, no Gemini key) | 45 checks passed: candidate journey (profile, upload, analysis, reload, new version, re-analysis, comparison, job matches, skill gaps, coach 0 AI requests before consent → 1 after, error shown, withdrawal, history, 390 px on 5 pages, delete, sign-out) and recruiter journey (suggested requirements, move skill, create, 5-file batch with 2 failures, ranking, retry, filter, detail, comparison, analytics, CSV, other recruiter blocked, close, 390 px on 4 pages), no unexpected console errors |
+
+Found and fixed during the browser run: at 390 px the workspace grid could grow wider than the screen (long breadcrumb / long button labels); the grid now uses `minmax(0, 1fr)` and buttons wrap on small screens.
+
+**Not verified**  
+Real Gemini calls; Windows setup and the FAISS probe on Windows; OCR on real scanned resumes; performance of large batches beyond 20 files per request.

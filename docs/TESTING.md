@@ -10,7 +10,7 @@ python -m pytest tests -q
 
 - Uses a temporary SQLite database built **from the Alembic migrations**, a temporary storage folder and temporary logs (`tests/conftest.py`). Every test starts with empty tables.
 - PostgreSQL run: set `TEST_DATABASE_URL` to an empty, dedicated database (all its data is deleted), e.g. `postgresql+psycopg://talentsync:PASSWORD@localhost:5432/talentsync_test`.
-- Gemini is always mocked; no network calls to Google are made by the suite.
+- Gemini is always mocked through the `fake_gemini` fixture (`tests/conftest.py`); no network calls to Google are made by the suite. The two tests in `tests/manual` are skipped unless explicitly enabled.
 - `test_api.py::test_integration_real_faiss_retrieval` uses the real FAISS index and downloads the embedding model on first run (needs internet once).
 
 | File | Covers |
@@ -19,7 +19,11 @@ python -m pytest tests -q
 | `test_pdf_parser.py`, `test_pipeline_reliability.py` | Parser selection, OCR fallback, upload validation codes, blank/scanned/partial PDFs, FAISS crash probe fallback, index validation, readiness, score bounds, deterministic ranking, safe 422s, CORS |
 | `test_api.py` | Analysis/ranking/feedback endpoints, PDF→API regression |
 | `test_auth.py` | Registration, password hashing, sessions (expiry, revocation, all devices), enumeration, rate limit, CSRF header, roles |
-| `test_persistence.py` | Resumes/versions/analyses persistence, immutability, cross-user isolation, deletion, transactions, consent enforcement, logs without resume content, migrations up/down, models = migrations |
+| `test_persistence.py` | Resumes/versions/analyses persistence, immutability, cross-user isolation, deletion, transactions, consent enforcement, logs without resume content, migrations up/down and upgrade from 0001 with data, models = migrations |
+| `test_candidate_product.py` | Profile, password change (other sessions revoked), data export, resume rename, analysis comparison, recommendation signals |
+| `test_recruiter.py` | Job lifecycle and validation, JD parser, batch upload with mixed valid/invalid/duplicate files, preferred skills not scored, reproducible ranking = single-analysis formula, stale scores + re-score, retry, comparison, analytics, CSV safety, file deletion, recruiter isolation |
+| `test_ai_features.py` | Provider never called without consent, withdrawal, notice-version renewal, data minimisation, structured output and evidence check, link stripping, provider errors/timeouts/retries, malformed output, not configured, daily limit, logs |
+| `manual/test_gemini_live.py` | Opt-in real Gemini call (skipped unless `RUN_GEMINI_LIVE=1` and `GEMINI_API_KEY`) |
 
 ## Skill-extraction evaluation
 
@@ -37,10 +41,13 @@ Labels: `tests/data/skill_labels.json` (unreviewed drafts; see `docs/SKILL_EXTRA
 ```powershell
 npm ci
 npm run lint      # oxlint
+npm test          # Vitest + Testing Library (jsdom), src/__tests__
 npm run build     # tsc type-check + vite build
 ```
 
-There is no automated frontend unit-test suite yet (planned for Phase 4). A manual end-to-end journey script exists: `frontend/e2e/journey.cjs` (instructions in the file).
+Unit tests cover the API client, protected routes and role navigation, history/comparison, account forms, consent panel and AI pages (no request before consent, unverified evidence, error states), job form validation, skill editor, candidate filtering, ranking table and comparison table.
+
+End-to-end: `frontend/e2e/journey.cjs` runs the candidate and recruiter journeys from spec 14.4 in Chromium against a running stack (instructions in the file; fixtures in `frontend/e2e/fixtures` are synthetic).
 
 ## Recorded results
 

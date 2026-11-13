@@ -42,14 +42,14 @@ Known discrepancies are tracked in `docs/AUDIT.md`.
 
 ## 4. Current status and priority
 
-Spec phases 0–3 are done (see `docs/ENGINEERING_LOG.md`). Skill extraction is guarded by `tests/test_skill_extraction.py::test_labelled_set_precision_and_recall` — keep it green, and never tune rules against the `test` split.
+Spec phases 0–6 are done (see `docs/ENGINEERING_LOG.md`); next is Phase 7 (security, accessibility and production hardening). Skill extraction is guarded by `tests/test_skill_extraction.py::test_labelled_set_precision_and_recall` — keep it green, and never tune rules against the `test` split.
 Work loop for any change: Inspect → Reproduce → Root cause → Smallest fix → Test → Compare with baseline → Document → Commit.
 Do not "fix" recall by extracting more words — false positives matter as much as misses.
 
 ## 5. Architecture (as it exists today)
 
 ```
-React (frontend/)  →  FastAPI (backend/main.py, backend/routers/, backend/services/, backend/db/ → PostgreSQL via Alembic)
+React (frontend/)  →  FastAPI (backend/main.py, backend/routers/ incl. jobs.py, backend/services/, backend/db/ → PostgreSQL via Alembic)
                          ├─ pdf_parser/        multi-parser PDF extraction + quality scoring
                          ├─ preprocessing/     text cleaning, regex/alias skill extraction, normalizer, categorizer
                          ├─ matching/          Sentence-Transformer similarity, ATS scorer, skill gaps (partial matches)
@@ -70,6 +70,7 @@ uvicorn backend.main:app --reload
 
 # frontend
 cd frontend && npm install && npm run dev
+npm test                                            # Vitest unit tests
 
 # tests (SQLite by default; TEST_DATABASE_URL=postgresql+psycopg://... for PostgreSQL)
 python -m pytest tests -q
