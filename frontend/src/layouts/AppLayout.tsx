@@ -132,7 +132,9 @@ export function AppLayout() {
         <nav className="sidebar-nav" aria-label="Application navigation">
           {navItems[user.role].map((item) => (
             <NavLink
-              className={({ isActive }) => (isActive ? 'sidebar-link active' : 'sidebar-link')}
+              className={({ isActive }) =>
+                isActive && !(item.to === '/app/jobs' && location.pathname === '/app/jobs/new') ? 'sidebar-link active' : 'sidebar-link'
+              }
               end={item.to === '/app' || item.to === '/app/analysis' || item.to === '/app/jobs/new'}
               key={item.to}
               to={item.to}
