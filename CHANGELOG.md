@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — spec Phases 4–6 (2026-11-13)
+
+### Added
+- Candidate: profile (name, target role), password change, JSON data export, resume rename, per-version analysis/download/text, analysis comparison, Job Matches and Skill Gaps pages, score trend.
+- Recruiter: jobs (draft/open/paused/closed) with separate required and preferred skills, rules-based requirement suggestions, batch upload (20 PDFs) with per-file status, duplicates and retry, explainable ranking with filters, re-score after requirement changes, candidate detail, side-by-side comparison, job analytics, CSV export, screening history.
+- Optional AI: structured, validated Coach feedback with evidence checks; structured roadmap with experience level and learning goals; consent notice listing what is sent; consent history; daily AI limit.
+- Frontend unit tests (Vitest) and a full candidate + recruiter browser journey script.
+- Migrations `0002` (users.target_role) and `0003` (jobs, screening batches, screening candidates).
+
+### Changed
+- Job recommendations explain matched and missing skills.
+- Coach removes email addresses, phone numbers and links before sending; roadmap output has links removed.
+- `CONSENT_POLICY_VERSION` is now `2026-11-13`: users must agree again to the updated notice.
+- Gemini errors use stable codes (`ai_not_configured`, `ai_rate_limited`, `ai_timeout`, `ai_unavailable`, `ai_output_invalid`, `ai_daily_limit`).
+
+### Removed
+- The unsaved one-off ranking page (`/app/ranking` now opens Jobs). `POST /rank_candidates` is unchanged.
+
 ## Unreleased — spec Phases 1–3 (2026-11-12)
 
 ### Added

@@ -118,7 +118,7 @@ Open http://localhost:5173. Use `localhost` (not `127.0.0.1`) in the browser so 
 
 1. Register as a **Candidate**, upload `sample_resume\sample.pdf`, review the analysis, open Analysis History.
 2. Career Coach asks for consent before anything is sent to Gemini.
-3. Sign out, register a second account as **Recruiter**, open Candidate Screening.
+3. Sign out, register a second account as **Recruiter**, create a job (use *Suggest requirements*), upload a few resumes on the job page, open a candidate, compare two, check Analytics and Export CSV.
 
 ## 10. Tests
 
@@ -127,8 +127,10 @@ PowerShell, repository folder, venv active:
 ```powershell
 python -m pytest tests -q
 python tests\evaluate_skill_extraction.py
-cd frontend; npm run lint; npm run build
+cd frontend; npm run lint; npm test; npm run build
 ```
+
+`npm test` runs the Vitest unit tests (no backend needed). The browser journey script (`frontend\e2e\journey.cjs`) needs the backend and `npm run dev` running; instructions are at the top of the file.
 
 The backend tests use a temporary SQLite database by default. To run them on PostgreSQL, create an **empty, separate** database (its data is deleted by the tests) and set:
 

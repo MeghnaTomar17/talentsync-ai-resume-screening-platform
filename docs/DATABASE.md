@@ -4,11 +4,11 @@ PostgreSQL (16 tested) through SQLAlchemy 2.0 and Alembic migrations (`migration
 The URL comes from `DATABASE_URL`; it is never stored in `alembic.ini`.
 SQLite is used only by the automated tests; the same migrations build both.
 
-## Tables (migration `0001`)
+## Tables (migrations `0001`–`0003`)
 
 | Table | Purpose | Key columns / constraints |
 |---|---|---|
-| `users` | Accounts | `email` unique, stored lower-case; `password_hash` (Argon2id); `role` ∈ {candidate, recruiter}; `status` ∈ {active, deactivated}; `organization` (recruiters, optional); `last_login_at` |
+| `users` | Accounts | `email` unique, stored lower-case; `target_role` (candidates, optional, 0002); `password_hash` (Argon2id); `role` ∈ {candidate, recruiter}; `status` ∈ {active, deactivated}; `organization` (recruiters, optional); `last_login_at` |
 | `user_sessions` | Server-side sessions | `token_hash` = SHA-256 of the cookie token (unique; the token itself is never stored); `expires_at`; `revoked_at` |
 | `resumes` | A candidate's resume document | `owner_id` → users (CASCADE); `display_name` (client filename, display only) |
 | `resume_versions` | One uploaded file of a resume (immutable) | unique (`resume_id`, `version_number`); `storage_key` (generated, unique); `content_hash` (SHA-256); `file_size`; `parse_status`; `parser_version`; `extracted_text`; `extraction_metadata` (JSON) |
@@ -17,13 +17,18 @@ SQLite is used only by the automated tests; the same migrations build both.
 | `consent_records` | Append-only consent log | `user_id` (CASCADE); `purpose` ∈ {gemini_resume_feedback, gemini_career_roadmap}; `decision` ∈ {granted, withdrawn}; `policy_version`; `created_at`. The latest row per (user, purpose) is the current decision |
 | `audit_events` | Security-relevant actions | `actor_id` → users (SET NULL); `action`; `resource_type/id`; `details` JSON — never resume text, passwords or tokens |
 
-Not yet in the schema (later phases): recruiter jobs, screening batches, screening candidates, separate profile tables (profile fields live on `users`).
+| `jobs` (0003) | Recruiter job | `owner_id` → users (CASCADE); `title`, `organization`, `description` (original text); `required_skills`, `preferred_skills`, `responsibilities` (JSON lists, recruiter-confirmed); `min/max_experience_years`, `role_level`, `location`, `work_mode` ∈ {onsite, hybrid, remote}; `status` ∈ {draft, open, paused, closed}; `requirements_version` (bumped when title/description/skills change); `extraction` (parser suggestions + parser version); `closed_at` |
+| `screening_batches` (0003) | One upload of resumes for a job | `owner_id`, `job_id` (CASCADE); `status` (completed / completed_with_errors / failed); file, parsed, failed, duplicate counts |
+| `screening_candidates` (0003) | One uploaded resume in a job (recruiter's copy, not linked to candidate accounts) | `job_id`, `batch_id`, `owner_id` (CASCADE); `label` (filename, display only); `storage_key` (parsed files only); `content_hash` unique per job (duplicates are not stored twice); `parse_status` ∈ {parsed, failed} + `error_code/message`; `extracted_text`, `extraction_metadata`; score columns + full `result` JSON; `scored_requirements_version` (stale detection), scoring/extractor/vocabulary versions |
+
+Profile fields live on `users` (no separate profile tables). Job status changes are kept in `audit_events` (`job_status_changed`).
 
 ## Ownership rules
 
 - Every candidate query filters on the authenticated user's id (`owner_id`), never on an id sent by the client.
 - Another user's resume or analysis is reported as **404**, so ids cannot be probed.
 - Recruiters cannot read candidate resumes, analyses or consents (403 by role).
+- Recruiter queries filter on the recruiter's id: another recruiter's job, batch or candidate is 404. A candidate id is only found through its own job.
 
 ## Versioning and history
 
@@ -36,7 +41,9 @@ Not yet in the schema (later phases): recruiter jobs, screening batches, screeni
 |---|---|
 | Delete an analysis | Removes the analysis and its extracted skills |
 | Delete a resume | Removes all versions, their stored PDF files, extracted text, and every analysis made from them |
-| Delete the account (`DELETE /auth/me`, password required) | Removes the user, sessions, resumes, files, analyses and consent records; audit events keep only the action with the actor set to NULL |
+| Remove a screening candidate | Removes the row, its stored file, text and scores |
+| Delete a job | Removes the job, its batches, candidates and their stored files |
+| Delete the account (`DELETE /auth/me`, password required) | Removes the user, sessions, resumes, files, analyses and consent records (recruiters: jobs, batches, candidates and their files); audit events keep only the action with the actor set to NULL |
 
 Files are removed from storage after the database transaction commits. If a file deletion fails it is left orphaned on disk (logged); see "Retention" below.
 
@@ -53,7 +60,7 @@ alembic downgrade -1        # undo the last migration (destroys data in removed 
 alembic revision --autogenerate -m "describe the change"   # after editing backend/db/models.py; review the generated file
 ```
 
-Verified on 2026-11-12: `upgrade head` → `downgrade base` → `upgrade head` on PostgreSQL 16 and SQLite; the test `test_models_match_the_migrations` fails if the ORM models and migrations drift apart.
+Verified on 2026-11-13 (0003): `upgrade head` → `downgrade base` → `upgrade 0002` → `upgrade head` on PostgreSQL 16, and on SQLite in the tests; `test_upgrade_from_previous_schema_keeps_existing_rows` upgrades a 0001 database with data; the test `test_models_match_the_migrations` fails if the ORM models and migrations drift apart.
 
 ## Backup and restore
 

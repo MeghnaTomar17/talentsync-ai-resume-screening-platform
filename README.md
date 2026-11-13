@@ -327,12 +327,13 @@ npm run dev                          # http://localhost:5173
 
 ```
 React + TypeScript (frontend/)  ── cookie session ──►  FastAPI (backend/)
-                                                        ├─ routers/ auth, resumes, analyses, consents (+ stateless routes in main.py)
-                                                        ├─ services/ analysis (single scoring path), resume, skill, retrieval, ATS, Gemini
+                                                        ├─ routers/ auth, resumes, analyses, consents, jobs (+ stateless routes in main.py)
+                                                        ├─ services/ analysis (single scoring path), resume, skill, retrieval, ATS,
+                                                        │            gemini_client + feedback/roadmap (consent-gated, validated JSON)
                                                         ├─ db/ SQLAlchemy models → PostgreSQL (migrations/ with Alembic)
                                                         ├─ storage.py private resume files (storage/)
                                                         ├─ pdf_parser/ validation + PyMuPDF/pdfplumber/pypdf + EasyOCR fallback
-                                                        ├─ preprocessing/ evidence-based skill extraction (controlled vocabulary)
+                                                        ├─ preprocessing/ evidence-based skill extraction (controlled vocabulary), jd_parser
                                                         ├─ matching/ embeddings, ATS formula, skill gaps
                                                         └─ retrieval/ FAISS index (TF-IDF fallback, crash-safe probe)
 app/streamlit_app.py = legacy demo (not maintained for new features)
@@ -344,7 +345,7 @@ Documentation: [API](docs/API.md) · [Database](docs/DATABASE.md) · [Security &
 
 # API Endpoints
 
-See [docs/API.md](docs/API.md). Main groups: `/auth/*`, `/resumes`, `/analyses`, `/consents`, `/ai/*`, stateless `/upload_resume`, `/analyze_resume`, `/rank_candidates`, operations `/health`, `/ready`.
+See [docs/API.md](docs/API.md). Main groups: `/auth/*`, `/resumes`, `/analyses`, `/consents`, `/ai/*`, recruiter `/jobs/*` and `/screenings`, stateless `/upload_resume`, `/analyze_resume`, `/rank_candidates`, operations `/health`, `/ready`.
 
 ---
 
@@ -353,7 +354,8 @@ See [docs/API.md](docs/API.md). Main groups: `/auth/*`, `/resumes`, `/analyses`,
 ```powershell
 python -m pytest tests -q                          # backend (SQLite by default; TEST_DATABASE_URL for PostgreSQL)
 python tests\evaluate_skill_extraction.py          # skill extraction precision / recall per split
-cd frontend; npm run lint; npm run build           # frontend lint + type-check + build
+cd frontend; npm run lint; npm test; npm run build # frontend lint + unit tests (Vitest) + type-check + build
+node e2e/journey.cjs                               # browser journeys (needs running backend + npm run dev; see file)
 ```
 
 ---
@@ -368,7 +370,8 @@ ATS = 0.4 × semantic similarity + 0.3 × skill overlap + 0.3 × resume quality
 * Skill overlap: matched job skills / all job skills × 100.
 * Resume quality: ATS component of the extraction quality report.
 * Missing or non-finite components count as 0; every component and the result are clamped to 0–100.
-* Ranking ties: ATS, then skill overlap, then semantic score, then candidate id.
+* Ranking ties: ATS, then skill overlap, then semantic score, then candidate id (recruiter jobs: file name, then id).
+* Recruiter jobs: skill overlap uses the recruiter-confirmed **required** skills (or the skills detected in the description if none are set). Preferred skills are shown but never change the score. Editing a job's title, description or skills marks earlier scores as stale until the job is re-scored.
 
 The score is a decision-support signal, not a probability of being hired. Skills are extracted from the **original** text; retrieval uses the cleaned text.
 
@@ -380,14 +383,17 @@ The score is a decision-support signal, not a probability of being hired. Skills
 * The job dataset contains 15 technology roles only; recommendations for other fields are not meaningful.
 * Partial/related skills come from a small, hand-maintained list (`matching/skill_gap.py`) and do not change the score.
 * Two-column PDFs may be read in mixed order (a warning is shown).
-* Recruiter jobs, saved screenings and analytics are not implemented yet; password reset is not available.
+* Password reset and email verification are not available.
+* Batch screening runs inside the upload request (up to 20 files); very large batches would need background processing (not built — not yet measured as necessary).
+* Job-description parsing is rules-based; its suggestions must be reviewed by the recruiter. Candidate experience (years) is not extracted from resumes and is not scored.
+* The real Gemini integration has not been verified with a live key in this environment (all AI tests are mocked; see `tests/manual/test_gemini_live.py`). The `google-generativeai` SDK is end-of-life; migrating to `google-genai` is still open.
 * FAISS on Windows has not been verified (see docs/BASELINE_AUDIT.md §7); the API falls back to TF-IDF if FAISS cannot load.
 
 ---
 
 # Current Version
 
-### TalentSync AI v0.4
+### TalentSync AI v0.5 (spec phases 0–6)
 
 Current Capabilities:
 
@@ -399,7 +405,9 @@ Current Capabilities:
 * Career Roadmap Generation
 * React application with candidate and recruiter accounts (Streamlit dashboard kept as a legacy demo)
 * Saved resumes, resume versions and analysis history (PostgreSQL)
-* Consent-gated Gemini features
+* Consent-gated Gemini features with validated, structured output
+* Candidate workspace: profile, resume versions, analysis comparison, job matches, skill gaps, data export
+* Recruiter workspace: jobs, rules-based requirement suggestions, batch screening with per-file status and retry, explainable ranking, comparison, analytics, CSV export
 
 ---
 

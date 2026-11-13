@@ -37,14 +37,26 @@ Status as of Phase 3 (2026-11-12). Items marked *later* are planned for Phase 6/
 ## Gemini consent (third-party AI)
 
 - Resume data is sent to Google Gemini **only** after the user's explicit, purpose-specific consent:
-  - `gemini_resume_feedback` — resume text, skills, missing skills, target job title/description;
-  - `gemini_career_roadmap` — skills, missing skills and target role (no full resume text).
+  - `gemini_resume_feedback` — resume text with email addresses, phone numbers and links removed, detected skills, missing skills, target job title (or the start of the supplied description);
+  - `gemini_career_roadmap` — skills, missing skills, target role and the optional experience level / learning goals the user types (never resume text).
+- The consent notice lists what is and is not sent (`data_sent`, `data_not_sent` in `GET /consents`). Users can see every decision in Account & Privacy (`GET /consents/history`).
 - Consent is unchecked by default, separate from sign-up, recorded with time, purpose, provider, decision and notice version (`CONSENT_POLICY_VERSION`). Changing the notice version requires new consent.
 - Enforced on the server for every AI route (`/ai/*` and the legacy `/resume_feedback`, `/career_roadmap`); without consent the provider is not called (test: `test_ai_features_never_call_gemini_without_consent`).
 - Withdrawal is recorded and blocks future requests. Data already sent is governed by Google's terms; TalentSync cannot delete it from Google and does not claim to.
 - Gemini skill extraction (`enable_llm`) is rejected by the API.
 - AI output never changes ATS scores or ranking.
-- *Later (Phase 6):* structured output validation, timeouts/retries, migration from the end-of-life `google-generativeai` SDK, live-key verification.
+- Consent is checked before any resume data is read for sending; a per-user daily limit (`AI_DAILY_LIMIT_PER_USER`, default 20) and the per-minute AI rate limit apply.
+- One client (`backend/services/gemini_client.py`): key from the backend environment only, configurable model, timeout (`GEMINI_TIMEOUT_SECONDS`), one retry for transient errors and none for quota errors, JSON output validated with Pydantic (malformed output is discarded: `ai_output_invalid`), metadata-only logs (no prompt, response or key).
+- Coach prompts forbid invented achievements/metrics and protected-trait inference; quoted evidence is checked against the resume and unverified quotes are flagged in the UI. Roadmap output has links removed and effort labelled as an estimate.
+- *Still open:* live-key verification (`tests/manual/test_gemini_live.py`) and migration from the end-of-life `google-generativeai` SDK to `google-genai`.
+
+## Recruiter data
+
+- Resumes uploaded by a recruiter are the recruiter's own screening copies, stored privately with generated keys; they are never linked to candidate accounts, and candidates' private resumes are never visible to recruiters.
+- Every job/candidate query filters on the recruiter's id; another recruiter's job or candidate returns 404 (tests: `test_recruiters_cannot_access_each_others_jobs`).
+- Removing a candidate, deleting a job or deleting the account deletes the stored files.
+- CSV export contains scores and skill lists only (no resume text), neutralises spreadsheet formulas (leading `= + - @`, tab, CR) and is recorded in the audit log.
+- Analytics are per job, show the sample size and contain no names.
 
 ## Rate limiting
 
@@ -57,7 +69,7 @@ Scores are decision-support signals, not hiring decisions (shown in the app foot
 ## Known gaps
 
 - `temp_resume.pdf` (a real person's resume) remains in the public Git **history**; removing it requires rewriting history and a force-push (owner decision).
-- No email verification or password reset.
+- No email verification or password reset (password change while signed in is available and signs out other devices).
 - No retention schedule or automatic deletion.
 - Backups and restore drill not yet performed.
 - `/ready` is public and shows dependency states (no secrets).
