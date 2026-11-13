@@ -16,7 +16,7 @@ from backend.core.exceptions import AuthenticationError, ConflictError, InvalidI
 from backend.core.logger import logger
 from backend.core.responses import APIResponse, build_response, start_timer
 from backend.core.security import burn_password_check, hash_password, needs_rehash, verify_password
-from backend.db.models import Analysis, ConsentRecord, Resume, ResumeVersion, User, UserSession
+from backend.db.models import Analysis, ConsentRecord, Job, Resume, ResumeVersion, ScreeningCandidate, User, UserSession
 from backend.db.session import get_db
 from backend.models import AccountDeleteRequest, LoginRequest, PasswordChange, ProfileUpdate, RegisterRequest, UserOut
 from backend.storage import get_storage
@@ -167,8 +167,9 @@ def change_password(body: PasswordChange, request: Request, user: User = Depends
 def export_my_data(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """
     Download a JSON copy of the account's data: profile, resumes with
-    versions and extracted text, analyses and the consent log. Original PDF
-    files are downloaded per version from the resume library.
+    versions and extracted text, analyses and the consent log (candidates);
+    jobs with screening scores but without resume text (recruiters).
+    Original PDF files are downloaded per version from the resume library.
     """
     resumes = db.scalars(select(Resume).where(Resume.owner_id == user.id).order_by(Resume.created_at)).all()
     analyses = db.scalars(select(Analysis).where(Analysis.owner_id == user.id).order_by(Analysis.created_at)).all()
@@ -192,6 +193,17 @@ def export_my_data(user: User = Depends(get_current_user), db: Session = Depends
             "scoring_version": a.scoring_version, "extractor_version": a.extractor_version,
             "vocabulary_version": a.vocabulary_version, "result": a.result,
         } for a in analyses],
+        "jobs": [{
+            "id": j.id, "title": j.title, "organization": j.organization, "description": j.description,
+            "required_skills": j.required_skills, "preferred_skills": j.preferred_skills, "status": j.status,
+            "created_at": j.created_at.isoformat(),
+            "candidates": [{
+                "label": c.label, "parse_status": c.parse_status, "error_code": c.error_code,
+                "ats_score": c.ats_score, "semantic_score": c.semantic_score,
+                "skill_overlap_score": c.skill_overlap_score, "quality_score": c.quality_score,
+                "scoring_version": c.scoring_version, "created_at": c.created_at.isoformat(),
+            } for c in db.scalars(select(ScreeningCandidate).where(ScreeningCandidate.job_id == j.id))],
+        } for j in db.scalars(select(Job).where(Job.owner_id == user.id).order_by(Job.created_at))],
         "consent_records": [{
             "purpose": c.purpose, "provider": c.provider, "decision": c.decision,
             "policy_version": c.policy_version, "created_at": c.created_at.isoformat(),
@@ -225,7 +237,8 @@ def delete_account(body: AccountDeleteRequest, response: Response,
                    user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """
     Permanently delete the account and all of its data: resumes, stored
-    files, analyses, consent records and sessions. Audit events keep only
+    files, analyses, consent records and sessions; for recruiters also jobs,
+    screening batches, uploaded candidate resumes and their scores. Audit events keep only
     the action with the actor removed.
     """
     start_time = start_timer()
@@ -234,6 +247,8 @@ def delete_account(body: AccountDeleteRequest, response: Response,
     storage = get_storage()
     keys = list(db.scalars(
         select(ResumeVersion.storage_key).join(Resume).where(Resume.owner_id == user.id)))
+    keys += [k for k in db.scalars(select(ScreeningCandidate.storage_key)
+                                   .where(ScreeningCandidate.owner_id == user.id)) if k]
     user_id = user.id
     audit(db, None, "account_deleted", "user", user_id)
     db.delete(user)

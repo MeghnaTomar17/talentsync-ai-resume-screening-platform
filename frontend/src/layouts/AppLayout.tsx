@@ -12,6 +12,7 @@ import {
   Map,
   Menu,
   Moon,
+  PlusCircle,
   Settings,
   Target,
   UploadCloud,
@@ -38,7 +39,9 @@ const navItems: Record<Role, { to: string; label: string; icon: typeof LayoutDas
   ],
   recruiter: [
     { to: '/app', label: 'Overview', icon: LayoutDashboard },
-    { to: '/app/ranking', label: 'Candidate Screening', icon: Users },
+    { to: '/app/jobs', label: 'Jobs & Screening', icon: Users },
+    { to: '/app/jobs/new', label: 'Create Job', icon: PlusCircle },
+    { to: '/app/screenings', label: 'Screening History', icon: History },
     { to: '/app/account', label: 'Account & Privacy', icon: Settings },
   ],
 };
@@ -130,7 +133,7 @@ export function AppLayout() {
           {navItems[user.role].map((item) => (
             <NavLink
               className={({ isActive }) => (isActive ? 'sidebar-link active' : 'sidebar-link')}
-              end={item.to === '/app' || item.to === '/app/analysis'}
+              end={item.to === '/app' || item.to === '/app/analysis' || item.to === '/app/jobs/new'}
               key={item.to}
               to={item.to}
             >

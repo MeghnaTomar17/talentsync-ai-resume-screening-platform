@@ -421,3 +421,225 @@ class AiFeedbackRequest(BaseModel):
 class AiRoadmapRequest(BaseModel):
     analysis_id: str
     target_role: Optional[str] = Field(default=None, max_length=255)
+
+
+# ============================================================
+# RECRUITER JOBS AND SCREENING (Phase 5)
+# ============================================================
+
+JobStatus = Literal["draft", "open", "paused", "closed"]
+WorkMode = Literal["onsite", "hybrid", "remote"]
+
+
+def _clean_skill_list(values: Optional[List[str]]) -> Optional[List[str]]:
+    """Trim, drop empties and duplicates (case-insensitive), keep order."""
+    if values is None:
+        return None
+    seen, out = set(), []
+    for value in values:
+        value = (value or "").strip()
+        if value and value.lower() not in seen and len(value) <= 120:
+            seen.add(value.lower())
+            out.append(value)
+    return out
+
+
+class JobParseRequest(BaseModel):
+    title: Optional[str] = Field(default=None, max_length=255)
+    description: str = Field(..., min_length=1, max_length=20000)
+
+
+class JobParseResult(BaseModel):
+    """Suggestions only: the recruiter reviews and corrects them before saving."""
+    title: Optional[str] = None
+    required_skills: List[str]
+    preferred_skills: List[str]
+    responsibilities: List[str]
+    min_experience_years: Optional[int] = None
+    max_experience_years: Optional[int] = None
+    experience_evidence: Optional[str] = None
+    education: List[str]
+    work_mode: Optional[str] = None
+    location: Optional[str] = None
+    role_level: Optional[str] = None
+    method: str
+    parser_version: str
+    notes: List[str]
+
+
+class JobFields(BaseModel):
+    organization: Optional[str] = Field(default=None, max_length=200)
+    description: Optional[str] = Field(default=None, max_length=20000)
+    required_skills: Optional[List[str]] = Field(default=None, max_length=60)
+    preferred_skills: Optional[List[str]] = Field(default=None, max_length=60)
+    responsibilities: Optional[List[str]] = Field(default=None, max_length=30)
+    min_experience_years: Optional[int] = Field(default=None, ge=0, le=50)
+    max_experience_years: Optional[int] = Field(default=None, ge=0, le=50)
+    role_level: Optional[str] = Field(default=None, max_length=40)
+    location: Optional[str] = Field(default=None, max_length=200)
+    work_mode: Optional[WorkMode] = None
+
+    @field_validator("required_skills", "preferred_skills", "responsibilities")
+    @classmethod
+    def clean_lists(cls, value):
+        return _clean_skill_list(value)
+
+
+class JobCreate(JobFields):
+    title: str = Field(..., max_length=255)
+    status: Literal["draft", "open"] = "draft"
+    extraction: Optional[Dict[str, Any]] = Field(default=None, description="The parser suggestions the recruiter started from")
+
+    @field_validator("title")
+    @classmethod
+    def title_required(cls, value: str) -> str:
+        value = value.strip()
+        if len(value) < 2:
+            raise ValueError("Enter a job title")
+        return value
+
+
+class JobUpdate(JobFields):
+    title: Optional[str] = Field(default=None, max_length=255)
+
+    @field_validator("title")
+    @classmethod
+    def title_not_blank(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return value
+        value = value.strip()
+        if len(value) < 2:
+            raise ValueError("Enter a job title")
+        return value
+
+
+class JobStatusUpdate(BaseModel):
+    status: JobStatus
+
+
+class JobOut(BaseModel):
+    id: str
+    title: str
+    organization: Optional[str] = None
+    description: str
+    required_skills: List[str]
+    preferred_skills: List[str]
+    responsibilities: List[str]
+    min_experience_years: Optional[int] = None
+    max_experience_years: Optional[int] = None
+    role_level: Optional[str] = None
+    location: Optional[str] = None
+    work_mode: Optional[str] = None
+    status: str
+    requirements_version: int
+    extraction: Dict[str, Any] = {}
+    created_at: datetime
+    updated_at: datetime
+    closed_at: Optional[datetime] = None
+    candidate_count: int = 0
+    parsed_count: int = 0
+    failed_count: int = 0
+    stale_count: int = 0
+
+
+class ScreeningCandidateOut(BaseModel):
+    """One candidate row in a job's ranking (no resume text)."""
+    id: str
+    rank: Optional[int] = Field(default=None, description="Position among parsed candidates; null for failed files")
+    label: str
+    batch_id: str
+    parse_status: str
+    error_code: Optional[str] = None
+    error_message: Optional[str] = None
+    ats_score: Optional[float] = None
+    semantic_score: Optional[float] = None
+    skill_overlap_score: Optional[float] = None
+    quality_score: Optional[float] = None
+    matched_skills: List[str] = []
+    missing_skills: List[str] = []
+    partial_matches: List[PartialMatch] = []
+    preferred_matched: List[str] = []
+    preferred_missing: List[str] = []
+    warnings: List[str] = []
+    extraction_status: Optional[str] = None
+    quality_indicator: Optional[float] = None
+    ocr_used: bool = False
+    scoring_version: Optional[str] = None
+    stale: bool = Field(default=False, description="Scored against an older version of the job requirements")
+    created_at: datetime
+    scored_at: Optional[datetime] = None
+
+
+class ScreeningCandidateDetail(ScreeningCandidateOut):
+    extracted_text: Optional[str] = None
+    extraction_metadata: Dict[str, Any] = {}
+    result: Optional[Dict[str, Any]] = None
+    file_size: int = 0
+
+
+class CandidateRankingList(BaseModel):
+    job_id: str
+    requirements_version: int
+    scoring_version: str
+    tie_break: str
+    candidates: List[ScreeningCandidateOut]
+    note: str
+
+
+class BatchFileResult(BaseModel):
+    label: str
+    status: Literal["parsed", "failed", "duplicate"]
+    candidate_id: Optional[str] = None
+    error_code: Optional[str] = None
+    message: Optional[str] = None
+    warnings: List[str] = []
+
+
+class ScreeningBatchOut(BaseModel):
+    id: str
+    job_id: str
+    job_title: Optional[str] = None
+    status: str
+    file_count: int
+    parsed_count: int
+    failed_count: int
+    duplicate_count: int
+    created_at: datetime
+
+
+class BatchUploadResult(BaseModel):
+    batch: ScreeningBatchOut
+    files: List[BatchFileResult]
+
+
+class CandidateComparison(BaseModel):
+    job_id: str
+    candidates: List[ScreeningCandidateOut]
+    required_skills: List[str]
+    preferred_skills: List[str]
+    required_coverage: Dict[str, Dict[str, str]] = Field(
+        description="skill -> candidate id -> 'matched' | 'partial' | 'missing'")
+    preferred_coverage: Dict[str, Dict[str, str]]
+    warnings: List[str] = []
+
+
+class SkillStat(BaseModel):
+    skill: str
+    count: int
+    share: float = Field(description="count / parsed candidates, 0-1")
+
+
+class JobAnalytics(BaseModel):
+    job_id: str
+    candidates_total: int
+    parsed: int
+    failed: int
+    stale: int
+    sample_size_note: str
+    score_distribution: List[Dict[str, Any]] = Field(description="Buckets of ATS score among parsed candidates")
+    average_ats_score: Optional[float] = None
+    median_ats_score: Optional[float] = None
+    required_skill_coverage: List[SkillStat]
+    common_matched_skills: List[SkillStat]
+    common_missing_skills: List[SkillStat]
+    failure_reasons: Dict[str, int]

@@ -175,3 +175,99 @@ class AuditEvent(Base):
     resource_id: Mapped[Optional[str]] = mapped_column(String(36))
     details: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+# ------------------------------------------------------------------
+# Recruiter jobs and screening (Phase 5)
+# ------------------------------------------------------------------
+
+JOB_STATUSES = ("draft", "open", "paused", "closed")
+WORK_MODES = ("onsite", "hybrid", "remote")
+
+
+class Job(Base):
+    """
+    A recruiter's job. Required and preferred skills are kept separate and
+    are confirmed by the recruiter; `extraction` keeps what the parser
+    suggested. `requirements_version` increases whenever anything that
+    affects scoring changes, so stale screening scores can be detected.
+    """
+    __tablename__ = "jobs"
+    __table_args__ = (
+        CheckConstraint("status IN ('draft', 'open', 'paused', 'closed')", name="ck_jobs_status"),
+        CheckConstraint("work_mode IS NULL OR work_mode IN ('onsite', 'hybrid', 'remote')", name="ck_jobs_work_mode"),
+        Index("ix_jobs_owner_created", "owner_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    organization: Mapped[Optional[str]] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    required_skills: Mapped[List[str]] = mapped_column(JSON, nullable=False, default=list)
+    preferred_skills: Mapped[List[str]] = mapped_column(JSON, nullable=False, default=list)
+    responsibilities: Mapped[List[str]] = mapped_column(JSON, nullable=False, default=list)
+    min_experience_years: Mapped[Optional[int]] = mapped_column(Integer)
+    max_experience_years: Mapped[Optional[int]] = mapped_column(Integer)
+    role_level: Mapped[Optional[str]] = mapped_column(String(40))
+    location: Mapped[Optional[str]] = mapped_column(String(200))
+    work_mode: Mapped[Optional[str]] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft")
+    requirements_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    extraction: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+    closed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+class ScreeningBatch(Base):
+    """One upload of candidate resumes for a job."""
+    __tablename__ = "screening_batches"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(30), nullable=False)  # completed | completed_with_errors | failed
+    file_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    parsed_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    failed_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duplicate_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class ScreeningCandidate(Base):
+    """
+    One resume uploaded by a recruiter for one job: the recruiter's own copy,
+    never linked to a candidate account. Failed files are kept as rows (with
+    the error and no file) so they are not silently omitted and can be retried.
+    """
+    __tablename__ = "screening_candidates"
+    __table_args__ = (
+        CheckConstraint("parse_status IN ('parsed', 'failed')", name="ck_screening_parse_status"),
+        UniqueConstraint("job_id", "content_hash", name="uq_screening_job_content"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False, index=True)
+    batch_id: Mapped[str] = mapped_column(ForeignKey("screening_batches.id", ondelete="CASCADE"), nullable=False, index=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    label: Mapped[str] = mapped_column(String(255), nullable=False)  # client filename, display only
+    storage_key: Mapped[Optional[str]] = mapped_column(String(80), unique=True)
+    content_hash: Mapped[Optional[str]] = mapped_column(String(64))  # parsed files only
+    file_size: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    parse_status: Mapped[str] = mapped_column(String(20), nullable=False)
+    error_code: Mapped[Optional[str]] = mapped_column(String(60))
+    error_message: Mapped[Optional[str]] = mapped_column(String(500))
+    extracted_text: Mapped[Optional[str]] = mapped_column(Text)
+    extraction_metadata: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    ats_score: Mapped[Optional[float]] = mapped_column(Float)
+    semantic_score: Mapped[Optional[float]] = mapped_column(Float)
+    skill_overlap_score: Mapped[Optional[float]] = mapped_column(Float)
+    quality_score: Mapped[Optional[float]] = mapped_column(Float)
+    result: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON)
+    scored_requirements_version: Mapped[Optional[int]] = mapped_column(Integer)
+    scoring_version: Mapped[Optional[str]] = mapped_column(String(40))
+    extractor_version: Mapped[Optional[str]] = mapped_column(String(40))
+    vocabulary_version: Mapped[Optional[str]] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    scored_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
