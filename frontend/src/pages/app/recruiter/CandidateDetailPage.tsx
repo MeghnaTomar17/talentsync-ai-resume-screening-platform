@@ -70,7 +70,7 @@ export function CandidateDetailPage() {
                         <strong>{label as string}</strong>
                         <span>{comp.contribution.toFixed(1)} / {comp.max_contribution.toFixed(0)} pts</span>
                       </div>
-                      <Progress value={comp.score} />
+                      <Progress label={`${label as string} score`} value={comp.score} />
                     </div>
                   );
                 })}

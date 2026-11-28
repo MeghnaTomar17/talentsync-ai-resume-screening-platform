@@ -167,7 +167,7 @@ function AnalysisView({ analysisId }: { analysisId: string }) {
           <CardContent className="chart-wrap">
             <div aria-hidden="true">
               <ResponsiveContainer height={240} width="100%">
-                <BarChart data={scoreData} layout="vertical" margin={{ left: 24, right: 16 }}>
+                <BarChart accessibilityLayer={false} data={scoreData} layout="vertical" margin={{ left: 24, right: 16 }}>
                   <XAxis domain={[0, 100]} tick={{ fontSize: 12 }} type="number" />
                   <YAxis dataKey="name" tick={{ fontSize: 12 }} type="category" width={90} />
                   <Tooltip />
@@ -256,7 +256,7 @@ function AnalysisView({ analysisId }: { analysisId: string }) {
                     {row.component.contribution.toFixed(1)} / {row.component.max_contribution.toFixed(0)} pts
                   </span>
                 </div>
-                <Progress value={row.component.score} />
+                <Progress label={`${row.label} score`} value={row.component.score} />
               </div>
             ))}
             {(analysis.explanation?.length ?? 0) > 0 && (

@@ -201,7 +201,7 @@ function UploadPanel({ job }: { job: Job }) {
         {error && <p className="field-error">{error}</p>}
         {upload.isPending && (
           <div aria-live="polite">
-            <Progress value={progress} />
+            <Progress label="Upload progress" value={progress} />
             <p className="muted-note">Uploading, parsing and scoring {files.length} file(s)…</p>
           </div>
         )}
@@ -478,7 +478,7 @@ function AnalyticsTab({ job }: { job: Job }) {
             <>
               <div aria-hidden="true" className="chart-wrap">
                 <ResponsiveContainer height={220} width="100%">
-                  <BarChart data={a.score_distribution}>
+                  <BarChart accessibilityLayer={false} data={a.score_distribution}>
                     <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
                     <XAxis dataKey="range" tick={{ fontSize: 12 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />

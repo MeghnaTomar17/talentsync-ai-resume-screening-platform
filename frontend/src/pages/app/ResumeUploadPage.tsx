@@ -193,7 +193,7 @@ export function ResumeUploadPage() {
             <CardDescription>{Math.round(file.size / 1024)} KB PDF ready for analysis.</CardDescription>
           </CardHeader>
           <CardContent>
-            {mutation.isPending && <Progress value={progress} />}
+            {mutation.isPending && <Progress label="Upload progress" value={progress} />}
             {mutation.isError && (
               <p className="field-error" role="alert">
                 {mutation.error instanceof Error ? mutation.error.message : 'Upload failed'}
