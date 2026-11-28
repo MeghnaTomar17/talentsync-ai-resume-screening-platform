@@ -314,7 +314,7 @@ Real Gemini calls; Windows setup and the FAISS probe on Windows; OCR on real sca
 
 ## 2026-11-29 — Phase 7: security, accessibility and production hardening
 
-Environment: Linux container, Python 3.12.13 (venv via uv), PostgreSQL 16, Node 22.23.5, Chromium (Playwright), 2 vCPU.
+Environment: Linux container, Python 3.12.3 (venv via uv), PostgreSQL 16, Node 22.23.5, Chromium (Playwright), 2 vCPU.
 
 **Already present**
 Argon2id passwords, hashed session tokens, CSRF header, explicit CORS, per-address/per-session rate limits, object-level authorization with 404s, upload validation, private storage, consent enforcement, logs without resume content.
