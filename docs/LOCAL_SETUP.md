@@ -48,6 +48,14 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+Then download the two small NLTK word lists the job index was built with (about 11 MB, once per Windows user):
+
+```powershell
+python -m nltk.downloader stopwords wordnet
+```
+
+Without them the app still works, but resume text is cleaned differently from the indexed jobs, so job recommendations are less accurate and `/ready` reports `"status": "degraded"` with `text_cleaning.matches_index: false`.
+
 If activation is blocked: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again.
 The install is large (PyTorch, EasyOCR) and can take 10–20 minutes.
 
@@ -167,6 +175,8 @@ A `git pull` does not install packages, run migrations or create `.env` — run 
 |---|---|
 | `/ready` → database `unavailable` | PostgreSQL service not running, or wrong password/port in `DATABASE_URL` |
 | `/ready` → database `not_migrated` | Run `alembic upgrade head` |
+| `/ready` → `degraded` with `text_cleaning.matches_index: false` | Run `python -m nltk.downloader stopwords wordnet`, then restart the API |
+| `python -m nltk.downloader` hangs or fails behind a proxy | Download `stopwords.zip` and `wordnet.zip` from https://github.com/nltk/nltk_data/tree/gh-pages/packages/corpora and unzip both into `%APPDATA%\nltk_data\corpora\` |
 | Sign-in works but every page returns to the login screen | Open the app at `http://localhost:5173` (not `127.0.0.1`); check `CORS_ORIGINS` in `.env` contains the exact frontend address |
 | `403 csrf_header_missing` from a script or Postman | Add the header `X-Requested-With: XMLHttpRequest` to POST/PUT/DELETE requests |
 | `pip install` fails on Python 3.10 | Use Python 3.11–3.13 |

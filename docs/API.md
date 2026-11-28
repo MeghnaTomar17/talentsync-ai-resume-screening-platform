@@ -18,7 +18,7 @@ Base URL (local): `http://localhost:8000`. Interactive schema: `/docs` (OpenAPI,
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/health` | Liveness only (`status: alive`) |
-| GET | `/ready?check=false\|true` | Database (connection + migration revision), retrieval (FAISS probe, index validation, active mode), Gemini configured, extractor versions. `status`: ready / degraded (TF-IDF fallback) / unknown (not checked yet) / not_ready |
+| GET | `/ready?check=false\|true` | Database (connection + migration revision), retrieval (FAISS probe, index validation, active mode), Gemini configured, extractor versions, text cleaning (`nltk` or `fallback`; the shipped index needs `nltk`). `status`: ready / degraded (TF-IDF fallback, or NLTK corpora missing) / unknown (not checked yet) / not_ready |
 | GET | `/` | API information |
 
 ## Authentication
