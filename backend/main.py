@@ -4,6 +4,7 @@ TalentSync FastAPI Backend
 REST API for resume analysis, job matching, and career intelligence.
 """
 
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -123,11 +124,19 @@ async def require_csrf_header(request: Request, call_next):
 
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
+    """
+    One log line per request. The X-Request-ID response header matches the
+    request_id in the logs, so a reported problem can be found in the log
+    without the user sending any resume content.
+    """
     request.state.start_time = perf_counter()
+    request.state.request_id = uuid.uuid4().hex[:16]
     response = await call_next(request)
     processing_time = round(perf_counter() - request.state.start_time, 4)
+    response.headers["X-Request-ID"] = request.state.request_id
     logger.info(
-        "request method=%s path=%s status=%s processing_time=%s",
+        "request id=%s method=%s path=%s status=%s processing_time=%s",
+        request.state.request_id,
         request.method,
         request.url.path,
         response.status_code,
@@ -163,6 +172,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "X-Requested-With"],
+    expose_headers=["X-Request-ID"],
 )
 
 
