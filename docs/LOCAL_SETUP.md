@@ -75,7 +75,7 @@ PowerShell, repository folder, venv active:
 
 ```powershell
 alembic upgrade head
-alembic current          # should print: 0001 (head)
+alembic current          # should print: 0003 (head)
 ```
 
 ## 7. Run the backend
@@ -130,7 +130,9 @@ python tests\evaluate_skill_extraction.py
 cd frontend; npm run lint; npm test; npm run build
 ```
 
-`npm test` runs the Vitest unit tests (no backend needed). The browser journey script (`frontend\e2e\journey.cjs`) needs the backend and `npm run dev` running; instructions are at the top of the file.
+`npm test` runs the Vitest unit tests (no backend needed). The browser scripts `frontend\e2e\journey.cjs` (candidate and recruiter journeys) and `frontend\e2e\a11y.cjs` (accessibility audit) need the backend and `npm run dev` running; instructions are at the top of each file.
+
+The backup/restore test in `tests\test_hardening.py` runs only on PostgreSQL with `pg_dump` on PATH (add `C:\Program Files\PostgreSQL\16\bin` to PATH for that session); on SQLite it is skipped.
 
 The backend tests use a temporary SQLite database by default. To run them on PostgreSQL, create an **empty, separate** database (its data is deleted by the tests) and set:
 
@@ -171,6 +173,10 @@ A `git pull` does not install packages, run migrations or create `.env` — run 
 | API exits immediately when analysing (old setup without the probe) | Set `RETRIEVAL_BACKEND=tfidf` and report the diagnostic output from step 7 |
 | Coach says the AI service failed | `GEMINI_API_KEY` missing/invalid or no internet; core analysis still works |
 
+## 14. Backups and maintenance
+
+See [OPERATIONS.md](OPERATIONS.md): `python -m backend.maintenance backup | restore | purge | check-storage`.
+
 ## What is intentionally not in Git
 
-`.env`, `.venv/`, `frontend/node_modules/`, `storage/` (uploaded resumes), `uploads/`, `logs/`, local databases, model caches. `temp_resume.pdf` was removed from tracking (it is a real person's resume).
+`.env`, `frontend/.env`, `.venv/`, `frontend/node_modules/`, `frontend/dist/`, `storage/` (uploaded resumes), `uploads/`, `logs/`, `backups/`, local databases, model caches (the embedding model is downloaded to the Hugging Face cache on first use). `temp_resume.pdf` was removed from tracking (it is a real person's resume).
