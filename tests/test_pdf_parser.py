@@ -32,7 +32,7 @@ def test_ocr_is_skipped_when_text_extraction_is_good(monkeypatch):
 
     calls = []
 
-    def fake_ocr(path, max_pages=None):
+    def fake_ocr(path, max_pages=None, time_budget_seconds=None):
         calls.append(path)
         return {"text": "", "parser": "easyocr", "success": False, "ocr_used": True}
 
@@ -50,7 +50,7 @@ def test_ocr_runs_as_fallback_when_text_parsers_fail(monkeypatch, tmp_path):
 
     ocr_text = "Experience Education Skills Python SQL projects\n" * 60
 
-    def fake_ocr(path, max_pages=None):
+    def fake_ocr(path, max_pages=None, time_budget_seconds=None):
         return {"text": ocr_text, "parser": "easyocr", "success": True, "ocr_used": True}
 
     fake = tmp_path / "scanned.pdf"

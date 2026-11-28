@@ -12,10 +12,13 @@ from backend.auth import (
     _session_from_request, audit, clear_session_cookie, create_session, get_current_user, rate_limit,
     revoke_current_session,
 )
-from backend.core.exceptions import AuthenticationError, ConflictError, InvalidInputError
+from backend.core.config import settings
+from backend.core.exceptions import AuthenticationError, ConflictError, InvalidInputError, RateLimitError
 from backend.core.logger import logger
 from backend.core.responses import APIResponse, build_response, start_timer
-from backend.core.security import burn_password_check, hash_password, needs_rehash, verify_password
+from backend.core.security import (
+    burn_password_check, hash_password, hash_token, needs_rehash, rate_limiter, verify_password,
+)
 from backend.db.models import Analysis, ConsentRecord, Job, Resume, ResumeVersion, ScreeningCandidate, User, UserSession
 from backend.db.session import get_db
 from backend.models import AccountDeleteRequest, LoginRequest, PasswordChange, ProfileUpdate, RegisterRequest, UserOut
@@ -77,7 +80,15 @@ def register(body: RegisterRequest, response: Response, db: Session = Depends(ge
 def login(body: LoginRequest, response: Response, db: Session = Depends(get_db)):
     """Sign in. The same message is returned for an unknown email and a wrong password."""
     start_time = start_timer()
-    user = db.scalar(select(User).where(User.email == normalize_email(body.email)))
+    email = normalize_email(body.email)
+    # Per-account limit on top of the per-address one, so guessing one
+    # account's password from many addresses is slowed down too. Applied to
+    # unknown emails as well, so the response does not reveal which exist.
+    if not rate_limiter.hit(f"login_account:{hash_token(email)}",
+                            settings.rate_limit_login_per_account, window=900):
+        raise RateLimitError("Too many sign-in attempts for this account. Wait 15 minutes and try again.",
+                             code="rate_limited")
+    user = db.scalar(select(User).where(User.email == email))
     if user is None:
         burn_password_check(body.password)
         raise AuthenticationError(INVALID_LOGIN, code="invalid_credentials")

@@ -107,7 +107,7 @@ def test_scanned_pdf_without_ocr_explains_the_problem(client):
 def test_scanned_pdf_with_failing_ocr_is_an_error(client, monkeypatch):
     from pdf_parser import extraction_pipeline
     monkeypatch.setattr(extraction_pipeline.ExtractionPipeline, "__init__",
-                        _pipeline_with_fake_ocr(lambda path, max_pages=None: {
+                        _pipeline_with_fake_ocr(lambda path, max_pages=None, time_budget_seconds=None: {
                             "text": "", "parser": "easyocr", "success": False, "ocr_used": True}))
     response = upload(client, pdf_bytes(image_only=True), ocr=True)
     assert response.status_code == 422
@@ -117,8 +117,9 @@ def test_scanned_pdf_with_failing_ocr_is_an_error(client, monkeypatch):
 def _pipeline_with_fake_ocr(fake):
     original = __import__("pdf_parser.extraction_pipeline", fromlist=["x"]).ExtractionPipeline.__init__
 
-    def init(self, enable_ocr=True, max_ocr_pages=None):
-        original(self, enable_ocr=enable_ocr, max_ocr_pages=max_ocr_pages)
+    def init(self, enable_ocr=True, max_ocr_pages=None, ocr_time_budget_seconds=None):
+        original(self, enable_ocr=enable_ocr, max_ocr_pages=max_ocr_pages,
+                 ocr_time_budget_seconds=ocr_time_budget_seconds)
         self.ocr_parser = ("EasyOCR", fake)
     return init
 

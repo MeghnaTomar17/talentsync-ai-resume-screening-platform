@@ -4,6 +4,7 @@ TalentSync FastAPI Backend
 REST API for resume analysis, job matching, and career intelligence.
 """
 
+from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
 
@@ -43,23 +44,18 @@ from backend.services.analysis_service import reject_llm_extraction
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Initialize FastAPI app
+# Production refuses to start with unsafe settings instead of running insecurely
+if settings.is_production and settings.production_problems():
+    raise RuntimeError("Unsafe production configuration: " + "; ".join(settings.production_problems()))
+
+# Initialize FastAPI app (interactive API docs only outside production)
 app = FastAPI(
     title=settings.app_name,
     description=settings.app_description,
-    version=settings.app_version
-)
-
-# CORS: explicit origins only (settings.cors_origins); credentials are needed
-# for the session cookie, so a wildcard origin must never be used.
-if "*" in settings.cors_origins:
-    raise RuntimeError("CORS_ORIGINS must list explicit origins; '*' is not allowed with credentials")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "X-Requested-With"],
+    version=settings.app_version,
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
+    openapi_url=None if settings.is_production else "/openapi.json",
 )
 
 register_exception_handlers(app)
@@ -71,6 +67,47 @@ app.include_router(consents_router.router)
 app.include_router(jobs_router.router)
 
 
+def _error_json(status_code: int, message: str, error_code: str) -> JSONResponse:
+    return JSONResponse(status_code=status_code, content={
+        "success": False, "message": message, "data": None,
+        "error_code": error_code, "processing_time": 0.0,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+# API responses are data, never pages: no framing, no MIME sniffing, no
+# referrer, and no caching of personal data by browsers or proxies.
+_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "same-site",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+_DOCS_PATHS = ("/docs", "/redoc", "/openapi.json")
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next):
+    """
+    Reject oversized bodies (by Content-Length) before they are read.
+    JSON bodies: MAX_JSON_BODY_BYTES. Multipart uploads: one full batch of
+    PDFs at the per-file limit, plus form overhead; each file is also
+    checked individually (read_upload). Chunked bodies without a length must
+    be capped by the reverse proxy in production (docs/DEPLOYMENT.md).
+    """
+    if request.method not in SAFE_METHODS:
+        length = request.headers.get("content-length")
+        if length and length.isdigit():
+            if request.headers.get("content-type", "").startswith("multipart/form-data"):
+                limit = settings.max_batch_files * settings.max_upload_bytes + 1_048_576
+            else:
+                limit = settings.max_json_body_bytes
+            if int(length) > limit:
+                return _error_json(413, "The request is too large.", "request_too_large")
+    return await call_next(request)
+
+
 @app.middleware("http")
 async def require_csrf_header(request: Request, call_next):
     """
@@ -80,11 +117,7 @@ async def require_csrf_header(request: Request, call_next):
     the signed-in session cookie (defence in depth on top of SameSite=Lax).
     """
     if request.method not in SAFE_METHODS and not request.headers.get(CSRF_HEADER):
-        return JSONResponse(status_code=403, content={
-            "success": False, "message": "Missing X-Requested-With header", "data": None,
-            "error_code": "csrf_header_missing", "processing_time": 0.0,
-            "timestamp": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
-        })
+        return _error_json(403, "Missing X-Requested-With header", "csrf_header_missing")
     return await call_next(request)
 
 
@@ -101,6 +134,37 @@ async def log_requests(request: Request, call_next):
         processing_time,
     )
     return response
+
+
+# Added after the checks above, so it wraps them and its headers are on their rejections too
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    for name, value in _SECURITY_HEADERS.items():
+        response.headers.setdefault(name, value)
+    if not request.url.path.startswith(_DOCS_PATHS):
+        # The Swagger page needs scripts; every other response is JSON or a file
+        response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+        response.headers.setdefault("Cache-Control", "no-store")
+    if settings.session_cookie_secure:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return response
+
+
+# CORS is added last, so it is the outermost layer: the browser can read every
+# response, including early rejections (413/403) from the middleware above.
+# Explicit origins only (settings.cors_origins); credentials are needed
+# for the session cookie, so a wildcard origin must never be used.
+if "*" in settings.cors_origins:
+    raise RuntimeError("CORS_ORIGINS must list explicit origins; '*' is not allowed with credentials")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Requested-With"],
+)
+
 
 # Shared service instances (see backend/container.py)
 from backend.container import (  # noqa: E402

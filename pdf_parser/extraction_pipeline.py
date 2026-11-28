@@ -37,7 +37,8 @@ class ExtractionPipeline:
        run EasyOCR (image-based/scanned PDFs) and select again
     """
     
-    def __init__(self, enable_ocr: bool = True, max_ocr_pages: int = None):
+    def __init__(self, enable_ocr: bool = True, max_ocr_pages: int = None,
+                 ocr_time_budget_seconds: float = None):
         """
         Initialize the extraction pipeline.
         
@@ -46,6 +47,7 @@ class ExtractionPipeline:
         """
         self.enable_ocr = enable_ocr
         self.max_ocr_pages = max_ocr_pages
+        self.ocr_time_budget_seconds = ocr_time_budget_seconds
         self.parsers = [
             ("PyMuPDF", extract_text_with_pymupdf),
             ("pdfplumber", extract_text_with_pdfplumber),
@@ -84,10 +86,12 @@ class ExtractionPipeline:
             parser_name, parser_func = self.ocr_parser
             extractions.append(self._run_parser(
                 parser_name,
-                lambda path: parser_func(path, max_pages=self.max_ocr_pages),
+                lambda path: parser_func(path, max_pages=self.max_ocr_pages,
+                                         time_budget_seconds=self.ocr_time_budget_seconds),
                 pdf_path,
             ))
             best_result = select_best_extraction(extractions)
+            best_result["ocr_time_budget_exhausted"] = bool(extractions[-1].get("time_budget_exhausted"))
         
         # Add metadata about the pipeline run
         best_result["all_results"] = [
@@ -137,7 +141,8 @@ class ExtractionPipeline:
 # CONVENIENCE FUNCTION
 # ---------------------------------------------------
 
-def extract_text_from_pdf(pdf_path: str, enable_ocr: bool = True, max_ocr_pages: int = None) -> Dict[str, Any]:
+def extract_text_from_pdf(pdf_path: str, enable_ocr: bool = True, max_ocr_pages: int = None,
+                          ocr_time_budget_seconds: float = None) -> Dict[str, Any]:
     """
     Convenience function for PDF extraction with automatic parser selection.
     
@@ -156,5 +161,6 @@ def extract_text_from_pdf(pdf_path: str, enable_ocr: bool = True, max_ocr_pages:
         - fallback_count: Number of fallbacks used
         - success: Boolean indicating success
     """
-    pipeline = ExtractionPipeline(enable_ocr=enable_ocr, max_ocr_pages=max_ocr_pages)
+    pipeline = ExtractionPipeline(enable_ocr=enable_ocr, max_ocr_pages=max_ocr_pages,
+                                  ocr_time_budget_seconds=ocr_time_budget_seconds)
     return pipeline.extract(pdf_path)
