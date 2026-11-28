@@ -37,6 +37,19 @@ stop_words = _load_stop_words()
 lemmatizer = _load_lemmatizer()
 
 
+def cleaning_mode() -> str:
+    """
+    "nltk" when the NLTK stopwords and WordNet corpora are installed, else
+    "fallback". The committed FAISS index (faiss_index/) was built in "nltk"
+    mode; with "fallback" resume text is cleaned differently from the indexed
+    jobs, so job retrieval is less accurate. Install the corpora with:
+        python -m nltk.downloader stopwords wordnet
+    """
+    if isinstance(lemmatizer, _IdentityLemmatizer) or stop_words is FALLBACK_STOP_WORDS:
+        return "fallback"
+    return "nltk"
+
+
 def advanced_clean_text(text):
 
     text = text.lower()

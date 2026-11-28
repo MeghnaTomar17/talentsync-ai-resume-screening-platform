@@ -246,7 +246,7 @@ class HealthCheckData(BaseModel):
 
 class ReadinessData(BaseModel):
     """Readiness payload: state of each dependency, checked rather than assumed."""
-    status: str = Field(description="'ready', 'degraded' (fallbacks active) or 'not_ready'")
+    status: str = Field(description="'ready', 'degraded' (fallbacks active: TF-IDF retrieval or NLTK corpora missing), 'unknown' or 'not_ready'")
     version: str
     checks: Dict[str, Any]
 

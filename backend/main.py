@@ -223,6 +223,16 @@ def database_check(db: Session) -> dict:
     return {"status": "ok", "revision": current}
 
 
+def text_cleaning_check() -> dict:
+    """The job index was built with NLTK cleaning; without the corpora retrieval is degraded."""
+    from preprocessing.text_cleaner import cleaning_mode
+    mode = cleaning_mode()
+    if mode == "nltk":
+        return {"mode": mode, "matches_index": True}
+    return {"mode": mode, "matches_index": False,
+            "reason": "Run: python -m nltk.downloader stopwords wordnet (then restart the API)"}
+
+
 def readiness_checks(check: bool, db: Session) -> dict:
     """Dependency state, checked rather than assumed."""
     from backend.services.gemini_client import is_configured
@@ -233,6 +243,7 @@ def readiness_checks(check: bool, db: Session) -> dict:
         "gemini": "configured" if gemini_ready else "not_configured",
         "resume_parsing": "available",
         "skill_extraction": skill_service.versions(),
+        "text_cleaning": text_cleaning_check(),
     }
 
 
@@ -249,8 +260,10 @@ def readiness(check: bool = False, db: Session = Depends(get_db)):
     start_time = start_timer()
     checks = readiness_checks(check, db)
     retrieval = checks["retrieval"]
-    if retrieval["active_mode"] == "faiss":
+    if retrieval["active_mode"] == "faiss" and checks["text_cleaning"]["matches_index"]:
         status = "ready"
+    elif retrieval["active_mode"] == "faiss":
+        status = "degraded"
     elif retrieval["active_mode"] == "tfidf" and retrieval["jobs_dataset"] == "present":
         status = "degraded"
     elif retrieval["active_mode"] == "unknown":

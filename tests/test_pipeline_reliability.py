@@ -5,6 +5,7 @@ readiness, scoring guards and safe error responses.
 
 import math
 import pickle
+from pathlib import Path
 
 import pytest
 
@@ -216,6 +217,33 @@ def test_shipped_index_is_valid():
     service = RetrievalService(probe=False)
     assert service.ensure_index() is True
     assert service.status()["index"] == "valid"
+
+
+def test_shipped_index_was_built_with_the_current_text_cleaning():
+    # The index stores each job's cleaned text; queries are cleaned the same way
+    # at runtime. If they differ, retrieval compares differently prepared text.
+    from preprocessing.text_cleaner import advanced_clean_text, cleaning_mode
+    if cleaning_mode() != "nltk":
+        pytest.skip("NLTK corpora not installed (python -m nltk.downloader stopwords wordnet)")
+    with open(Path(__file__).resolve().parent.parent / "faiss_index" / "job_metadata.pkl", "rb") as handle:
+        metadata = pickle.load(handle)
+    sample = metadata[::50]
+    assert all(advanced_clean_text(str(m["job_description"])) == m["cleaned_description"] for m in sample)
+
+
+@pytest.mark.parametrize("mode, expected", [("nltk", "ready"), ("fallback", "degraded")])
+def test_readiness_reports_text_cleaning_mismatch(client, monkeypatch, mode, expected):
+    import backend.main as main
+    import preprocessing.text_cleaner as cleaner
+    monkeypatch.setattr(cleaner, "cleaning_mode", lambda: mode)
+    monkeypatch.setattr(main.retrieval_service, "status", lambda check=False: {
+        "configured_backend": "faiss", "faiss": "available", "index": "valid", "active_mode": "faiss",
+        "embedding_model": "loaded", "jobs_dataset": "present", "reason": None})
+    data = client.get("/ready").json()["data"]
+    assert data["status"] == expected
+    assert data["checks"]["text_cleaning"]["matches_index"] is (mode == "nltk")
+    if mode == "fallback":
+        assert "nltk.downloader stopwords wordnet" in data["checks"]["text_cleaning"]["reason"]
 
 
 def test_readiness_is_not_ready_just_because_files_exist():
