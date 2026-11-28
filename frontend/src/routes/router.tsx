@@ -8,23 +8,25 @@ import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
-import { AccountPage } from '@/pages/app/AccountPage';
-import { AnalysisHistoryPage } from '@/pages/app/AnalysisHistoryPage';
-import { DashboardPage } from '@/pages/app/DashboardPage';
-import { MyResumesPage } from '@/pages/app/MyResumesPage';
-import { ResumeUploadPage } from '@/pages/app/ResumeUploadPage';
-import { ResumeAnalysisPage } from '@/pages/app/ResumeAnalysisPage';
-import { ResumeCoachPage } from '@/pages/app/ResumeCoachPage';
-import { CareerRoadmapPage } from '@/pages/app/CareerRoadmapPage';
-import { JobsPage } from '@/pages/app/recruiter/JobsPage';
-import { JobFormPage } from '@/pages/app/recruiter/JobFormPage';
-import { JobDetailPage } from '@/pages/app/recruiter/JobDetailPage';
-import { CandidateDetailPage } from '@/pages/app/recruiter/CandidateDetailPage';
-import { CandidateComparePage } from '@/pages/app/recruiter/CandidateComparePage';
-import { ScreeningHistoryPage } from '@/pages/app/recruiter/ScreeningHistoryPage';
-import { JobMatchesPage } from '@/pages/app/JobMatchesPage';
-import { SkillGapsPage } from '@/pages/app/SkillGapsPage';
-import { AnalysisComparePage } from '@/pages/app/AnalysisComparePage';
+import {
+  AccountPage,
+  AnalysisHistoryPage,
+  DashboardPage,
+  MyResumesPage,
+  ResumeUploadPage,
+  ResumeAnalysisPage,
+  ResumeCoachPage,
+  CareerRoadmapPage,
+  JobsPage,
+  JobFormPage,
+  JobDetailPage,
+  CandidateDetailPage,
+  CandidateComparePage,
+  ScreeningHistoryPage,
+  JobMatchesPage,
+  SkillGapsPage,
+  AnalysisComparePage,
+} from '@/routes/lazyPages';
 
 const candidate = (element: ReactNode) => <RequireAuth role="candidate">{element}</RequireAuth>;
 const recruiter = (element: ReactNode) => <RequireAuth role="recruiter">{element}</RequireAuth>;
