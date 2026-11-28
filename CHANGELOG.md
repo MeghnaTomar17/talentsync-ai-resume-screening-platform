@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased — spec Phase 7 (2026-11-29)
+
+### Added
+- `APP_ENV=production`: the API refuses to start with insecure settings and hides `/docs`.
+- Security headers on every response; `X-Request-ID` header matching the log line.
+- Request size limits (413 `request_too_large`) and maximum lengths for resume/job text.
+- Per-account sign-in limit (20 attempts per 15 minutes).
+- `python -m backend.maintenance purge | check-storage | backup | restore`.
+- OCR page render-size cap and time budget (`OCR_TIME_BUDGET_SECONDS`).
+- `frontend/e2e/a11y.cjs` (axe-core + keyboard audit), `scripts/load_check.py`.
+- Docs: `THREAT_MODEL.md`, `DEPLOYMENT.md`, `OPERATIONS.md`.
+
+### Changed
+- Dependencies with known vulnerabilities upgraded (Python and npm audits clean); legacy Streamlit 1.66.1.
+- Colours, headings, skip links, progress bars, chart focus and page titles fixed for WCAG 2.1 AA.
+- Workspace pages load on demand (first download 917 kB → 436 kB).
+
+### Removed
+- `torchaudio` from `requirements.txt` (unused).
+
 ## Unreleased — spec Phases 4–6 (2026-11-13)
 
 ### Added

@@ -1,6 +1,6 @@
 # API
 
-Base URL (local): `http://localhost:8000`. Interactive schema: `/docs` (OpenAPI, generated from the code).
+Base URL (local): `http://localhost:8000`. Interactive schema: `/docs` (OpenAPI, generated from the code; not served when `APP_ENV=production`).
 
 ## Conventions
 
@@ -9,7 +9,9 @@ Base URL (local): `http://localhost:8000`. Interactive schema: `/docs` (OpenAPI,
 - Failures carry a stable `error_code` (below) and a plain-language `message`; no tracebacks.
 - Authentication: HttpOnly session cookie set by `/auth/register` or `/auth/login`. Browsers send it automatically (`withCredentials`).
 - POST/PUT/PATCH/DELETE must send `X-Requested-With: XMLHttpRequest` (else 403 `csrf_header_missing`).
-- Another user's resource → 404. Wrong role → 403 `wrong_role`. Not signed in → 401 `not_authenticated` (`session_expired`, `session_revoked`, `account_inactive`).
+- Another user's resource → 404. Wrong role → 403 `wrong_role`. Not signed in → 401 `not_authenticated` (`session_expired`, `session_revoked`, `account_inactive`). Every route except those under *Operations*, `/auth/register`, `/auth/login` and `/auth/logout` requires sign-in (checked for all routes by `tests/test_hardening.py`).
+- Request size: JSON bodies over `MAX_JSON_BODY_BYTES` (1 MB) and multipart bodies over one full batch → 413 `request_too_large` before parsing. Resume text fields are limited to `MAX_RESUME_TEXT_CHARS` (100,000), job descriptions to 20,000 characters (422 `validation_error`).
+- Every response has `X-Request-ID` (also in the request log line) and security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`, `Content-Security-Policy`; `Strict-Transport-Security` when `SESSION_COOKIE_SECURE=true`).
 
 ## Operations (public)
 
@@ -24,7 +26,7 @@ Base URL (local): `http://localhost:8000`. Interactive schema: `/docs` (OpenAPI,
 | Method | Path | Body | Notes |
 |---|---|---|---|
 | POST | `/auth/register` | `email, password (10–128), display_name, role (candidate\|recruiter), organization?` | 201 + session cookie. 409 `email_taken`, 400 `weak_password`, 422 validation |
-| POST | `/auth/login` | `email, password` | 401 `invalid_credentials` (same for unknown email); 429 `rate_limited` |
+| POST | `/auth/login` | `email, password` | 401 `invalid_credentials` (same for unknown email); 429 `rate_limited` (10/min per address, 20 per 15 min per account) |
 | POST | `/auth/logout` | — | Revokes the current session |
 | POST | `/auth/logout_all` | — | Revokes all sessions of the user |
 | GET | `/auth/me` | — | Current user |
@@ -77,7 +79,7 @@ Analysis result fields: `extracted_skills, skill_details[] (skill, category, met
 
 ## Other error codes
 
-`validation_error` (422, field locations and messages only — submitted values are not echoed), `empty_text`, `resume_not_found`, `resume_version_not_found`, `analysis_not_found`, `file_missing`, `unknown_purpose`, `internal_error`.
+`validation_error` (422, field locations and messages only — submitted values are not echoed), `request_too_large` (413), `csrf_header_missing` (403), `empty_text`, `resume_not_found`, `resume_version_not_found`, `analysis_not_found`, `file_missing`, `unknown_purpose`, `internal_error`.
 
 ## Phase 4 additions (candidate)
 

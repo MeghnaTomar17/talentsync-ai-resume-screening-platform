@@ -23,6 +23,7 @@ python -m pytest tests -q
 | `test_candidate_product.py` | Profile, password change (other sessions revoked), data export, resume rename, analysis comparison, recommendation signals |
 | `test_recruiter.py` | Job lifecycle and validation, JD parser, batch upload with mixed valid/invalid/duplicate files, preferred skills not scored, reproducible ranking = single-analysis formula, stale scores + re-score, retry, comparison, analytics, CSV safety, file deletion, recruiter isolation |
 | `test_ai_features.py` | Provider never called without consent, withdrawal, notice-version renewal, data minimisation, structured output and evidence check, link stripping, provider errors/timeouts/retries, malformed output, not configured, daily limit, logs |
+| `test_hardening.py` | Sign-in required on **every** route and role checks on every role-specific route (from the OpenAPI schema), security headers (also on early rejections), CORS on 413, body-size and text-length limits, production settings refused/accepted, per-account sign-in limit, rate-limiter pruning, OCR render-size cap and time budget, retention purge, storage orphans/missing files, request id in logs, backup → data loss → verified restore (PostgreSQL + `pg_dump` only; skipped on SQLite) |
 | `manual/test_gemini_live.py` | Opt-in real Gemini call (skipped unless `RUN_GEMINI_LIVE=1` and `GEMINI_API_KEY`) |
 
 ## Skill-extraction evaluation
@@ -47,7 +48,23 @@ npm run build     # tsc type-check + vite build
 
 Unit tests cover the API client, protected routes and role navigation, history/comparison, account forms, consent panel and AI pages (no request before consent, unverified evidence, error states), job form validation, skill editor, candidate filtering, ranking table and comparison table.
 
+Accessibility unit tests (`src/__tests__/accessibility.test.tsx`): progress bars, skip link, single `<h1>` on auth pages, account-menu name, page titles.
+
+Accessibility audit: `frontend/e2e/a11y.cjs` runs axe-core (WCAG 2.0/2.1 A + AA) on every public, candidate and recruiter page (also dark theme and 390 px), checks one `<h1>` and one `<main>` per page, that the skip link is the first Tab stop and moves focus to the content, and that focused elements show a focus indicator. Same prerequisites as the journey, plus `npm install --no-save axe-core`.
+
 End-to-end: `frontend/e2e/journey.cjs` runs the candidate and recruiter journeys from spec 14.4 in Chromium against a running stack (instructions in the file; fixtures in `frontend/e2e/fixtures` are synthetic).
+
+## Backend load check
+
+`python scripts\load_check.py` against a running API (docs/OPERATIONS.md §6).
+
+## Dependency audit
+
+```powershell
+pip install pip-audit
+pip-audit -r requirements.txt
+cd frontend; npm audit
+```
 
 ## Recorded results
 
