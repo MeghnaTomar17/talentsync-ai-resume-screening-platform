@@ -49,7 +49,7 @@ Files are removed from storage after the database transaction commits. If a file
 
 ## Retention
 
-No automatic expiry is implemented yet. Data stays until the user deletes it. Recommended operational task: periodically delete files in `storage/resumes` that have no `resume_versions.storage_key` row (orphans). Retention periods are a product decision still to be made.
+User data stays until the user deletes it (or the account). `python -m backend.maintenance purge` deletes ended sessions after `SESSION_RETENTION_DAYS` (30) and audit events after `AUDIT_RETENTION_DAYS` (365); `python -m backend.maintenance check-storage --delete-orphans` removes files that no `resume_versions` / `screening_candidates` row references. Schedule and table: [OPERATIONS.md](OPERATIONS.md) §3.
 
 ## Migrations
 
@@ -65,9 +65,8 @@ Verified on 2026-11-13 (0003): `upgrade head` → `downgrade base` → `upgrade 
 ## Backup and restore
 
 ```powershell
-pg_dump -U talentsync -h localhost -F c -f talentsync-YYYYMMDD.dump talentsync
-pg_restore -U talentsync -h localhost -d talentsync --clean talentsync-YYYYMMDD.dump
+python -m backend.maintenance backup --out backups
+python -m backend.maintenance restore backups\talentsync-YYYYMMDD-HHMMSS --yes
 ```
 
-Back up the `storage/` folder together with the database (the database references files by `storage_key`).
-Take a backup before any destructive migration. A restore drill has **not** been performed yet (Phase 7).
+The backup holds the `pg_dump` (custom format), all stored PDFs (the database references files by `storage_key`) and a manifest with checksums and row counts; restore verifies the checksums first and the row counts afterwards. Details: [OPERATIONS.md](OPERATIONS.md). Take a backup before any destructive migration. Restore drill: PostgreSQL 16, 2026-11-29 (ENGINEERING_LOG), also automated in `tests/test_hardening.py`.

@@ -339,7 +339,7 @@ React + TypeScript (frontend/)  ── cookie session ──►  FastAPI (backen
 app/streamlit_app.py = legacy demo (not maintained for new features)
 ```
 
-Documentation: [API](docs/API.md) · [Database](docs/DATABASE.md) · [Security & privacy](docs/SECURITY_PRIVACY.md) · [Testing](docs/TESTING.md) · [Skill extraction evaluation](docs/SKILL_EXTRACTION_EVALUATION.md) · [Baseline audit](docs/BASELINE_AUDIT.md) · [Engineering log](docs/ENGINEERING_LOG.md) · [Changelog](CHANGELOG.md)
+Documentation: [Owner handoff](OWNER_HANDOFF.md) · [Local setup](docs/LOCAL_SETUP.md) · [API](docs/API.md) · [Database](docs/DATABASE.md) · [Security & privacy](docs/SECURITY_PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Deployment](docs/DEPLOYMENT.md) · [Operations & backups](docs/OPERATIONS.md) · [Testing](docs/TESTING.md) · [Skill extraction evaluation](docs/SKILL_EXTRACTION_EVALUATION.md) · [Baseline audit](docs/BASELINE_AUDIT.md) · [Engineering log](docs/ENGINEERING_LOG.md) · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -356,6 +356,7 @@ python -m pytest tests -q                          # backend (SQLite by default;
 python tests\evaluate_skill_extraction.py          # skill extraction precision / recall per split
 cd frontend; npm run lint; npm test; npm run build # frontend lint + unit tests (Vitest) + type-check + build
 node e2e/journey.cjs                               # browser journeys (needs running backend + npm run dev; see file)
+node e2e/a11y.cjs                                  # accessibility audit (axe-core, keyboard; same prerequisites)
 ```
 
 ---
@@ -387,13 +388,17 @@ The score is a decision-support signal, not a probability of being hired. Skills
 * Batch screening runs inside the upload request (up to 20 files); very large batches would need background processing (not built — not yet measured as necessary).
 * Job-description parsing is rules-based; its suggestions must be reviewed by the recruiter. Candidate experience (years) is not extracted from resumes and is not scored.
 * The real Gemini integration has not been verified with a live key in this environment (all AI tests are mocked; see `tests/manual/test_gemini_live.py`). The `google-generativeai` SDK is end-of-life; migrating to `google-genai` is still open.
+* Accessibility is checked automatically (axe-core WCAG 2.1 AA, keyboard); no screen-reader session with a person has been done.
+* Rate limits are kept in memory per process: run one API worker (docs/DEPLOYMENT.md).
+* A real person's resume (`temp_resume.pdf`) is still in old Git history; removing it needs a history rewrite (owner decision).
+* No production deployment has been performed; docs/DEPLOYMENT.md describes the required configuration.
 * FAISS on Windows has not been verified (see docs/BASELINE_AUDIT.md §7); the API falls back to TF-IDF if FAISS cannot load.
 
 ---
 
 # Current Version
 
-### TalentSync AI v0.5 (spec phases 0–6)
+### TalentSync AI v0.6 — release candidate (spec phases 0–8)
 
 Current Capabilities:
 
@@ -408,6 +413,7 @@ Current Capabilities:
 * Consent-gated Gemini features with validated, structured output
 * Candidate workspace: profile, resume versions, analysis comparison, job matches, skill gaps, data export
 * Recruiter workspace: jobs, rules-based requirement suggestions, batch screening with per-file status and retry, explainable ranking, comparison, analytics, CSV export
+* Hardening: security headers, request limits, production-settings check, per-account sign-in limit, backup/restore and retention commands, WCAG 2.1 AA audit
 
 ---
 
@@ -418,7 +424,7 @@ Current Capabilities:
 * ~~FAISS Vector Search~~ (done)
 * ~~Multi-Resume Candidate Ranking~~ (done: `/rank_candidates`, Candidate Ranking page)
 * Vector Database Integration
-* Recruiter Dashboard (basic ranking summary done)
+* ~~Recruiter Dashboard~~ (done: jobs, batch screening, ranking, analytics)
 * Resume Bullet Rewriter
 * Interview Preparation Assistant
 * Multi-Language Resume Analysis
