@@ -365,3 +365,40 @@ Argon2id passwords, hashed session tokens, CSRF header, explicit CORS, per-addre
 
 **Not verified**
 Screen-reader session by a person; production deployment behind a real proxy/TLS (DEPLOYMENT.md is guidance); large-scale load; Windows run of the maintenance commands (they use only `pg_dump`/`pg_restore`, `zipfile` and paths built with `pathlib`); real Gemini calls.
+
+---
+
+## 2026-11-29 — Phase 8: release candidate and owner-laptop verification
+
+**Clean-checkout procedure**
+`git clone -b phases-7-8` from a bundle of the branch into a new folder; new virtual environment (Python 3.12.3) from `requirements.txt` only; `npm ci`; `.env` copied from `.env.example` with only `DATABASE_URL` changed; new empty PostgreSQL 16.15 databases; empty Hugging Face cache (the embedding model downloaded during the run); NLTK corpora unzipped into a fresh folder (the documented manual fallback — `python -m nltk.downloader` hung behind this container's proxy).
+
+**Found during Phase 8 and fixed**
+- *Text cleaning did not match the shipped index.* Rebuilding `faiss_index/` in the clean clone produced different vectors (max difference 0.11) and different `cleaned_description` for 2,251 of 2,277 jobs. Cause: the committed index was built with the NLTK stopwords and WordNet corpora, which `pip install` does not download; without them `preprocessing/text_cleaner.py` silently falls back to a short stop-word list and no lemmatization, so resumes were cleaned differently from the indexed jobs. With the corpora the rebuild matches the committed index (max difference 3e-7, all cleaned texts equal). Fix: setup step `python -m nltk.downloader stopwords wordnet`; `/ready` reports `text_cleaning` and `degraded` when it does not match; test `test_shipped_index_was_built_with_the_current_text_cleaning`. Every earlier phase's runs in this log used the fallback mode.
+- `test_cleaning_is_idempotent` failed with the corpora installed (WordNet lemma chains such as `css → cs → c`); renamed `test_cleaning_is_stable_when_repeated`, exact in fallback mode and ≥ 99 % stable with WordNet.
+- Vite 8.4 warning about `__dirname` in `vite.config.ts`.
+- Stale docs: `alembic current` expected `0001`; database retention/backup sections; README version and limitations.
+
+**Results on the clean clone (commit `7a69314`)**
+
+| Command | Result |
+|---|---|
+| `alembic upgrade head` on an empty database; `alembic current` | `0003 (head)` |
+| `python -m pytest tests -q` (SQLite, NLTK corpora installed) | 263 passed, 3 skipped (2 manual Gemini; backup drill needs PostgreSQL) |
+| same with `TEST_DATABASE_URL` (PostgreSQL 16.15, `pg_dump` on PATH) | 264 passed, 2 skipped (manual Gemini) |
+| `python tests/evaluate_skill_extraction.py` | held-out test: micro P 98.7 / R 100 / F1 99.3 (unchanged) |
+| `npm ci`; `npm run lint`; `npm test`; `npm run build` | 0 vulnerabilities; no findings; 7 files / 34 tests passed; OK (436 kB main chunk) |
+| `/ready?check=true` | `ready`: database ok `0003`, FAISS available, index valid, text cleaning `nltk` |
+| `node e2e/journey.cjs` against the production build (`vite preview`) | 45 checks passed |
+| `node e2e/a11y.cjs` against the production build | 68 checks passed, 0 axe violations |
+| `python scripts/load_check.py` | 0 errors; analysis p50 1.10 s, p95 1.39 s; upload ≈ 2.5 s |
+| `python -m backend.maintenance check-storage` after the journeys | 0 missing, 0 orphans |
+| `python build_index.py` (with corpora) | 2,277 vectors, identical to the committed index (max |Δ| 3e-7) |
+| `git status` after everything | clean (`.env`, `storage/`, `logs/`, `dist/`, `node_modules/` ignored) |
+| Secrets scan (`git grep` for API-key/private-key patterns, tracked `.env`/db/log files) | none found |
+| Absolute paths in tracked source | none (one `/home/` inside a job-posting URL in the dataset) |
+
+Without the NLTK corpora (fresh machine before the download step) the same suite gives 262 passed, 4 skipped on SQLite (the index-consistency test is skipped) and `/ready` says `degraded`.
+
+**Not verified**
+Windows (PowerShell commands are written for it but were not executed); FAISS on Windows; real Gemini; production deployment; screen reader; push to GitHub (no credentials here — the owner pushes `phases-7-8`).

@@ -8,7 +8,7 @@ Everything needed to run the release candidate on a separate Windows laptop. Com
 |---|---|
 | Repository | https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform |
 | Branch | `phases-7-8` (based on `main` @ `c9df5d8`, which holds phases 0–6) |
-| Verified code commit | see §16 (the commit that adds this file comes after it) |
+| Verified commit | `7a69314` (see §16); later commits on the branch are documentation only |
 
 Release status: **release candidate for local use.** All automated checks listed in §16 pass. It has **not** been deployed to a server, the real Gemini integration has **not** been run with a key, and setup on Windows has **not** been run by us (only on Linux). Details in §17.
 
@@ -229,13 +229,16 @@ Environment: Linux (Ubuntu 24.04 container), Python 3.12.3, PostgreSQL 16.15, No
 | Check | Result |
 |---|---|
 | `alembic upgrade head` on an empty database | `0003 (head)` |
-| `python -m pytest tests -q` (SQLite) | see ENGINEERING_LOG, Phase 8 entry |
-| `python -m pytest tests -q` (PostgreSQL, `pg_dump` on PATH, NLTK corpora installed) | see ENGINEERING_LOG, Phase 8 entry |
-| Frontend lint / unit tests / build | see ENGINEERING_LOG, Phase 8 entry |
-| `journey.cjs` / `a11y.cjs` against the **production build** (`vite preview`) | see ENGINEERING_LOG, Phase 8 entry |
+| `python -m pytest tests -q` (SQLite, NLTK corpora installed) | 263 passed, 3 skipped |
+| same on PostgreSQL 16.15 with `pg_dump` on PATH | 264 passed, 2 skipped (the 2 opt-in live Gemini tests) |
+| `npm run lint` / `npm test` / `npm run build` | no findings / 34 passed / OK |
+| `/ready?check=true` | `ready` (database `0003`, FAISS index valid, text cleaning `nltk`) |
+| `e2e/journey.cjs` against the production build (`vite preview`) | 45 checks passed |
+| `e2e/a11y.cjs` against the production build | 68 checks passed, 0 axe violations |
+| `scripts/load_check.py` | 0 errors, analysis p95 1.4 s |
 | `git status` after all of the above | clean |
 
-The exact numbers and the final commit hash are in docs/ENGINEERING_LOG.md (Phase 8) and in the handoff message.
+Verified code commit: `7a69314` on `phases-7-8`. Later commits on the branch change documentation only (this record, the engineering log and docs/FINAL_REPORT.md). Full record: docs/ENGINEERING_LOG.md, Phase 8.
 
 ## 17. Known limitations
 

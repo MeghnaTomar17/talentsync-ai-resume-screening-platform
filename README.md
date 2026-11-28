@@ -339,7 +339,7 @@ React + TypeScript (frontend/)  ── cookie session ──►  FastAPI (backen
 app/streamlit_app.py = legacy demo (not maintained for new features)
 ```
 
-Documentation: [Owner handoff](OWNER_HANDOFF.md) · [Local setup](docs/LOCAL_SETUP.md) · [API](docs/API.md) · [Database](docs/DATABASE.md) · [Security & privacy](docs/SECURITY_PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Deployment](docs/DEPLOYMENT.md) · [Operations & backups](docs/OPERATIONS.md) · [Testing](docs/TESTING.md) · [Skill extraction evaluation](docs/SKILL_EXTRACTION_EVALUATION.md) · [Baseline audit](docs/BASELINE_AUDIT.md) · [Engineering log](docs/ENGINEERING_LOG.md) · [Changelog](CHANGELOG.md)
+Documentation: [Owner handoff](OWNER_HANDOFF.md) · [Final report](docs/FINAL_REPORT.md) · [Local setup](docs/LOCAL_SETUP.md) · [API](docs/API.md) · [Database](docs/DATABASE.md) · [Security & privacy](docs/SECURITY_PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Deployment](docs/DEPLOYMENT.md) · [Operations & backups](docs/OPERATIONS.md) · [Testing](docs/TESTING.md) · [Skill extraction evaluation](docs/SKILL_EXTRACTION_EVALUATION.md) · [Baseline audit](docs/BASELINE_AUDIT.md) · [Engineering log](docs/ENGINEERING_LOG.md) · [Changelog](CHANGELOG.md)
 
 ---
 
