@@ -283,3 +283,15 @@ def test_backup_and_restore_round_trip(client, tmp_path):
     with pytest.raises(SystemExit, match="Checksum mismatch"):
         maintenance.restore(str(target))
     assert LocalFileStorage().root.exists()
+
+
+def test_request_id_header_matches_the_log_line(client):
+    from backend.core.config import settings
+    from backend.core.logger import logger
+    response = client.get("/auth/me")
+    request_id = response.headers["X-Request-ID"]
+    assert len(request_id) == 16
+    for handler in logger.handlers:
+        handler.flush()
+    log = Path(settings.log_path).read_text(encoding="utf-8")
+    assert f"request id={request_id} method=GET path=/auth/me status=200" in log

@@ -145,7 +145,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception):
-        logger.exception("unhandled_error path=%s", request.url.path)
+        logger.exception("unhandled_error id=%s path=%s", getattr(request.state, "request_id", None), request.url.path)
         response = build_response(
             success=False,
             message="Internal server error",
