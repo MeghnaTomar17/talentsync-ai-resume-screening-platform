@@ -8,6 +8,13 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
 
+from backend.core.config import settings
+
+# Bounds for client-supplied text (request bodies are also capped in size)
+_RESUME_TEXT = settings.max_resume_text_chars
+_JD_TEXT = 20000
+_SKILLS = 200
+
 
 # ============================================================
 # RESUME UPLOAD & PARSING MODELS
@@ -30,16 +37,16 @@ ResumeUploadResponse = ResumeUploadData
 
 class AnalyzeResumeRequest(BaseModel):
     """Request to analyze a resume."""
-    resume_text: str = Field(..., description="Extracted text from resume")
+    resume_text: str = Field(..., max_length=_RESUME_TEXT, description="Extracted text from resume")
     enable_llm: bool = Field(
         default=False,
         description="Reserved. Gemini skill extraction needs explicit user consent and is rejected by the API"
     )
     job_description: Optional[str] = Field(
-        default=None,
+        default=None, max_length=_JD_TEXT,
         description="Target job description. When omitted, the best matching job from the dataset is used"
     )
-    job_title: Optional[str] = Field(default=None, description="Title of the provided job description")
+    job_title: Optional[str] = Field(default=None, max_length=255, description="Title of the provided job description")
 
 
 class PartialMatch(BaseModel):
@@ -123,14 +130,14 @@ AnalyzeResumeResponse = AnalyzeResumeData
 
 class CandidateInput(BaseModel):
     """One candidate resume to rank."""
-    candidate_id: str = Field(..., description="File name or any identifier chosen by the client")
-    resume_text: str
+    candidate_id: str = Field(..., max_length=255, description="File name or any identifier chosen by the client")
+    resume_text: str = Field(..., max_length=_RESUME_TEXT)
 
 
 class RankCandidatesRequest(BaseModel):
     """Request to rank several resumes against one job description."""
-    job_description: str
-    job_title: Optional[str] = None
+    job_description: str = Field(..., max_length=_JD_TEXT)
+    job_title: Optional[str] = Field(default=None, max_length=255)
     candidates: List[CandidateInput] = Field(..., min_length=1, max_length=50)
     enable_llm: bool = False
 
@@ -173,11 +180,11 @@ RankCandidatesResponse = RankCandidatesData
 
 class ResumeFeedbackRequest(BaseModel):
     """Request for resume feedback."""
-    resume_text: str
-    resume_skills: List[str]
-    job_title: Optional[str] = None
-    job_description: Optional[str] = None
-    missing_skills: List[str] = []
+    resume_text: str = Field(..., max_length=_RESUME_TEXT)
+    resume_skills: List[str] = Field(..., max_length=_SKILLS)
+    job_title: Optional[str] = Field(default=None, max_length=255)
+    job_description: Optional[str] = Field(default=None, max_length=_JD_TEXT)
+    missing_skills: List[str] = Field(default=[], max_length=_SKILLS)
 
 
 class ResumeFeedbackData(BaseModel):
@@ -200,9 +207,9 @@ ResumeFeedbackResponse = ResumeFeedbackData
 
 class CareerRoadmapRequest(BaseModel):
     """Request for career roadmap generation."""
-    resume_skills: List[str]
-    missing_skills: List[str]
-    target_role: Optional[str] = None
+    resume_skills: List[str] = Field(..., max_length=_SKILLS)
+    missing_skills: List[str] = Field(..., max_length=_SKILLS)
+    target_role: Optional[str] = Field(default=None, max_length=255)
 
 
 class RoadmapMilestone(BaseModel):

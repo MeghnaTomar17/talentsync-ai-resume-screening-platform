@@ -40,3 +40,6 @@ temp_resume.pdf
 Thumbs.db
 .vscode/
 .idea/
+
+# Database/file backups (contain personal data)
+backups/

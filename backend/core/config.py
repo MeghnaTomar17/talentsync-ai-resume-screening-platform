@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     app_name: str = "TalentSync API"
     app_description: str = "AI-Powered Resume Screening and Career Intelligence Platform"
     app_version: str = "1.0.0"
+    # "development" (default) or "production". Production refuses to start
+    # with unsafe settings (see production_problems) and hides the API docs.
+    app_env: str = "development"
     api_host: str = "0.0.0.0"
     api_port: int = 8000
     # Explicit browser origins allowed to call the API with credentials.
@@ -84,11 +87,25 @@ class Settings(BaseSettings):
     rate_limit_upload_per_minute: int = 20
     rate_limit_analysis_per_minute: int = 30
     rate_limit_ai_per_minute: int = 10
+    # Sign-in attempts per account (email) in 15 minutes, from any address:
+    # slows password guessing against one account spread over many IPs
+    rate_limit_login_per_account: int = 20
 
     # Upload limits (see pdf_parser/pdf_inspector.py)
     max_upload_mb: int = 5
     max_pdf_pages: int = 10
     max_ocr_pages: int = 5
+    # Largest JSON request body accepted (bytes); uploads have their own limit
+    max_json_body_bytes: int = 1_048_576
+    # Longest resume text accepted by the text endpoints (characters)
+    max_resume_text_chars: int = 100_000
+    # Stop starting new OCR pages after this many seconds for one PDF
+    ocr_time_budget_seconds: float = 60.0
+
+    # Retention (backend/maintenance.py purge): ended sessions and audit
+    # events older than these are deleted
+    session_retention_days: int = 30
+    audit_retention_days: int = 365
 
     # Recruiter screening limits
     max_batch_files: int = 20          # PDFs per upload request
@@ -107,6 +124,27 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() == "production"
+
+    def production_problems(self) -> list[str]:
+        """Settings that are unsafe in production (empty list = fine)."""
+        problems = []
+        if not self.session_cookie_secure:
+            problems.append("SESSION_COOKIE_SECURE must be true (serve the site over HTTPS)")
+        if "*" in self.cors_origins or not self.cors_origins:
+            problems.append("CORS_ORIGINS must list the site's own https:// origin(s)")
+        for origin in self.cors_origins:
+            if not origin.startswith("https://"):
+                problems.append(f"CORS origin {origin!r} is not https://")
+        lowered = self.database_url.lower()
+        if lowered.startswith("sqlite"):
+            problems.append("DATABASE_URL must point to PostgreSQL")
+        if any(weak in lowered for weak in (":change_me@", ":talentsync@", ":password@", ":postgres@")):
+            problems.append("DATABASE_URL uses a placeholder or default password")
+        return problems
 
     @property
     def faiss_index_path(self) -> Path:

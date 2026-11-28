@@ -58,10 +58,17 @@ class RateLimiter:
         self._hits = defaultdict(deque)
         self._lock = Lock()
 
+    # Keys are pruned once there are this many, so memory stays bounded
+    # even when requests come from very many addresses
+    PRUNE_AT = 10_000
+    MAX_WINDOW = 3600.0
+
     def hit(self, key: str, limit: int, window: float = 60.0) -> bool:
         """Record a hit; return False when the limit is exceeded."""
         now = time.monotonic()
         with self._lock:
+            if len(self._hits) >= self.PRUNE_AT:
+                self._prune(now)
             hits = self._hits[key]
             while hits and now - hits[0] > window:
                 hits.popleft()
@@ -69,6 +76,15 @@ class RateLimiter:
                 return False
             hits.append(now)
             return True
+
+    def _prune(self, now: float) -> None:
+        """Drop keys whose newest hit is older than the longest window in use."""
+        stale = [k for k, hits in self._hits.items() if not hits or now - hits[-1] > self.MAX_WINDOW]
+        for key in stale:
+            del self._hits[key]
+
+    def size(self) -> int:
+        return len(self._hits)
 
     def reset(self) -> None:
         with self._lock:

@@ -68,7 +68,8 @@ class ResumeService:
         start_time = perf_counter()
         layout = inspect_pdf(str(file_path))
         extraction = extract_text_from_pdf(
-            str(file_path), enable_ocr=enable_ocr, max_ocr_pages=settings.max_ocr_pages
+            str(file_path), enable_ocr=enable_ocr, max_ocr_pages=settings.max_ocr_pages,
+            ocr_time_budget_seconds=settings.ocr_time_budget_seconds,
         )
         extraction_time = round(perf_counter() - start_time, 4)
         text = extraction.get("text") or ""
@@ -136,6 +137,8 @@ class ResumeService:
                 recommendations.append("Or enable OCR to read scanned pages.")
             if extraction.get("ocr_used") and layout["page_count"] > settings.max_ocr_pages:
                 warnings.append(f"OCR is limited to the first {settings.max_ocr_pages} pages.")
+            if extraction.get("ocr_time_budget_exhausted"):
+                warnings.append("OCR took too long; later pages were not read.")
         elif extraction.get("ocr_used"):
             warnings.append("Text was read with OCR; some words may be wrong.")
             recommendations.append("Upload a text-based PDF for the most accurate results.")
