@@ -1,9 +1,9 @@
 import { Link, Outlet } from 'react-router-dom';
-import Button from '@/components/ui/Button';
 
 export function PublicLayout() {
   return (
     <div className="public-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="public-nav">
         <Link className="brand" to="/">
           <span className="brand-mark">TS</span>
@@ -16,8 +16,8 @@ export function PublicLayout() {
         </nav>
         <div className="nav-actions">
           <Link to="/auth/login">Log in</Link>
-          <Link to="/app/upload">
-            <Button size="sm">Open app</Button>
+          <Link className="btn btn-primary btn-sm" to="/app/upload">
+            Open app
           </Link>
         </div>
       </header>

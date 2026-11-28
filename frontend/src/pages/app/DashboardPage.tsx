@@ -81,7 +81,7 @@ function CandidateOverview({ name, targetRole }: { name: string; targetRole?: st
           <CardContent>
             <div className="chart-wrap" aria-hidden="true">
               <ResponsiveContainer height={240} width="100%">
-                <LineChart data={trend} margin={{ left: -16, right: 12, top: 8 }}>
+                <LineChart accessibilityLayer={false} data={trend} margin={{ left: -16, right: 12, top: 8 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />

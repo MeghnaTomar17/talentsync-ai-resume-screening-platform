@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
@@ -19,6 +19,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/Skeleton';
 import Button from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
@@ -123,6 +124,7 @@ export function AppLayout() {
 
   return (
     <div className={navOpen ? 'app-shell nav-open' : 'app-shell'}>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="sidebar" id="app-navigation">
         <Link className="brand" to="/">
           <span className="brand-mark">TS</span>
@@ -174,8 +176,9 @@ export function AppLayout() {
                 type="button"
               >
                 <span className="avatar" aria-hidden="true">{initials(user.display_name)}</span>
-                <span>{user.display_name}</span>
-                <ChevronDown size={16} />
+                <span className="profile-name">{user.display_name}</span>
+                <span className="sr-only">{', account menu'}</span>
+                <ChevronDown aria-hidden="true" size={16} />
               </button>
               {menuOpen && (
                 <div className="profile-dropdown" role="menu">
@@ -191,8 +194,10 @@ export function AppLayout() {
             </div>
           </div>
         </header>
-        <main className="workspace-content">
-          <Outlet />
+        <main className="workspace-content" id="main-content" tabIndex={-1}>
+          <Suspense fallback={<Skeleton className="skeleton-card" />}>
+            <Outlet />
+          </Suspense>
         </main>
         <footer className="app-footer">
           TalentSync scores are decision-support signals, not hiring decisions.
