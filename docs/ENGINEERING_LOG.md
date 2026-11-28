@@ -309,3 +309,59 @@ Found and fixed during the browser run: at 390 px the workspace grid could grow 
 
 **Not verified**  
 Real Gemini calls; Windows setup and the FAISS probe on Windows; OCR on real scanned resumes; performance of large batches beyond 20 files per request.
+
+---
+
+## 2026-11-29 — Phase 7: security, accessibility and production hardening
+
+Environment: Linux container, Python 3.12.13 (venv via uv), PostgreSQL 16, Node 22.23.5, Chromium (Playwright), 2 vCPU.
+
+**Already present**
+Argon2id passwords, hashed session tokens, CSRF header, explicit CORS, per-address/per-session rate limits, object-level authorization with 404s, upload validation, private storage, consent enforcement, logs without resume content.
+
+**Gaps found in the review** (THREAT_MODEL.md lists every flow)
+- No limit on request body size or on resume-text length in the JSON endpoints.
+- No security headers; `/docs` always served; no protection against starting production with insecure settings.
+- CORS was the innermost middleware: 403/413 answers had no CORS headers, so the browser could not read them.
+- Sign-in limit only per address (guessing one account from many addresses was unlimited); the rate limiter never forgot keys.
+- OCR rendered pages at their declared size (a PDF can declare ~5 m × 5 m pages) and had no time limit.
+- No retention for ended sessions/audit events, no way to find orphaned files, no backup/restore procedure.
+- 25 Python packages and Vite with published vulnerabilities.
+- axe-core found contrast failures on almost every page (muted text 4.48:1 on the page background), no skip link, two `<h1>` on auth pages, progress bars without a role, focusable elements inside `aria-hidden` charts, an unnamed account button on phones, and blue-on-navy text in the dark theme (3.3:1).
+- One 917 kB JavaScript bundle.
+
+**Solution**
+- `backend/main.py`: security-header middleware (outermost after CORS), body-size limit (JSON 1 MB, multipart one batch), CORS moved to the outside, `X-Request-ID` on every response and log line, docs hidden in production.
+- `backend/core/config.py`: `APP_ENV`; `production_problems()` (insecure cookie, non-https/`*` origins, SQLite or placeholder DB password) — the API refuses to start in production with any of them.
+- `backend/models.py`: maximum lengths on all client-supplied text and lists.
+- `backend/routers/auth.py`, `backend/core/security.py`: per-account sign-in limit (20 per 15 min, also for unknown emails); limiter prunes stale keys.
+- `pdf_parser/ocr_parser.py`: render ≤ 2000 px per page; `OCR_TIME_BUDGET_SECONDS`; warning when the budget stopped OCR.
+- `backend/maintenance.py`: `purge`, `check-storage [--delete-orphans]`, `backup`, `restore --yes` (checksums, row counts, revision; password via `PGPASSWORD`; archive names validated as storage keys).
+- `requirements.txt`: 25 upgrades (pypdf 6.21.4, starlette 1.3.1, python-multipart 0.0.31, cryptography 50, pillow 13, torch 2.13/torchvision 0.28, transformers 5.10.4, sentence-transformers 5.6, nltk 3.10.4, tornado 6.6.1, …); streamlit 1.66.1 (legacy UI, needed for pillow 13; still starts and renders); `torchaudio` removed (never imported; no release for torch 2.13). `npm audit fix` (Vite 8.4).
+- Frontend: colour tokens meeting 4.5:1 (light and dark), skip link in every layout, `main#main-content`, decorative auth heading no longer an `<h1>`, `role="progressbar"` with values and names, `accessibilityLayer={false}` on hidden charts, account-menu name kept on phones, no button inside a link, page titles per route, workspace pages lazy-loaded.
+- Docs: `THREAT_MODEL.md` (threats, mitigations, checklist, open risks), `DEPLOYMENT.md`, `OPERATIONS.md`; API, security, testing guides and `.env.example` updated.
+
+**Backup/restore drill** (PostgreSQL 16, database with 3 users, 1 job, 5 screening candidates, 4 stored PDFs, 17 audit events)
+1. `python -m backend.maintenance backup --out /tmp/bk` → `database.dump`, `storage.zip`, `manifest.json`.
+2. API stopped; `DROP DATABASE talentsync; CREATE DATABASE talentsync OWNER talentsync;` and the storage folder deleted (simulated loss).
+3. `restore … ` without `--yes` → exit 2, nothing changed.
+4. `restore … --yes` → row counts and revision `0003` equal to the manifest, exit 0; `check-storage` → 0 missing, 0 orphans; `alembic current` → `0003 (head)`.
+5. Repeated automatically by `test_backup_and_restore_round_trip` (PostgreSQL run): backup, delete a resume through the API, restore, resume readable again; tampered archive refused.
+
+**Results**
+
+| Command | Result |
+|---|---|
+| `python -m pytest tests -q` (SQLite) | 260 passed, 3 skipped (2 manual Gemini, 1 backup drill needs PostgreSQL) |
+| `TEST_DATABASE_URL=postgresql+psycopg://…/talentsync_test python -m pytest tests -q` (pg_dump on PATH) | 261 passed, 2 skipped |
+| `python tests/evaluate_skill_extraction.py` | unchanged: held-out test micro P 98.7 / R 100 / F1 99.3 |
+| `pip-audit -r requirements.txt`; `pip-audit` (installed env) | No known vulnerabilities (torch CPU wheels not on PyPI, not audited) |
+| `npm audit` | 0 vulnerabilities |
+| `npm run lint` / `npm test` / `npm run build` | no findings / 34 passed / OK, main bundle 436 kB (140 kB gzip), was 917 kB |
+| `node e2e/journey.cjs` | 45 checks passed |
+| `node e2e/a11y.cjs` | 68 checks passed: 0 axe violations (WCAG 2.1 A/AA) on 28 page views incl. dark theme and 390 px; skip link first and focus moves to content; focus indicators present |
+| `python scripts/load_check.py` (4 users × 6 analyses, warm model) | 0 errors; `/health` p95 < 0.01 s; upload ≈ 2.3 s; analysis p50 1.00 s, p95 1.09 s; wall 10.2 s |
+| `streamlit run app/streamlit_app.py` (legacy) | starts, `/_stcore/health` ok, page renders without errors |
+
+**Not verified**
+Screen-reader session by a person; production deployment behind a real proxy/TLS (DEPLOYMENT.md is guidance); large-scale load; Windows run of the maintenance commands (they use only `pg_dump`/`pg_restore`, `zipfile` and paths built with `pathlib`); real Gemini calls.

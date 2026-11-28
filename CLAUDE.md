@@ -42,7 +42,7 @@ Known discrepancies are tracked in `docs/AUDIT.md`.
 
 ## 4. Current status and priority
 
-Spec phases 0–6 are done (see `docs/ENGINEERING_LOG.md`); next is Phase 7 (security, accessibility and production hardening). Skill extraction is guarded by `tests/test_skill_extraction.py::test_labelled_set_precision_and_recall` — keep it green, and never tune rules against the `test` split.
+Spec phases 0–7 are done (see `docs/ENGINEERING_LOG.md`); next is Phase 8 (release candidate and owner handoff). Security decisions: `docs/THREAT_MODEL.md`; keep `tests/test_hardening.py` green. Skill extraction is guarded by `tests/test_skill_extraction.py::test_labelled_set_precision_and_recall` — keep it green, and never tune rules against the `test` split.
 Work loop for any change: Inspect → Reproduce → Root cause → Smallest fix → Test → Compare with baseline → Document → Commit.
 Do not "fix" recall by extracting more words — false positives matter as much as misses.
 
