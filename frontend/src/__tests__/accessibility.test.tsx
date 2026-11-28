@@ -32,3 +32,10 @@ describe('accessibility basics', () => {
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
   });
 });
+
+describe('page titles', () => {
+  it('workspace pages set a descriptive document title', () => {
+    renderWithProviders(<AppLayout />, { user: candidateUser, route: '/app/history' });
+    expect(document.title).toBe('Analysis history · TalentSync AI');
+  });
+});

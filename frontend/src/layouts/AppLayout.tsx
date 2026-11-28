@@ -66,11 +66,16 @@ const segmentLabels: Record<string, string> = {
 function Breadcrumbs() {
   const location = useLocation();
   const segment = location.pathname.split('/').filter(Boolean)[1] || 'overview';
+  const label = segmentLabels[segment] ?? segment.replaceAll('-', ' ');
+  // Each workspace page gets its own browser tab title (also read by screen readers)
+  useEffect(() => {
+    document.title = `${label} · TalentSync AI`;
+  }, [label]);
   return (
     <nav aria-label="Breadcrumb" className="breadcrumbs">
       <Link to="/app">Workspace</Link>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">{segmentLabels[segment] ?? segment.replaceAll('-', ' ')}</span>
+      <span aria-current="page">{label}</span>
     </nav>
   );
 }
