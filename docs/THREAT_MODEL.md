@@ -70,7 +70,6 @@ Phase 7 (spec §18), 2026-11-29. Scope: the React app, the FastAPI backend, Post
 | `temp_resume.pdf` (a real person's resume) is still in old Git history | High (privacy) | Untracked since `ea6d840`; Streamlit still writes it locally (ignored by Git) | Owner decision: rewrite history (`git filter-repo`) and force-push, and ask collaborators to re-clone |
 | No email verification / password reset | Medium | Password change while signed in; registration rate limit | An email service |
 | In-memory rate limits are per process | Medium | Single worker documented | Shared store (e.g. Redis) if scaled out |
-| `google-generativeai` SDK is end-of-life | Medium | Isolated in `gemini_client.py`; no known CVE | Move to `google-genai` and verify with a real key |
 | Real Gemini integration never run here | Medium | Mocked tests; opt-in live test exists | Owner runs `tests/manual/test_gemini_live.py` with a key |
 | Text-parser calls cannot be time-limited | Low | Size/page limits bound the input | Process isolation for parsing if abuse is seen |
 | `/ready` is public | Low | Shows dependency states only, no secrets | Restrict at the proxy if preferred |

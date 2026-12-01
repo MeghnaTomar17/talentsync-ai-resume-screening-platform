@@ -10,7 +10,7 @@ Everything needed to run the release candidate on a separate Windows laptop. Com
 | Branch | `phases-7-8` (based on `main` @ `c9df5d8`, which holds phases 0–6) |
 | Verified commit | `7a69314` (see §16); later commits on the branch are documentation only |
 
-Release status: **release candidate for local use.** All automated checks listed in §16 pass. It has **not** been deployed to a server, the real Gemini integration has **not** been run with a key, and setup on Windows has **not** been run by us (only on Linux). Details in §17.
+Release status: **release candidate for local use.** Automated checks listed in §16 passed. Both opt-in real Gemini integration tests passed on 2026-11-29 with synthetic inputs. It has **not** been deployed to a server, and setup on Windows has **not** been verified. Details in §17.
 
 ## 2. Prerequisites (install once)
 
@@ -88,7 +88,7 @@ Venv active, repository folder (also after every `git pull` that adds a migratio
 
 ```powershell
 alembic upgrade head
-alembic current          # expected: 0003 (head)
+alembic current          # expected: 0004 (head)
 ```
 
 ## 8. Model and index
@@ -228,9 +228,9 @@ Environment: Linux (Ubuntu 24.04 container), Python 3.12.3, PostgreSQL 16.15, No
 
 | Check | Result |
 |---|---|
-| `alembic upgrade head` on an empty database | `0003 (head)` |
+| `alembic upgrade head` on an empty database | `0003 (head)` (historical Phase 8 verification; migration 0004 is additive and is covered by the current SQLite migration tests) |
 | `python -m pytest tests -q` (SQLite, NLTK corpora installed) | 263 passed, 3 skipped |
-| same on PostgreSQL 16.15 with `pg_dump` on PATH | 264 passed, 2 skipped (the 2 opt-in live Gemini tests) |
+| same on PostgreSQL 16.15 with `pg_dump` on PATH | 264 passed, 2 skipped (the 2 opt-in live Gemini tests; run separately on 2026-11-29 and both passed) |
 | `npm run lint` / `npm test` / `npm run build` | no findings / 34 passed / OK |
 | `/ready?check=true` | `ready` (database `0003`, FAISS index valid, text cleaning `nltk`) |
 | `e2e/journey.cjs` against the production build (`vite preview`) | 45 checks passed |
@@ -242,12 +242,12 @@ Verified code commit: `7a69314` on `phases-7-8`. Later commits on the branch cha
 
 ## 17. Known limitations
 
-- **Not verified:** setup on Windows (all runs were on Linux); FAISS on Windows (falls back to keyword matching if it cannot load); the real Gemini API; a production deployment; a screen-reader session by a person; OCR on real scanned resumes; load beyond a few concurrent users.
+- **Not verified:** setup on Windows (all runs were on Linux); FAISS on Windows (falls back to keyword matching if it cannot load); ongoing Gemini availability beyond the successful synthetic live check; a production deployment; a screen-reader session by a person; OCR on real scanned resumes; load beyond a few concurrent users.
 - `temp_resume.pdf` (a real person's resume) is still in old Git history. Removing it needs a history rewrite and force-push: **your decision**.
 - `datasets/Resume/` (2,484 PDFs) and `datasets/resumes.csv` have been in Git since the first commit; they look like the public Kaggle resume dataset. Please confirm you may redistribute them.
 - No email verification or password reset (password change while signed in works).
 - Rate limits are per process (run one API worker).
-- The `google-generativeai` SDK is end-of-life; moving to `google-genai` is open.
+- Gemini SDK migration: `backend/services/gemini_client.py` and legacy helper paths now use `google-genai`; live verification is recorded by `tests/manual/test_gemini_live.py`.
 - The skill vocabulary and the job dataset are technology-focused; skill labels used for evaluation are unreviewed drafts.
 - Full list: README "Known Limitations" and docs/THREAT_MODEL.md §5.
 

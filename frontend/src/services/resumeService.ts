@@ -121,6 +121,16 @@ export function requestResumeFeedback(analysisId: string): Promise<ResumeFeedbac
   return unwrapResponse<ResumeFeedbackData>(apiClient.post('/ai/resume_feedback', { analysis_id: analysisId }));
 }
 
+export function listSavedFeedback(analysisId: string): Promise<ResumeFeedbackData[]> {
+  return unwrapResponse<ResumeFeedbackData[]>(apiClient.get('/ai/resume_feedback/history', { params: { analysis_id: analysisId } }));
+}
+
+export function updateFeedbackRecommendation(artifactId: string, itemId: string, completed: boolean): Promise<ResumeFeedbackData> {
+  return unwrapResponse(apiClient.patch(
+    `/ai/resume_feedback/saved/${artifactId}/recommendations/${itemId}`, { completed },
+  ));
+}
+
 export interface RoadmapOptions {
   targetRole?: string;
   experienceLevel?: ExperienceLevel | '';
@@ -136,6 +146,30 @@ export function requestCareerRoadmap(analysisId: string, options: RoadmapOptions
       learning_goals: options.learningGoals?.trim() || undefined,
     })
   );
+}
+
+export function listSavedRoadmaps(): Promise<CareerRoadmapData[]> {
+  return unwrapResponse<CareerRoadmapData[]>(apiClient.get('/ai/career_roadmaps'));
+}
+
+export function getSavedRoadmap(roadmapId: string): Promise<CareerRoadmapData> {
+  return unwrapResponse<CareerRoadmapData>(apiClient.get(`/ai/career_roadmaps/${roadmapId}`));
+}
+
+export function updateRoadmapChecklist(roadmapId: string, itemId: string, completed: boolean): Promise<CareerRoadmapData> {
+  return unwrapResponse<CareerRoadmapData>(apiClient.patch(
+    `/ai/career_roadmaps/${roadmapId}/checklist/${itemId}`, { completed },
+  ));
+}
+
+export function updateRoadmapMilestone(roadmapId: string, milestoneId: string, completed: boolean): Promise<CareerRoadmapData> {
+  return unwrapResponse<CareerRoadmapData>(apiClient.patch(
+    `/ai/career_roadmaps/${roadmapId}/milestones/${milestoneId}`, { completed },
+  ));
+}
+
+export function deleteSavedRoadmap(roadmapId: string): Promise<null> {
+  return unwrapResponse(apiClient.delete(`/ai/career_roadmaps/${roadmapId}`));
 }
 
 export function listConsentHistory(): Promise<ConsentRecord[]> {

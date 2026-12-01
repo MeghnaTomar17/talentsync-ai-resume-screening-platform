@@ -105,3 +105,6 @@ Configured in code: `APP_ENV=production` checks, Secure cookies/HSTS, https-only
 3. Run the setup on Windows following OWNER_HANDOFF.md and report any step that differs.
 4. Decide on rewriting history to remove `temp_resume.pdf`, and confirm the licence of `datasets/Resume`.
 5. For a server: domain, TLS, proxy and backup storage (docs/DEPLOYMENT.md).
+# Historical report note
+
+This report captures an earlier verification snapshot. Its `google-generativeai` end-of-life limitation was addressed on 2026-11-29; runtime paths now use `google-genai`. See `ENGINEERING_LOG.md` for current migration verification.

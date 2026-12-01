@@ -4,6 +4,8 @@ import {
   Briefcase,
   BrainCircuit,
   ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
   FileSearch,
   FileText,
   History,
@@ -20,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import Button from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
@@ -90,11 +93,12 @@ function initials(name: string) {
 }
 
 export function AppLayout() {
-  const { toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [navOpen, setNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -128,13 +132,15 @@ export function AppLayout() {
   }
 
   return (
-    <div className={navOpen ? 'app-shell nav-open' : 'app-shell'}>
+    <div className={`app-shell${navOpen ? ' nav-open' : ''}${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="sidebar" id="app-navigation">
-        <Link className="brand" to="/">
-          <span className="brand-mark">TS</span>
-          <span>TalentSync AI</span>
-        </Link>
+        <div className="sidebar-brand-row">
+          <BrandLogo className="sidebar-brand" />
+          <Button aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="sidebar-collapse" onClick={() => setSidebarCollapsed((value) => !value)} size="icon" title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} variant="ghost">
+            {sidebarCollapsed ? <ChevronsRight size={18} /> : <ChevronsLeft size={18} />}
+          </Button>
+        </div>
         <p className="sidebar-role">{user.role === 'recruiter' ? 'Recruiter workspace' : 'Candidate workspace'}</p>
         <nav className="sidebar-nav" aria-label="Application navigation">
           {navItems[user.role].map((item) => (
@@ -145,9 +151,17 @@ export function AppLayout() {
               end={item.to === '/app' || item.to === '/app/analysis' || item.to === '/app/jobs/new'}
               key={item.to}
               to={item.to}
+              aria-label={sidebarCollapsed ? item.label : undefined}
+              title={sidebarCollapsed ? item.label : undefined}
             >
-              <item.icon size={18} />
-              <span>{item.label}</span>
+              {({ isActive }) => {
+                const active = isActive && !(item.to === '/app/jobs' && location.pathname === '/app/jobs/new');
+                return <>
+                  {active && <span className="sidebar-active-indicator" />}
+                  <item.icon size={18} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </>;
+              }}
             </NavLink>
           ))}
         </nav>
@@ -169,7 +183,7 @@ export function AppLayout() {
           </div>
           <Breadcrumbs />
           <div className="topbar-actions">
-            <Button aria-label="Toggle dark mode" onClick={toggleTheme} size="icon" variant="ghost">
+            <Button aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme} size="icon" variant="ghost">
               <Moon size={18} />
             </Button>
             <div className="profile-wrap" ref={menuRef}>
@@ -199,11 +213,16 @@ export function AppLayout() {
             </div>
           </div>
         </header>
-        <main className="workspace-content" id="main-content" tabIndex={-1}>
-          <Suspense fallback={<Skeleton className="skeleton-card" />}>
-            <Outlet />
-          </Suspense>
-        </main>
+        <main
+            className="workspace-content"
+            id="main-content"
+            key={location.pathname}
+            tabIndex={-1}
+          >
+            <Suspense fallback={<Skeleton className="skeleton-card" />}>
+              <Outlet />
+            </Suspense>
+          </main>
         <footer className="app-footer">
           TalentSync scores are decision-support signals, not hiring decisions.
         </footer>

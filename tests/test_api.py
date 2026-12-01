@@ -159,9 +159,9 @@ def test_feedback_failure_is_reported_as_error(client, fake_gemini):
 
 
 def test_roadmap_failure_is_reported_as_error(client, fake_gemini):
-    from google.api_core.exceptions import ResourceExhausted
+    from google.genai.errors import APIError
     grant(client, "gemini_career_roadmap")
-    fake_gemini.error = ResourceExhausted("quota exceeded")
+    fake_gemini.error = APIError(429, {"error": {"message": "quota exceeded", "status": "RESOURCE_EXHAUSTED"}})
     response = client.post("/career_roadmap", json={"resume_skills": [], "missing_skills": []})
     assert response.status_code == 503
     assert response.json()["error_code"] == "ai_rate_limited"

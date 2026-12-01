@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, Copy } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
@@ -11,7 +11,9 @@ import { AiError } from '@/components/privacy/AiError';
 import { useSelectedAnalysis } from '@/hooks/useSelectedAnalysis';
 import { useConsent } from '@/hooks/useConsent';
 import { useToast } from '@/hooks/useToast';
-import { requestResumeFeedback } from '@/services/resumeService';
+import { listSavedFeedback, requestResumeFeedback, updateFeedbackRecommendation } from '@/services/resumeService';
+import type { ResumeFeedbackData } from '@/types/api';
+import './ResumeCoachPage.css';
 import type { CoachSection } from '@/types/api';
 
 /** A suggestion the user can edit, keep or dismiss before copying it. */
@@ -91,12 +93,47 @@ function SectionCard({ section }: { section: CoachSection }) {
 export function ResumeCoachPage() {
   const { list, selected, select } = useSelectedAnalysis();
   const consent = useConsent('gemini_resume_feedback');
-  const feedback = useMutation({ mutationFn: (analysisId: string) => requestResumeFeedback(analysisId) });
-  const data = feedback.data;
+  const queryClient = useQueryClient();
+  const [feedbackId, setFeedbackId] = useState<string>();
+  const saved = useQuery({
+    queryKey: ['saved-feedback', selected?.id],
+    queryFn: () => listSavedFeedback(selected!.id),
+    enabled: Boolean(selected?.id),
+  });
+  const feedback = useMutation({
+    mutationFn: (analysisId: string) => requestResumeFeedback(analysisId),
+    onSuccess: (created) => {
+      setFeedbackId(created.id ?? undefined);
+      queryClient.setQueryData<ResumeFeedbackData[]>(['saved-feedback', created.analysis_id], (items = []) => [created, ...items]);
+    },
+  });
+  const data = feedback.data ?? saved.data?.find((item) => item.id === feedbackId) ?? saved.data?.[0];
   const structured = data?.structured;
+  const recommendationProgress = useMutation({
+    mutationFn: ({ artifactId, itemId, completed }: { artifactId: string; itemId: string; completed: boolean }) =>
+      updateFeedbackRecommendation(artifactId, itemId, completed),
+    onMutate: async ({ artifactId, itemId, completed }) => {
+      await queryClient.cancelQueries({ queryKey: ['saved-feedback', selected?.id] });
+      const previous = queryClient.getQueryData<ResumeFeedbackData[]>(['saved-feedback', selected?.id]);
+      queryClient.setQueryData<ResumeFeedbackData[]>(['saved-feedback', selected?.id], (items = []) => items.map((item) => {
+        if (item.id !== artifactId) return item;
+        const recommendations = (item.recommendation_items ?? []).map((entry) => entry.id === itemId ? { ...entry, completed } : entry);
+        const completedCount = recommendations.filter((entry) => entry.completed).length;
+        return { ...item, recommendation_items: recommendations, progress: {
+          percent: recommendations.length ? Math.round(completedCount * 100 / recommendations.length) : 0,
+          completed_items: completedCount, total_items: recommendations.length, revision: item.progress?.revision ?? 0,
+        } };
+      }));
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) queryClient.setQueryData(['saved-feedback', selected?.id], context.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['saved-feedback', selected?.id] }),
+  });
 
   return (
-    <div className="page-stack">
+    <div className="page-stack resume-coach-page">
       <section className="page-heading">
         <div>
           <span className="section-kicker">Career Coach (optional AI)</span>
@@ -114,18 +151,27 @@ export function ResumeCoachPage() {
       {selected && consent.isError && <EmptyState title="Could not load consent settings" description="Reload the page to try again." />}
       {selected && consent.state && <ConsentPanel state={consent.state} />}
 
-      {selected && consent.state?.granted && (
+      {selected && saved.isLoading && <Skeleton className="skeleton-card" />}
+      {selected && saved.isError && <EmptyState title="Saved feedback could not be loaded" description="Your resume analysis remains safe. Reload to try again." />}
+      {selected && (consent.state?.granted || (saved.data?.length ?? 0) > 0) && (
         <>
-          <div className="form-actions wrap">
+          {saved.data && saved.data.length > 0 && <section className="coach-history" aria-label="Saved feedback history">
+            <div className="card-title-row"><strong>Saved feedback</strong><span className="muted-cell">{saved.data.length} generations</span></div>
+            <div className="coach-history-list">{saved.data.map((item) => <button className={`coach-history-item${data?.id === item.id ? ' is-active' : ''}`} key={item.id ?? item.created_at ?? item.target} onClick={() => { feedback.reset(); setFeedbackId(item.id ?? undefined); }} type="button"><strong>{item.target || 'Resume feedback'}</strong><small>{item.created_at ? new Date(item.created_at).toLocaleString() : 'Saved'}</small></button>)}</div>
+          </section>}
+          {consent.state?.granted && <div className="form-actions wrap">
             <Button disabled={feedback.isPending} onClick={() => feedback.mutate(selected.id)}>
               {feedback.isPending ? 'Generating…' : data ? 'Generate again' : 'Generate feedback'}
             </Button>
             <span className="muted-cell">Sends the resume version used by this analysis ({selected.resume_name} v{selected.version_number}).</span>
-          </div>
+          </div>}
           {feedback.isPending && <Skeleton className="skeleton-card tall" />}
-          {feedback.isError && <AiError error={feedback.error} />}
+          {consent.state?.granted && feedback.isError && !data && <AiError error={feedback.error} />}
+          {consent.state?.granted && feedback.isError && data && <div className="coach-preserved-error" role="alert"><AlertTriangle size={17} /><span>We could not generate an updated response. Your previously saved feedback and progress are still available.</span></div>}
           {data && structured && (
             <>
+              {recommendationProgress.isError && <div className="coach-preserved-error" role="alert"><AlertTriangle size={17} /><span>We couldn't save that checklist change. Your previous state was restored; try the item again.</span></div>}
+              <div className="coach-overview"><span className="section-kicker">Saved AI review</span><h2>{data.target || selected?.job_title || 'Resume feedback'}</h2><p>{structured.overall_summary}</p><div className="coach-overview-meta">{selected?.resume_name} · Analysis score remains unchanged · {data.generated_at ? new Date(data.generated_at).toLocaleString() : 'Saved'}</div></div>
               <Card>
                 <CardHeader>
                   <CardTitle>Overall</CardTitle>
@@ -134,7 +180,6 @@ export function ResumeCoachPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="form-stack">
-                  <p>{structured.overall_summary}</p>
                   {structured.unverified_evidence_count > 0 && (
                     <p className="notice" role="note">
                       {structured.unverified_evidence_count} quoted passage(s) could not be found in your resume text and are marked below.
@@ -170,6 +215,7 @@ export function ResumeCoachPage() {
                   )}
                 </div>
               )}
+              {(data.recommendation_items?.length ?? 0) > 0 && <Card className="coach-checklist-card"><CardHeader><CardTitle>Improvement checklist</CardTitle><CardDescription>Track actions you have completed. Progress is saved to your account and does not change your scores.</CardDescription><div className="coach-check-progress"><span style={{ width: `${data.progress?.percent ?? 0}%` }} /></div><small>{data.progress?.completed_items ?? 0} of {data.progress?.total_items ?? data.recommendation_items?.length ?? 0} recommendations complete</small></CardHeader><CardContent className="coach-checklist">{data.recommendation_items?.map((item) => <label className={`coach-check-item${item.completed ? ' is-complete' : ''}`} key={item.id}><input checked={Boolean(item.completed)} disabled={recommendationProgress.isPending || !data.id} onChange={(event) => data.id && recommendationProgress.mutate({ artifactId: data.id, itemId: item.id, completed: event.target.checked })} type="checkbox" /><span>{item.text}</span></label>)}</CardContent></Card>}
             </>
           )}
         </>

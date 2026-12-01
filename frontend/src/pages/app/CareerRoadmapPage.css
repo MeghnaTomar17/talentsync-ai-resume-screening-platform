@@ -1,0 +1,54 @@
+.roadmap-page { --roadmap-accent: #9568ff; --roadmap-cyan: #63d8e8; }
+.roadmap-page, .roadmap-page * { min-width: 0; }
+.roadmap-page :is(p, li, span, strong, h1, h2, h3, h4, label) { overflow-wrap: anywhere; }
+.roadmap-heading { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.roadmap-heading-icon { width: 3.5rem; height: 3.5rem; flex: 0 0 3.5rem; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--roadmap-accent), transparent 65%); border-radius: 1.1rem; color: var(--roadmap-cyan); background: color-mix(in srgb, var(--roadmap-accent), transparent 91%); }
+.roadmap-heading-icon svg { width: 1.6rem; height: 1.6rem; }
+.roadmap-input-card { border-color: color-mix(in srgb, var(--roadmap-accent), var(--border) 78%); }
+.roadmap-history, .roadmap-results { display: grid; gap: 1rem; }
+.roadmap-section-heading, .roadmap-overview-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.roadmap-section-heading h2, .roadmap-overview h2 { margin: .25rem 0 0; font-size: clamp(1.25rem, 2vw, 1.65rem); }
+.roadmap-history-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.roadmap-history-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; padding: .85rem 1rem; border: 1px solid var(--border); border-radius: 1rem; color: inherit; background: var(--surface); text-align: left; cursor: pointer; }
+.roadmap-history-item:hover, .roadmap-history-item.is-active { border-color: var(--roadmap-accent); background: color-mix(in srgb, var(--roadmap-accent), var(--surface) 94%); }
+.roadmap-history-item span { display: grid; gap: .3rem; }
+.roadmap-history-item small { color: var(--muted); }
+.roadmap-overview { display: grid; gap: 1rem; padding: clamp(1.1rem, 3vw, 1.7rem); border: 1px solid color-mix(in srgb, var(--roadmap-accent), var(--border) 72%); border-radius: 1.35rem; background: linear-gradient(135deg, color-mix(in srgb, var(--roadmap-accent), var(--surface) 92%), var(--surface)); }
+.roadmap-summary { max-width: 78ch; margin: 0; line-height: 1.65; white-space: pre-wrap; }
+.roadmap-progress-track { height: .65rem; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--muted), transparent 82%); }
+.roadmap-progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--roadmap-accent), var(--roadmap-cyan)); transition: width .25s ease; }
+.roadmap-stats { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; color: var(--muted); font-size: .9rem; }
+.roadmap-stats span { display: inline-flex; align-items: center; gap: .4rem; }
+.roadmap-stats strong { color: var(--text); }
+.roadmap-save-state { color: var(--muted); font-size: .82rem; }
+.roadmap-milestones { display: grid; gap: 1rem; }
+.roadmap-milestone { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 1.45rem); border: 1px solid var(--border); border-radius: 1.25rem; background: var(--surface); box-shadow: 0 12px 35px rgb(10 12 24 / 8%); }
+.roadmap-milestone-top { display: flex; align-items: flex-start; gap: .9rem; }
+.roadmap-number { width: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; display: grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(140deg, var(--roadmap-accent), #5943cb); font-weight: 750; }
+.roadmap-milestone-title { display: grid; gap: .45rem; flex: 1; }
+.roadmap-milestone-title h3 { margin: .25rem 0 0; font-size: 1.15rem; }
+.roadmap-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.roadmap-duration { display: inline-flex; max-width: 100%; padding: .3rem .65rem; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: .78rem; line-height: 1.35; }
+.roadmap-why { margin: 0; line-height: 1.65; white-space: pre-wrap; }
+.roadmap-existing { margin: 0; padding: .75rem .9rem; border-left: 3px solid var(--roadmap-cyan); border-radius: .25rem .7rem .7rem .25rem; background: color-mix(in srgb, var(--roadmap-cyan), transparent 92%); }
+.roadmap-objectives h4, .roadmap-practice strong { margin: 0 0 .5rem; font-size: .92rem; }
+.roadmap-objectives ol { display: grid; gap: .45rem; margin: .35rem 0 0; padding-left: 1.35rem; line-height: 1.55; }
+.roadmap-practice { padding: .9rem 1rem; border: 1px solid color-mix(in srgb, var(--roadmap-cyan), var(--border) 68%); border-radius: .85rem; background: color-mix(in srgb, var(--roadmap-cyan), var(--surface) 94%); }
+.roadmap-practice p { margin: .35rem 0 0; line-height: 1.6; white-space: pre-wrap; }
+.roadmap-checklist { display: grid; gap: .35rem; min-inline-size: 0; margin: 0; padding: .9rem; border: 1px solid var(--border); border-radius: .9rem; }
+.roadmap-checklist legend { padding: 0 .4rem; font-weight: 650; }
+.roadmap-check-item { display: grid; grid-template-columns: 1.15rem minmax(0, 1fr); align-items: start; gap: .75rem; padding: .65rem .35rem; border-radius: .6rem; line-height: 1.55; cursor: pointer; }
+.roadmap-check-item:hover { background: color-mix(in srgb, var(--roadmap-accent), transparent 94%); }
+.roadmap-check-item input { width: 1.05rem; height: 1.05rem; margin: .18rem 0 0; accent-color: var(--roadmap-accent); }
+.roadmap-check-item span { white-space: pre-wrap; }
+.roadmap-check-item.is-complete span { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.roadmap-card-actions { display: flex; justify-content: flex-end; }
+.roadmap-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; color: var(--muted); font-size: .85rem; }
+@media (max-width: 540px) {
+  .roadmap-heading { align-items: flex-start; }
+  .roadmap-heading-icon { width: 2.8rem; height: 2.8rem; flex-basis: 2.8rem; }
+  .roadmap-milestone-top { gap: .65rem; }
+  .roadmap-number { width: 2.2rem; height: 2.2rem; flex-basis: 2.2rem; }
+  .roadmap-overview-top { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .roadmap-page *, .roadmap-page *::before, .roadmap-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }

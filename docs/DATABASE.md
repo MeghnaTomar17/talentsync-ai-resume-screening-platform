@@ -4,7 +4,7 @@ PostgreSQL (16 tested) through SQLAlchemy 2.0 and Alembic migrations (`migration
 The URL comes from `DATABASE_URL`; it is never stored in `alembic.ini`.
 SQLite is used only by the automated tests; the same migrations build both.
 
-## Tables (migrations `0001`–`0003`)
+## Tables (migrations `0001`–`0004`)
 
 | Table | Purpose | Key columns / constraints |
 |---|---|---|
@@ -20,6 +20,7 @@ SQLite is used only by the automated tests; the same migrations build both.
 | `jobs` (0003) | Recruiter job | `owner_id` → users (CASCADE); `title`, `organization`, `description` (original text); `required_skills`, `preferred_skills`, `responsibilities` (JSON lists, recruiter-confirmed); `min/max_experience_years`, `role_level`, `location`, `work_mode` ∈ {onsite, hybrid, remote}; `status` ∈ {draft, open, paused, closed}; `requirements_version` (bumped when title/description/skills change); `extraction` (parser suggestions + parser version); `closed_at` |
 | `screening_batches` (0003) | One upload of resumes for a job | `owner_id`, `job_id` (CASCADE); `status` (completed / completed_with_errors / failed); file, parsed, failed, duplicate counts |
 | `screening_candidates` (0003) | One uploaded resume in a job (recruiter's copy, not linked to candidate accounts) | `job_id`, `batch_id`, `owner_id` (CASCADE); `label` (filename, display only); `storage_key` (parsed files only); `content_hash` unique per job (duplicates are not stored twice); `parse_status` ∈ {parsed, failed} + `error_code/message`; `extracted_text`, `extraction_metadata`; score columns + full `result` JSON; `scored_requirements_version` (stale detection), scoring/extractor/vocabulary versions |
+| `saved_ai_artifacts` (0004) | Immutable generated feedback/roadmap content plus mutable progress | `owner_id` and `analysis_id` cascade on account/analysis deletion; `kind`, versioned `payload` JSON with stable UUIDs for checklist entries, `progress` JSON, model/schema version and timestamps; multiple generations per analysis are retained |
 
 Profile fields live on `users` (no separate profile tables). Job status changes are kept in `audit_events` (`job_status_changed`).
 
@@ -60,7 +61,7 @@ alembic downgrade -1        # undo the last migration (destroys data in removed 
 alembic revision --autogenerate -m "describe the change"   # after editing backend/db/models.py; review the generated file
 ```
 
-Verified on 2026-11-13 (0003): `upgrade head` → `downgrade base` → `upgrade 0002` → `upgrade head` on PostgreSQL 16, and on SQLite in the tests; `test_upgrade_from_previous_schema_keeps_existing_rows` upgrades a 0001 database with data; the test `test_models_match_the_migrations` fails if the ORM models and migrations drift apart.
+The existing 0001–0003 chain was verified through upgrade/downgrade on PostgreSQL 16 and SQLite. Migration 0004 adds only `saved_ai_artifacts`; the current tests upgrade from 0001 without losing existing user rows, upgrade/downgrade the full SQLite chain, and compare ORM metadata with the migration head. On 2026-12-01, migration 0004 was applied to the configured PostgreSQL database `talentsync`; its live revision and table were confirmed afterward.
 
 ## Backup and restore
 

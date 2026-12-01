@@ -6,18 +6,12 @@ Provides intelligent extraction that can understand context and identify skills
 that might be missed by pattern matching.
 """
 
-import google.generativeai as genai
-from dotenv import load_dotenv
-from pathlib import Path
-import os
 import json
 from typing import List, Tuple
 
-# Load environment variables
-env_path = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(dotenv_path=env_path)
+from backend.core.config import settings
+from backend.services.gemini_client import call_provider
 
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 
 
 def extract_skills_with_llm(text: str, max_skills: int = 50) -> List[Tuple[str, float]]:
@@ -55,11 +49,8 @@ Output format:
 ["Skill1", "Skill2", "Skill3", ...]
 """
 
-        model = genai.GenerativeModel("gemini-2.5-flash")
-        response = model.generate_content(prompt)
-        
         # Parse the response
-        response_text = response.text.strip()
+        response_text = call_provider(prompt, settings.gemini_timeout_seconds).strip()
         
         # Try to extract JSON from the response
         try:
@@ -81,7 +72,7 @@ Output format:
             
     except Exception as e:
         # Return empty list on error
-        print(f"LLM skill extraction error: {e}")
+        print(f"LLM skill extraction error: {type(e).__name__}")
         return []
 
 
@@ -134,10 +125,7 @@ Output format:
 }}
 """
 
-        model = genai.GenerativeModel("gemini-2.5-flash")
-        response = model.generate_content(prompt)
-        
-        response_text = response.text.strip()
+        response_text = call_provider(prompt, settings.gemini_timeout_seconds).strip()
         
         try:
             if "```json" in response_text:
@@ -174,5 +162,5 @@ Output format:
             "skills": [],
             "categorized": {},
             "success": False,
-            "error": str(e)
+                "error": type(e).__name__
         }

@@ -1,22 +1,5 @@
-import google.generativeai as genai
-
-from dotenv import load_dotenv
-from pathlib import Path
-import os
-
 from backend.core.config import settings
-
-# ---------------------------------------------------
-# LOAD ENV VARIABLES
-# ---------------------------------------------------
-
-env_path = Path(__file__).resolve().parent.parent / ".env"
-
-load_dotenv(dotenv_path=env_path)
-
-genai.configure(
-    api_key=settings.gemini_api_key or os.getenv("GEMINI_API_KEY")
-)
+from backend.services.gemini_client import call_provider
 
 # Returned text starts with this marker when generation failed, so callers
 # (API services) can tell an error message from real feedback.
@@ -159,22 +142,13 @@ Explain your reasoning.
 Keep the response detailed, professional, practical, and actionable.
 """
 
-        model = genai.GenerativeModel(
-            settings.gemini_model
-        )
-
-        response = model.generate_content(
-            prompt
-        )
-
-        return response.text
+        return call_provider(prompt, settings.gemini_timeout_seconds)
 
     except Exception as e:
 
         return f"""{FEEDBACK_ERROR_PREFIX}
 
-Error:
-{str(e)}
+Error type: {type(e).__name__}
 
 Please verify:
 - Internet connection

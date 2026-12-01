@@ -1,5 +1,7 @@
 # Testing
 
+For step-by-step candidate, recruiter, consent, security, and browser workflows, see the [Workflow Testing Handbook](WORKFLOW_TESTING_HANDBOOK.md).
+
 ## Backend (pytest)
 
 Repository root, virtual environment active:

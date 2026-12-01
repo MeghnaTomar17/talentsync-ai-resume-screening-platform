@@ -83,7 +83,7 @@ PowerShell, repository folder, venv active:
 
 ```powershell
 alembic upgrade head
-alembic current          # should print: 0003 (head)
+alembic current          # should print: 0004 (head)
 ```
 
 ## 7. Run the backend
@@ -91,7 +91,7 @@ alembic current          # should print: 0003 (head)
 PowerShell window 1, repository folder, venv active:
 
 ```powershell
-uvicorn backend.main:app --reload --port 8000
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --port 8000
 ```
 
 - API docs: http://localhost:8000/docs

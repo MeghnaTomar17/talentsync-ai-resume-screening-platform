@@ -33,10 +33,17 @@ vi.mock('@/services/resumeService', () => ({
   listConsents: vi.fn(async () => consents),
   updateConsent: vi.fn(async () => consents[0]),
   requestResumeFeedback: vi.fn(async () => feedback),
-  requestCareerRoadmap: vi.fn(async () => ({ target_role: 'Backend Engineer', roadmap: '', recommendations: [],
+  listSavedFeedback: vi.fn(async () => []),
+  updateFeedbackRecommendation: vi.fn(async () => feedback),
+  requestCareerRoadmap: vi.fn(async () => ({ id: 'roadmap-1', analysis_id: 'a1', target_role: 'Backend Engineer', roadmap: '', recommendations: [],
     structured: { goal: 'Backend role', summary: 'Plan', notes: [], steps: [{ order: 1, skill: 'Kubernetes', why_it_matters: 'Deploys',
       learning_sequence: ['Pods'], practice_activity: 'Deploy an API', estimated_effort: 'about 2 weeks', completion_criteria: ['App runs'],
-      already_in_resume: false }] } })),
+      milestone_id: 'step-1', checklist_items: [{ id: 'check-1', label: 'App runs' }], already_in_resume: false }] },
+    progress: { percent: 0, completed_items: 0, total_items: 1, completed_milestones: 0, total_milestones: 1, revision: 0 } })),
+  listSavedRoadmaps: vi.fn(async () => []),
+  updateRoadmapChecklist: vi.fn(),
+  updateRoadmapMilestone: vi.fn(),
+  deleteSavedRoadmap: vi.fn(),
 }));
 
 beforeEach(() => vi.clearAllMocks());
@@ -69,6 +76,14 @@ describe('consent panel', () => {
 });
 
 describe('resume coach', () => {
+  it('reopens saved feedback without requesting Gemini again', async () => {
+    consents = [consent('gemini_resume_feedback', true)];
+    vi.mocked(resumeService.listSavedFeedback).mockResolvedValueOnce([{ ...feedback, id: 'saved-feedback', analysis_id: 'a1' }]);
+    renderWithProviders(<ResumeCoachPage />, { user: candidateUser });
+    expect(await screen.findByText('A clear backend profile.')).toBeInTheDocument();
+    expect(resumeService.requestResumeFeedback).not.toHaveBeenCalled();
+  });
+
   it('opening the page without consent sends nothing', async () => {
     consents = [consent('gemini_resume_feedback', false)];
     renderWithProviders(<ResumeCoachPage />, { user: candidateUser });
@@ -103,6 +118,19 @@ describe('resume coach', () => {
 });
 
 describe('career roadmap', () => {
+  it('reopens a saved roadmap without requesting Gemini and preserves history without consent', async () => {
+    consents = [consent('gemini_career_roadmap', false)];
+    vi.mocked(resumeService.listSavedRoadmaps).mockResolvedValueOnce([{
+      id: 'saved-roadmap', analysis_id: 'a1', target_role: 'Backend Engineer', roadmap: '', recommendations: [],
+      structured: { goal: 'Saved plan', summary: 'Saved summary', notes: [], steps: [] },
+      progress: { percent: 0, completed_items: 0, total_items: 0, completed_milestones: 0, total_milestones: 0, revision: 0 },
+    }]);
+    renderWithProviders(<CareerRoadmapPage />, { user: candidateUser });
+    expect(await screen.findByRole('heading', { name: 'Saved plan' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Generate roadmap' })).not.toBeInTheDocument();
+    expect(resumeService.requestCareerRoadmap).not.toHaveBeenCalled();
+  });
+
   it('sends only the options the user chose and labels effort as an estimate', async () => {
     consents = [consent('gemini_career_roadmap', true)];
     const user = userEvent.setup();

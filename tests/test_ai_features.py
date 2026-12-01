@@ -7,7 +7,8 @@ opt-in real-provider check.
 import json
 
 import pytest
-from google.api_core.exceptions import DeadlineExceeded, ResourceExhausted, ServiceUnavailable
+import httpx
+from google.genai.errors import APIError
 from sqlalchemy import func, select
 
 from backend.core.config import settings
@@ -115,6 +116,48 @@ def test_roadmap_sends_no_resume_text_and_strips_links(client, analysis, fake_ge
     assert step["already_in_resume"] is False
 
 
+def test_generated_roadmap_and_checklist_progress_are_saved(client, other_client, analysis, fake_gemini):
+    grant(client, "gemini_career_roadmap")
+    response = client.post("/ai/career_roadmap", json={"analysis_id": analysis["id"]})
+    assert response.status_code == 200, response.text
+    saved = response.json()["data"]
+    step = saved["structured"]["steps"][0]
+    assert saved["id"] and step["milestone_id"]
+    assert all(item["id"] for item in step["checklist_items"])
+    assert saved["progress"]["percent"] == 0
+
+    item = step["checklist_items"][0]
+    updated = client.patch(
+        f"/ai/career_roadmaps/{saved['id']}/checklist/{item['id']}",
+        json={"completed": True},
+    )
+    assert updated.status_code == 200, updated.text
+    data = updated.json()["data"]
+    assert data["progress"]["completed_items"] == 1
+    assert data["structured"]["steps"][0]["checklist_items"][0]["completed"] is True
+    reopened = client.get(f"/ai/career_roadmaps/{saved['id']}")
+    assert reopened.status_code == 200
+    assert reopened.json()["data"]["progress"]["completed_items"] == 1
+    assert other_client.get(f"/ai/career_roadmaps/{saved['id']}").status_code == 404
+
+
+def test_generated_feedback_and_recommendation_progress_are_saved(client, other_client, analysis, fake_gemini):
+    grant(client, "gemini_resume_feedback")
+    response = client.post("/ai/resume_feedback", json={"analysis_id": analysis["id"]})
+    assert response.status_code == 200, response.text
+    saved = response.json()["data"]
+    assert saved["id"] and saved["recommendation_items"]
+    item = saved["recommendation_items"][0]
+    updated = client.patch(
+        f"/ai/resume_feedback/saved/{saved['id']}/recommendations/{item['id']}",
+        json={"completed": True},
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["data"]["progress"]["completed_items"] == 1
+    assert client.get(f"/ai/resume_feedback/saved/{analysis['id']}").json()["data"]["id"] == saved["id"]
+    assert other_client.get(f"/ai/resume_feedback/saved/{analysis['id']}").status_code == 404
+
+
 def test_roadmap_uses_profile_target_role_by_default(client, fake_gemini):
     client.patch("/auth/me", json={"target_role": "Platform Engineer"})
     resume = upload_resume(client)
@@ -135,10 +178,118 @@ def test_roadmap_request_is_validated(client, analysis, fake_gemini):
 # Provider failures never break deterministic analysis
 # ------------------------------------------------------------------
 
+def test_call_provider_uses_configured_genai_client_and_timeout(monkeypatch):
+    from types import SimpleNamespace
+    from google import genai
+    from backend.services import gemini_client
+    from backend.services.feedback_service import CoachOutput
+
+    captured = {}
+
+    class FakeClient:
+        def __init__(self, *, api_key, http_options):
+            captured["api_key"] = api_key
+            captured["timeout_ms"] = http_options.timeout
+            self.models = self
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            captured["closed"] = True
+
+        def generate_content(self, **kwargs):
+            captured["request"] = kwargs
+            return SimpleNamespace(text='{"ok": true}')
+
+    monkeypatch.setattr(gemini_client, "api_key", lambda: "test-key-not-real")
+    monkeypatch.setattr(genai, "Client", FakeClient)
+
+    assert gemini_client.call_provider("synthetic test prompt", 2.5, CoachOutput) == '{"ok": true}'
+    assert captured["api_key"] == "test-key-not-real"
+    assert captured["timeout_ms"] == 2500
+    assert captured["request"]["model"] == settings.gemini_model
+    assert captured["request"]["contents"] == "synthetic test prompt"
+    assert captured["request"]["config"].response_mime_type == "application/json"
+    assert captured["request"]["config"].response_schema is CoachOutput
+    assert captured["request"]["config"].max_output_tokens == 4096
+    assert captured["request"]["config"].temperature == 0.3
+    assert captured["closed"] is True
+
+
+def test_roadmap_generation_gets_a_larger_output_budget_without_changing_coach(monkeypatch):
+    from backend.services import gemini_client
+    from backend.services.roadmap_service import RoadmapOutput
+    from tests.conftest import ROADMAP_JSON
+
+    budgets = []
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key-not-real")
+
+    def provider(_prompt, _timeout, _schema=None, max_output_tokens=4096):
+        budgets.append(max_output_tokens)
+        return json.dumps(ROADMAP_JSON)
+
+    monkeypatch.setattr(gemini_client, "call_provider", provider)
+    gemini_client.generate_json("roadmap prompt", RoadmapOutput, "career_roadmap")
+    gemini_client.generate_json("coach prompt", RoadmapOutput, "resume_feedback")
+    assert budgets == [8192, 4096]
+
+
+def test_invalid_structured_output_gets_one_bounded_correction(client, analysis, fake_gemini, monkeypatch):
+    from tests.conftest import COACH_JSON
+    from backend.services import gemini_client
+
+    grant(client, "gemini_resume_feedback")
+    responses = iter(["{invalid", json.dumps(COACH_JSON)])
+    prompts = []
+    monkeypatch.setattr(gemini_client, "call_provider",
+                        lambda prompt, _timeout, _schema=None, **_kwargs:
+                        (prompts.append(prompt), next(responses))[1])
+    response = client.post("/ai/resume_feedback", json={"analysis_id": analysis["id"]})
+    assert response.status_code == 200, response.text
+    assert len(prompts) == 2
+    assert "CORRECTION" in prompts[1]
+
+
+def test_failed_feedback_regeneration_preserves_last_saved_result(client, analysis, fake_gemini):
+    grant(client, "gemini_resume_feedback")
+    first = client.post("/ai/resume_feedback", json={"analysis_id": analysis["id"]})
+    assert first.status_code == 200
+    saved_id = first.json()["data"]["id"]
+    fake_gemini.text = "{}"
+    failed = client.post("/ai/resume_feedback", json={"analysis_id": analysis["id"]})
+    assert failed.status_code == 502
+    assert failed.json()["error_code"] == "ai_output_invalid"
+    history = client.get(f"/ai/resume_feedback/history?analysis_id={analysis['id']}")
+    assert history.status_code == 200
+    assert [entry["id"] for entry in history.json()["data"]] == [saved_id]
+    after = client.get(f"/analyses/{analysis['id']}").json()["data"]
+    assert after["result"]["ats_score"] == analysis["result"]["ats_score"]
+
+
+def test_missing_python_module_name_is_logged_without_exception_message(client, analysis, fake_gemini, caplog,
+                                                                        monkeypatch):
+    import logging
+    from backend.services import gemini_client
+
+    grant(client, "gemini_resume_feedback")
+    monkeypatch.setattr(gemini_client, "call_provider",
+                        lambda *_args, **_kwargs: (_ for _ in ()).throw(ModuleNotFoundError(
+                            "sensitive text must not be logged", name="google.genai")))
+    with caplog.at_level(logging.WARNING, logger="talentsync"):
+        response = client.post("/ai/resume_feedback", json={"analysis_id": analysis["id"]})
+    assert response.status_code == 502
+    assert "missing_module=google.genai" in caplog.text
+    assert "sensitive text must not be logged" not in caplog.text
+
 @pytest.mark.parametrize("error, status, code, attempts", [
-    (ResourceExhausted("quota"), 503, "ai_rate_limited", 1),       # no retry on quota
-    (DeadlineExceeded("slow"), 504, "ai_timeout", 2),              # one retry, then timeout
-    (ServiceUnavailable("down"), 502, "ai_unavailable", 2),
+    (APIError(429, {"error": {"message": "quota", "status": "RESOURCE_EXHAUSTED"}}),
+     503, "ai_rate_limited", 1),                                    # no retry on quota
+    (APIError(504, {"error": {"message": "slow", "status": "DEADLINE_EXCEEDED"}}),
+     504, "ai_timeout", 2),                                         # one retry, then timeout
+    (APIError(503, {"error": {"message": "down", "status": "UNAVAILABLE"}}),
+     502, "ai_unavailable", 2),
+    (httpx.ReadTimeout("slow"), 504, "ai_timeout", 2),
     (RuntimeError("boom"), 502, "ai_unavailable", 1),
 ])
 def test_provider_errors_are_clear_and_leave_analysis_intact(client, analysis, fake_gemini, error, status, code, attempts):
@@ -197,7 +348,7 @@ def test_ai_output_never_changes_stored_scores(client, analysis, fake_gemini):
 def test_daily_ai_limit(client, analysis, fake_gemini, monkeypatch):
     monkeypatch.setattr(settings, "ai_daily_limit_per_user", 2)
     grant(client, "gemini_resume_feedback")
-    fake_gemini.error = ServiceUnavailable("down")  # failed calls count too: the provider was contacted
+    fake_gemini.error = APIError(503, {"error": {"message": "down", "status": "UNAVAILABLE"}})  # failed calls count too
     for _ in range(2):
         client.post("/ai/resume_feedback", json={"analysis_id": analysis["id"]})
     response = client.post("/ai/resume_feedback", json={"analysis_id": analysis["id"]})
