@@ -4,7 +4,7 @@ import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AppLayout } from '@/layouts/AppLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { LandingPage } from '@/pages/LandingPage';
+import { LandingRoute } from '@/routes/LandingRoute';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
@@ -34,7 +34,7 @@ const recruiter = (element: ReactNode) => <RequireAuth role="recruiter">{element
 export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
-    children: [{ path: '/', element: <LandingPage /> }],
+    children: [{ path: '/', element: <LandingRoute /> }],
   },
   {
     path: '/auth',

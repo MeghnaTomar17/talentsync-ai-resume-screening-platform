@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { useAuth } from '@/hooks/useAuth';
 import { login } from '@/services/authService';
 import { safeNext } from '@/utils/redirect';
@@ -48,7 +49,7 @@ export function LoginPage() {
       </label>
       <label>
         Password
-        <Input autoComplete="current-password" name="password" placeholder="Your password" required type="password" />
+        <PasswordInput autoComplete="current-password" name="password" placeholder="Your password" required />
       </label>
       {error && <p className="field-error" role="alert">{error}</p>}
       <Button disabled={pending} type="submit">{pending ? 'Signing in…' : 'Sign in'}</Button>

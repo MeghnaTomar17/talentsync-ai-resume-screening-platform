@@ -67,6 +67,17 @@ Analysis result fields: `extracted_skills, skill_details[] (skill, category, met
 | PUT | `/consents/{purpose}` | `granted, policy_version`. Purposes: `gemini_resume_feedback`, `gemini_career_roadmap`. 400 `stale_policy_version` |
 | POST | `/ai/resume_feedback` | `analysis_id`. 403 `consent_required` without consent; 502 `external_service_failed` if Gemini fails |
 | POST | `/ai/career_roadmap` | `analysis_id, target_role?` |
+| GET | `/ai/career_roadmaps` | All of the signed-in user's saved roadmap generations, newest first |
+| GET | `/ai/career_roadmaps/latest?analysis_id=` | Latest saved roadmap for an owned analysis; does not call Gemini |
+| GET | `/ai/career_roadmaps/{id}` | One saved roadmap including persisted checklist progress |
+| PATCH | `/ai/career_roadmaps/{id}/checklist/{item_id}` | `completed`; stable checklist ID, ownership checked |
+| PATCH | `/ai/career_roadmaps/{id}/milestones/{milestone_id}` | `completed`; marks/unmarks required checklist items together |
+| DELETE | `/ai/career_roadmaps/{id}` | Deletes one roadmap and its progress |
+| GET | `/ai/resume_feedback/history?analysis_id=` | Saved feedback generations for an owned analysis, newest first |
+| GET | `/ai/resume_feedback/saved/{analysis_id}` | Latest saved feedback; does not call Gemini |
+| PATCH | `/ai/resume_feedback/saved/{id}/recommendations/{item_id}` | `completed`; saves recommendation progress |
+
+Successful feedback and roadmap generations are stored against the signed-in user and analysis. Each generation is retained separately; a failed regeneration does not replace previous results. Checklist IDs are generated once and stored with the validated content. Account, analysis, and resume deletions cascade to these records. Migration `0004` adds the saved-artifact table; inspect the target database revision and back it up before applying migrations.
 
 ## Stateless endpoints (kept for compatibility)
 

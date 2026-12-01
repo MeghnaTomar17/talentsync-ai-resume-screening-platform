@@ -58,7 +58,7 @@ Status as of Phase 7 (2026-11-29). Threats, mitigations and the security checkli
 - Consent is checked before any resume data is read for sending; a per-user daily limit (`AI_DAILY_LIMIT_PER_USER`, default 20) and the per-minute AI rate limit apply.
 - One client (`backend/services/gemini_client.py`): key from the backend environment only, configurable model, timeout (`GEMINI_TIMEOUT_SECONDS`), one retry for transient errors and none for quota errors, JSON output validated with Pydantic (malformed output is discarded: `ai_output_invalid`), metadata-only logs (no prompt, response or key).
 - Coach prompts forbid invented achievements/metrics and protected-trait inference; quoted evidence is checked against the resume and unverified quotes are flagged in the UI. Roadmap output has links removed and effort labelled as an estimate.
-- *Still open:* live-key verification (`tests/manual/test_gemini_live.py`) and migration from the end-of-life `google-generativeai` SDK to `google-genai`.
+- The backend uses the supported `google-genai` SDK through a lazy, backend-only client. Both opt-in live provider tests passed on 2026-11-29 using synthetic test inputs.
 
 ## Recruiter data
 
@@ -91,6 +91,6 @@ Scores are decision-support signals, not hiring decisions (shown in the app foot
 - `temp_resume.pdf` (a real person's resume) remains in the public Git **history**; removing it requires rewriting history and a force-push (owner decision).
 - No email verification or password reset (password change while signed in is available and signs out other devices).
 - Rate limits are per process (one worker in production).
-- The real Gemini integration has not been run with a key; the `google-generativeai` SDK is end-of-life.
+- Ongoing live Gemini availability is not guaranteed by the one successful opt-in synthetic-data run; repeat it when validating provider access or changing the integration.
 - Accessibility was checked with axe-core and keyboard tests, not with a screen reader by a person.
 - `/ready` is public and shows dependency states (no secrets).

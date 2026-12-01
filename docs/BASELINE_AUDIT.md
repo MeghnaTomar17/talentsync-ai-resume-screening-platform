@@ -327,3 +327,6 @@ Goal: trustworthy, measurable skill extraction on the canonical path, without ch
 ### 15.4 Deferred to Phase 2 (noted, not in Phase 1)
 
 Upload validation and empty-parse error (BROKEN in §4), FAISS lazy import/health truthfulness (F2, F3), Windows FAISS diagnosis (F1), 422 body echo (S2), CORS (S6), non-tech job coverage (F4).
+# Historical baseline note
+
+Dependency tables and findings in this baseline describe the audited revision, not the current working tree. The `google-generativeai` end-of-life finding was addressed on 2026-11-29 by migrating runtime paths to `google-genai`; see `ENGINEERING_LOG.md`.

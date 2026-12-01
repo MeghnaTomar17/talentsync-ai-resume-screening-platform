@@ -164,6 +164,22 @@ export interface CoachStructured {
   unverified_evidence_count: number;
 }
 
+export interface AiProgress {
+  percent: number;
+  completed_items?: number;
+  total_items?: number;
+  completed_milestones?: number;
+  total_milestones?: number;
+  revision: number;
+}
+
+export interface FeedbackRecommendation {
+  id: string;
+  text: string;
+  source?: string | null;
+  completed?: boolean;
+}
+
 export interface ResumeFeedbackData {
   feedback: string;
   suggestions: string[];
@@ -172,6 +188,12 @@ export interface ResumeFeedbackData {
   prompt_version?: string | null;
   generated_at?: string | null;
   target?: string | null;
+  id?: string | null;
+  analysis_id?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  progress?: AiProgress | null;
+  recommendation_items?: FeedbackRecommendation[] | null;
 }
 
 export interface CareerRoadmapRequest {
@@ -181,6 +203,9 @@ export interface CareerRoadmapRequest {
 }
 
 export interface RoadmapStep {
+  milestone_id?: string;
+  completed?: boolean;
+  checklist_items?: { id: string; label: string; completed?: boolean }[];
   order: number;
   skill: string;
   why_it_matters: string;
@@ -199,6 +224,11 @@ export interface CareerRoadmapData {
   model?: string | null;
   prompt_version?: string | null;
   generated_at?: string | null;
+  id?: string | null;
+  analysis_id?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  progress?: AiProgress | null;
 }
 
 export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';

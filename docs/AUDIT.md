@@ -177,3 +177,6 @@ PDF multi-parser extraction + quality score · text cleaning · deterministic sk
 2. Confirm D1 (weights) with the team.
 3. Migrate `google-generativeai` → `google-genai` (old SDK no longer supported) — needs a Gemini key to test.
 4. Section detection (D6), multi-column PDF ordering (B18), authentication (UI only today), full recruiter dashboard.
+# Historical audit note
+
+This audit records the repository state at the time it was written. The former `google-generativeai` SDK findings and migration action below were superseded on 2026-11-29: runtime paths now use `google-genai`; see `ENGINEERING_LOG.md` for verification.

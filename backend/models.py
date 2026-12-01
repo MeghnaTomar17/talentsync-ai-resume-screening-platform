@@ -196,6 +196,12 @@ class ResumeFeedbackData(BaseModel):
     prompt_version: Optional[str] = None
     generated_at: Optional[datetime] = None
     target: Optional[str] = None
+    id: Optional[str] = None
+    analysis_id: Optional[str] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+    progress: Optional[Dict[str, Any]] = None
+    recommendation_items: Optional[List[Dict[str, Any]]] = None
 
 
 ResumeFeedbackResponse = ResumeFeedbackData
@@ -229,6 +235,19 @@ class CareerRoadmapData(BaseModel):
     model: Optional[str] = None
     prompt_version: Optional[str] = None
     generated_at: Optional[datetime] = None
+    id: Optional[str] = None
+    analysis_id: Optional[str] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+    progress: Optional[Dict[str, Any]] = None
+
+
+class ChecklistProgressUpdate(BaseModel):
+    completed: bool
+
+
+class MilestoneProgressUpdate(BaseModel):
+    completed: bool
 
 
 CareerRoadmapResponse = CareerRoadmapData

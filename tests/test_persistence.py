@@ -342,7 +342,7 @@ def test_migrations_downgrade_and_upgrade_cleanly(tmp_path):
     tables = set(inspect(create_engine(url)).get_table_names())
     assert {"users", "user_sessions", "resumes", "resume_versions", "analyses", "extracted_skills",
             "consent_records", "audit_events", "alembic_version", "jobs", "screening_batches",
-            "screening_candidates"} <= tables
+            "screening_candidates", "saved_ai_artifacts"} <= tables
 
 
 def test_models_match_the_migrations():

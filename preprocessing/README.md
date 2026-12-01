@@ -252,7 +252,7 @@ The pipeline handles errors gracefully:
 ## Dependencies
 
 All dependencies are already in `requirements.txt`:
-- `google-generativeai` - LLM extraction
+- `google-genai` - optional LLM extraction
 - Existing NLP libraries for regex processing
 
 ## Future Enhancements

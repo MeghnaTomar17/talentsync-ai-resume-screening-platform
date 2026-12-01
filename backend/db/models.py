@@ -177,6 +177,33 @@ class AuditEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
+class SavedAiArtifact(Base):
+    """A validated Gemini result and its user-owned checklist progress.
+
+    Roadmaps and feedback are immutable generations; checklist state is the
+    only mutable part. JSON is appropriate here because the validated output
+    schema is versioned application data, while every item receives a stable
+    UUID before it is saved.
+    """
+    __tablename__ = "saved_ai_artifacts"
+    __table_args__ = (
+        CheckConstraint("kind IN ('roadmap', 'resume_feedback')", name="ck_saved_ai_artifact_kind"),
+        Index("ix_saved_ai_owner_kind_created", "owner_id", "kind", "created_at"),
+        Index("ix_saved_ai_analysis_kind_created", "analysis_id", "kind", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    analysis_id: Mapped[str] = mapped_column(ForeignKey("analyses.id", ondelete="CASCADE"), nullable=False)
+    kind: Mapped[str] = mapped_column(String(30), nullable=False)
+    payload: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False)
+    progress: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    schema_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    model: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
 # ------------------------------------------------------------------
 # Recruiter jobs and screening (Phase 5)
 # ------------------------------------------------------------------

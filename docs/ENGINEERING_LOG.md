@@ -402,3 +402,37 @@ Without the NLTK corpora (fresh machine before the download step) the same suite
 
 **Not verified**
 Windows (PowerShell commands are written for it but were not executed); FAISS on Windows; real Gemini; production deployment; screen reader; push to GitHub (no credentials here — the owner pushes `phases-7-8`).
+
+## 2026-11-29 — Gemini SDK migration verification
+
+- Replaced runtime usage of the end-of-life `google-generativeai` package with `google-genai==2.34.0`; centralized lazy client keeps the existing `GEMINI_API_KEY`, configured model, JSON output, timeout/retry behavior, and Pydantic validation. Legacy helper entry points now reuse this client.
+- Removed `google-generativeai` and its exclusive `google-ai-generativelanguage` dependency; retained `google-api-core` because another pinned dependency requires it. Updated compatible `google-auth` and added the new SDK's missing pinned dependencies.
+- Verification: complete `tests` suite with `--basetemp=./.pytest_tmp`: 264 passed, 4 skipped, 5 warnings. Two opt-in live Gemini tests separately passed (2 passed). `pip check` clean.
+- Skips: two live checks are opt-in (passed separately); PostgreSQL backup drill requires `TEST_DATABASE_URL` and `pg_dump`; NLTK corpus test requires local stopwords/WordNet corpora.
+- The five suite warnings are SWIG-generated deprecations (`SwigPyPacked`, `SwigPyObject`, `swigvarlink`) emitted by the `faiss-cpu` 1.15.1 extension; no warning suppression or risky FAISS upgrade was applied. The deprecated Gemini SDK warning is absent.
+- No database migrations were run. `.env` was not modified and credentials were not printed.
+
+## 2026-11-29 — AI runtime interpreter and saved progress
+
+- Confirmed the request failure environment mismatch: project `.venv` uses `D:\projects-personal\talentsync-ai-resume-screening-platform\.venv\Scripts\python.exe` with `google-genai==2.34.0` and clean `pip check`; the default `python` on PATH resolves to `C:\Program Files\Python312\python.exe`, where `from google import genai` fails with `ModuleNotFoundError: No module named 'google'`. The server process itself could not be inspected through Windows CIM in this session; setup commands now invoke Uvicorn as a module through the explicit `.venv` interpreter.
+- Gemini call logs now include only the exception's missing module name for `ModuleNotFoundError`, plus response finish reason and response character count; no exception message, credentials, prompt, or response body is logged.
+- Gemini requests now include the matching Pydantic response schema, preserve JSON MIME type and model, and allow one bounded corrective generation after schema validation failure. The configured schema is accepted by the installed SDK.
+- Added migration `0004` and owner-scoped saved AI artifacts. Successful roadmap/feedback generations persist as separate records; stable UUIDs identify roadmap milestones/checklist items and feedback recommendations. Progress updates are transactionally persisted, and source analysis/account deletion cascades to saved artifacts.
+- Verification after implementation: full backend suite 269 passed, 6 skipped, 5 SWIG warnings; frontend lint passed, 36 tests passed, TypeScript and Vite production build passed.
+- Live Gemini checks with the schema-constrained request: Coach service, Roadmap service and Resume Feedback API passed (3 passed). The Career Roadmap API attempt received provider HTTP 429/quota exhaustion (ai_rate_limited) and did not produce a valid endpoint success in this final run. Earlier before schema constraint, both live API routes passed; recheck this route after provider quota resets. All real calls used synthetic test content.
+- Migration `0004` was tested via temporary SQLite only; it was not applied to the configured PostgreSQL database. PostgreSQL backup drill and NLTK corpus test remain skipped for their documented requirements.
+
+## 2026-12-01 — PostgreSQL migration and live AI endpoint verification
+
+- Read-only inspection confirmed configured database `talentsync` at revision `0003`; applied the additive migration `0003 -> 0004` using Alembic.
+- Verified the live database now reports revision `0004` and contains `saved_ai_artifacts`.
+- Ran the real-provider synthetic checks using `.venv` and an isolated temporary SQLite test database: Coach service, Roadmap service, `/ai/resume_feedback`, and `/ai/career_roadmap` all passed (4 passed, 5 pre-existing SWIG/FAISS deprecation warnings). No test users or resumes were inserted into PostgreSQL; `.env` contents and the API key were not printed.
+- No Uvicorn server is currently listening on port 8000. Foreground startup did not bind within the check window in this environment, so successful live API checks refer to FastAPI endpoint tests through its test client, not an externally bound Uvicorn socket.
+
+## 2026-12-01 — Career roadmap response truncation
+
+- Diagnosed the reported `/ai/career_roadmap` 502 from provider logs: Gemini returned `MAX_TOKENS`, leaving incomplete JSON on both attempts. The Resume Coach's correction retry succeeded in the reported session.
+- Raised the structured output budget to 8192 tokens only for `career_roadmap`; all other AI purposes, including Resume Coach, retain 4096. Kept the configured model, retry behavior, response schema validation, and API error handling.
+- Bumped the roadmap prompt version and aligned its Pydantic schema and instructions to a concise maximum of six steps, five learning topics and four completion criteria per step, reducing oversized outputs while retaining the roadmap fields and requirements.
+- Verification: focused AI tests 34 passed; real Gemini roadmap service and `/ai/career_roadmap` API checks 2 passed; full backend suite 270 passed, 6 skipped. The skips are opt-in live checks, the PostgreSQL backup drill, and the NLTK corpus test. Five existing SWIG/FAISS deprecation warnings remain.
+- Live checks used synthetic test content and the API test client with temporary SQLite. No database migration or `.env` edit was made; no credential was printed.

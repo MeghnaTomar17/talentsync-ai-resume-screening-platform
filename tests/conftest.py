@@ -141,7 +141,7 @@ class FakeGemini:
         self.error = None        # exception to raise instead of answering
         self.text = None         # raw text to return instead of the default JSON
 
-    def __call__(self, prompt, timeout):
+    def __call__(self, prompt, timeout, response_schema=None, max_output_tokens=4096):
         import json
         self.prompts.append(prompt)
         if self.error is not None:

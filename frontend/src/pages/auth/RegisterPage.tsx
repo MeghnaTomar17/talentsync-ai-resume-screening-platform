@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { useAuth } from '@/hooks/useAuth';
 import { register } from '@/services/authService';
 import type { Role } from '@/types/api';
@@ -77,7 +78,7 @@ export function RegisterPage() {
       </label>
       <label>
         Password
-        <Input autoComplete="new-password" name="password" placeholder="At least 10 characters" type="password" />
+        <PasswordInput autoComplete="new-password" name="password" placeholder="At least 10 characters" />
         {errors.password && <span className="field-error">{errors.password}</span>}
       </label>
       {errors.form && <p className="field-error" role="alert">{errors.form}</p>}

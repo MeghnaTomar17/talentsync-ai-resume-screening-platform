@@ -8,6 +8,7 @@ for the purpose, no resume data is sent and the provider is not called.
 
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
@@ -18,11 +19,11 @@ from backend.container import feedback_service, roadmap_service
 from backend.core.config import settings
 from backend.core.exceptions import InvalidInputError, MissingResourceError, PermissionDeniedError, RateLimitError
 from backend.core.responses import APIResponse, build_response, start_timer
-from backend.db.models import CONSENT_PURPOSES, AuditEvent, ConsentRecord, User
+from backend.db.models import CONSENT_PURPOSES, AuditEvent, ConsentRecord, SavedAiArtifact, User, utcnow
 from backend.db.session import get_db
 from backend.models import (
     AiFeedbackRequest, AiRoadmapRequest, CareerRoadmapResponse, ConsentRecordOut, ConsentState, ConsentUpdate,
-    ResumeFeedbackResponse,
+    ChecklistProgressUpdate, MilestoneProgressUpdate, ResumeFeedbackResponse,
 )
 
 router = APIRouter(tags=["consent"])
@@ -128,6 +129,71 @@ def record_ai_request(db: Session, user: User, action: str, analysis_id: Optiona
     db.commit()
 
 
+def _artifact_response(record: SavedAiArtifact, kind: str) -> dict:
+    """Build API response from a saved generation and derive progress from persisted IDs."""
+    payload = dict(record.payload)
+    payload.update(id=record.id, analysis_id=record.analysis_id,
+                   created_at=record.created_at, updated_at=record.updated_at)
+    progress_state = record.progress or {}
+    checklist = progress_state.get("checklist", {})
+    milestones = progress_state.get("milestones", {})
+    if kind == "roadmap":
+        steps = (payload.get("structured") or {}).get("steps", [])
+        total_items = sum(len(step.get("checklist_items", [])) for step in steps)
+        completed_items = sum(bool(checklist.get(item["id"])) for step in steps
+                              for item in step.get("checklist_items", []))
+        complete_count = 0
+        for step in steps:
+            items = step.get("checklist_items", [])
+            complete_count += bool(all(checklist.get(item["id"], False) for item in items)) if items else bool(
+                milestones.get(step["milestone_id"], False))
+        total_milestones = len(steps)
+        percentage = round(100 * complete_count / total_milestones) if total_milestones else 0
+        payload["progress"] = {
+            "percent": percentage, "completed_milestones": int(complete_count),
+            "total_milestones": total_milestones, "completed_items": completed_items,
+            "total_items": total_items, "revision": progress_state.get("revision", 0),
+        }
+        for step in steps:
+            items = step.get("checklist_items", [])
+            step["completed"] = (all(checklist.get(item["id"], False) for item in items)
+                                 if items else bool(milestones.get(step["milestone_id"], False)))
+            for item in items:
+                item["completed"] = bool(checklist.get(item["id"], False))
+    else:
+        items = payload.get("recommendation_items", [])
+        completed = sum(bool(checklist.get(item["id"])) for item in items)
+        payload["progress"] = {
+            "percent": round(100 * completed / len(items)) if items else 0,
+            "completed_items": completed, "total_items": len(items),
+            "revision": progress_state.get("revision", 0),
+        }
+        for item in items:
+            item["completed"] = bool(checklist.get(item["id"], False))
+    return payload
+
+
+def _owned_artifact(db: Session, user: User, artifact_id: str, kind: str) -> SavedAiArtifact:
+    record = db.scalar(select(SavedAiArtifact).where(
+        SavedAiArtifact.id == artifact_id, SavedAiArtifact.owner_id == user.id,
+        SavedAiArtifact.kind == kind,
+    ).with_for_update())
+    if record is None:
+        raise MissingResourceError("Saved AI result not found", code="ai_result_not_found")
+    return record
+
+
+def _save_progress(db: Session, record: SavedAiArtifact, key: str, completed: bool) -> None:
+    progress = dict(record.progress or {})
+    checklist = dict(progress.get("checklist", {}))
+    checklist[key] = completed
+    progress["checklist"] = checklist
+    progress["revision"] = int(progress.get("revision", 0)) + 1
+    record.progress = progress
+    record.updated_at = utcnow()
+    db.commit()
+
+
 @router.put("/consents/{purpose}", response_model=APIResponse[ConsentState])
 def update_consent(purpose: str, body: ConsentUpdate, user: User = Depends(require_candidate),
                    db: Session = Depends(get_db)):
@@ -173,9 +239,27 @@ def ai_resume_feedback(body: AiFeedbackRequest, user: User = Depends(require_can
     except Exception as exc:
         record_ai_request(db, user, "gemini_feedback_requested", analysis.id, getattr(exc, "code", "error"))
         raise
+    response_data = ResumeFeedbackResponse(**feedback).model_dump(mode="json")
+    recommendation_items = []
+    structured = response_data.get("structured") or {}
+    for text in structured.get("top_suggestions", []):
+        recommendation_items.append({"id": str(uuid4()), "text": text, "source": "summary"})
+    for section in structured.get("sections", []):
+        for text in section.get("suggestions", []):
+            recommendation_items.append({"id": str(uuid4()), "text": text, "source": section.get("area")})
+    response_data["recommendation_items"] = recommendation_items
+    record = SavedAiArtifact(
+        owner_id=user.id, analysis_id=analysis.id, kind="resume_feedback", payload=response_data,
+        progress={"checklist": {item["id"]: False for item in recommendation_items}, "revision": 0},
+        schema_version=feedback.get("prompt_version", "coach-unknown"), model=settings.gemini_model,
+    )
+    db.add(record)
     record_ai_request(db, user, "gemini_feedback_requested", analysis.id, "ok")
+    db.commit()
+    db.refresh(record)
     return build_response(success=True, message="Feedback generated",
-                          data=ResumeFeedbackResponse(**feedback), start_time=start_time)
+                          data=ResumeFeedbackResponse(**_artifact_response(record, "resume_feedback")),
+                          start_time=start_time)
 
 
 @router.post("/ai/career_roadmap", response_model=APIResponse[CareerRoadmapResponse], dependencies=[_AI_LIMIT])
@@ -197,6 +281,146 @@ def ai_career_roadmap(body: AiRoadmapRequest, user: User = Depends(require_candi
     except Exception as exc:
         record_ai_request(db, user, "gemini_roadmap_requested", analysis.id, getattr(exc, "code", "error"))
         raise
+    response_data = CareerRoadmapResponse(**roadmap).model_dump(mode="json")
+    checklist = {}
+    for step in (response_data.get("structured") or {}).get("steps", []):
+        step["milestone_id"] = str(uuid4())
+        step["checklist_items"] = [{"id": str(uuid4()), "label": label}
+                                   for label in step.get("completion_criteria", [])]
+        checklist.update({item["id"]: False for item in step["checklist_items"]})
+    record = SavedAiArtifact(
+        owner_id=user.id, analysis_id=analysis.id, kind="roadmap", payload=response_data,
+        progress={"checklist": checklist, "milestones": {}, "revision": 0},
+        schema_version=roadmap.get("prompt_version", "roadmap-unknown"), model=settings.gemini_model,
+    )
+    db.add(record)
     record_ai_request(db, user, "gemini_roadmap_requested", analysis.id, "ok")
+    db.commit()
+    db.refresh(record)
     return build_response(success=True, message="Roadmap generated",
-                          data=CareerRoadmapResponse(**roadmap), start_time=start_time)
+                          data=CareerRoadmapResponse(**_artifact_response(record, "roadmap")),
+                          start_time=start_time)
+
+
+@router.get("/ai/career_roadmaps", response_model=APIResponse[List[CareerRoadmapResponse]])
+def list_saved_roadmaps(user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    records = db.scalars(select(SavedAiArtifact).where(
+        SavedAiArtifact.owner_id == user.id, SavedAiArtifact.kind == "roadmap"
+    ).order_by(SavedAiArtifact.created_at.desc())).all()
+    return build_response(success=True, message="Saved roadmaps",
+                          data=[CareerRoadmapResponse(**_artifact_response(r, "roadmap")) for r in records],
+                          start_time=start_timer())
+
+
+@router.get("/ai/career_roadmaps/latest", response_model=APIResponse[CareerRoadmapResponse])
+def latest_saved_roadmap(analysis_id: str, user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    from backend.routers.analyses import get_owned_analysis
+    get_owned_analysis(db, user, analysis_id)
+    record = db.scalar(select(SavedAiArtifact).where(
+        SavedAiArtifact.owner_id == user.id, SavedAiArtifact.analysis_id == analysis_id,
+        SavedAiArtifact.kind == "roadmap").order_by(SavedAiArtifact.created_at.desc()).limit(1))
+    if record is None:
+        raise MissingResourceError("Saved roadmap not found", code="ai_result_not_found")
+    return build_response(success=True, message="Saved roadmap",
+                          data=CareerRoadmapResponse(**_artifact_response(record, "roadmap")),
+                          start_time=start_timer())
+
+
+@router.get("/ai/career_roadmaps/{roadmap_id}", response_model=APIResponse[CareerRoadmapResponse])
+def get_saved_roadmap(roadmap_id: str, user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    record = _owned_artifact(db, user, roadmap_id, "roadmap")
+    return build_response(success=True, message="Saved roadmap",
+                          data=CareerRoadmapResponse(**_artifact_response(record, "roadmap")),
+                          start_time=start_timer())
+
+
+@router.patch("/ai/career_roadmaps/{roadmap_id}/checklist/{item_id}",
+              response_model=APIResponse[CareerRoadmapResponse])
+def update_roadmap_checklist(roadmap_id: str, item_id: str, body: ChecklistProgressUpdate,
+                             user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    record = _owned_artifact(db, user, roadmap_id, "roadmap")
+    allowed = {item["id"] for step in record.payload.get("structured", {}).get("steps", [])
+               for item in step.get("checklist_items", [])}
+    if item_id not in allowed:
+        raise MissingResourceError("Checklist item not found", code="checklist_item_not_found")
+    _save_progress(db, record, item_id, body.completed)
+    return build_response(success=True, message="Progress saved",
+                          data=CareerRoadmapResponse(**_artifact_response(record, "roadmap")),
+                          start_time=start_timer())
+
+
+@router.patch("/ai/career_roadmaps/{roadmap_id}/milestones/{milestone_id}",
+              response_model=APIResponse[CareerRoadmapResponse])
+def update_roadmap_milestone(roadmap_id: str, milestone_id: str, body: MilestoneProgressUpdate,
+                             user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    record = _owned_artifact(db, user, roadmap_id, "roadmap")
+    steps = record.payload.get("structured", {}).get("steps", [])
+    step = next((s for s in steps if s.get("milestone_id") == milestone_id), None)
+    if step is None:
+        raise MissingResourceError("Milestone not found", code="milestone_not_found")
+    progress = dict(record.progress or {})
+    checklist = dict(progress.get("checklist", {}))
+    milestones = dict(progress.get("milestones", {}))
+    items = step.get("checklist_items", [])
+    if items:
+        for item in items:
+            checklist[item["id"]] = body.completed
+        progress["checklist"] = checklist
+    else:
+        milestones[milestone_id] = body.completed
+        progress["milestones"] = milestones
+    progress["revision"] = int(progress.get("revision", 0)) + 1
+    record.progress = progress
+    record.updated_at = utcnow()
+    db.commit()
+    return build_response(success=True, message="Milestone progress saved",
+                          data=CareerRoadmapResponse(**_artifact_response(record, "roadmap")),
+                          start_time=start_timer())
+
+
+@router.delete("/ai/career_roadmaps/{roadmap_id}", response_model=APIResponse[None])
+def delete_saved_roadmap(roadmap_id: str, user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    record = _owned_artifact(db, user, roadmap_id, "roadmap")
+    db.delete(record)
+    db.commit()
+    return build_response(success=True, message="Roadmap deleted", start_time=start_timer())
+
+
+@router.get("/ai/resume_feedback/history", response_model=APIResponse[List[ResumeFeedbackResponse]])
+def list_saved_feedback(analysis_id: str, user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    from backend.routers.analyses import get_owned_analysis
+    get_owned_analysis(db, user, analysis_id)
+    records = db.scalars(select(SavedAiArtifact).where(
+        SavedAiArtifact.owner_id == user.id, SavedAiArtifact.analysis_id == analysis_id,
+        SavedAiArtifact.kind == "resume_feedback").order_by(SavedAiArtifact.created_at.desc())).all()
+    return build_response(success=True, message="Saved feedback",
+                          data=[ResumeFeedbackResponse(**_artifact_response(r, "resume_feedback")) for r in records],
+                          start_time=start_timer())
+
+
+@router.get("/ai/resume_feedback/saved/{analysis_id}", response_model=APIResponse[ResumeFeedbackResponse])
+def latest_saved_feedback(analysis_id: str, user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    from backend.routers.analyses import get_owned_analysis
+    get_owned_analysis(db, user, analysis_id)
+    record = db.scalar(select(SavedAiArtifact).where(
+        SavedAiArtifact.owner_id == user.id, SavedAiArtifact.analysis_id == analysis_id,
+        SavedAiArtifact.kind == "resume_feedback").order_by(SavedAiArtifact.created_at.desc()).limit(1))
+    if record is None:
+        raise MissingResourceError("Saved feedback not found", code="ai_result_not_found")
+    return build_response(success=True, message="Saved feedback",
+                          data=ResumeFeedbackResponse(**_artifact_response(record, "resume_feedback")),
+                          start_time=start_timer())
+
+
+@router.patch("/ai/resume_feedback/saved/{artifact_id}/recommendations/{item_id}",
+              response_model=APIResponse[ResumeFeedbackResponse])
+def update_feedback_recommendation(artifact_id: str, item_id: str, body: ChecklistProgressUpdate,
+                                   user: User = Depends(require_candidate), db: Session = Depends(get_db)):
+    record = _owned_artifact(db, user, artifact_id, "resume_feedback")
+    allowed = {item["id"] for item in record.payload.get("recommendation_items", [])}
+    if item_id not in allowed:
+        raise MissingResourceError("Recommendation not found", code="recommendation_not_found")
+    _save_progress(db, record, item_id, body.completed)
+    return build_response(success=True, message="Recommendation progress saved",
+                          data=ResumeFeedbackResponse(**_artifact_response(record, "resume_feedback")),
+                          start_time=start_timer())

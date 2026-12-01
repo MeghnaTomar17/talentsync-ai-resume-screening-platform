@@ -43,3 +43,25 @@ Thumbs.db
 
 # Database/file backups (contain personal data)
 backups/
+
+.pytest_tmp/
+.pytest_cache/
+.test-temp/
+
+# Local database files and dumps
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.dump
+
+# Local caches and coverage output
+.cache/
+.vite/
+coverage/
+
+# Root npm manifests created by running npm install at the repository root.
+# The maintained frontend manifests live under frontend/.
+/package.json
+/package-lock.json
