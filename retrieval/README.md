@@ -1,5 +1,7 @@
 # FAISS-based Semantic Retrieval Module
 
+> **Repository context:** This guide describes the retrieval implementation used by the backend, including the configured TF-IDF fallback. The React + FastAPI application is canonical; any Streamlit examples refer to the legacy local demo.
+
 ## Overview
 
 This module provides efficient vector-based semantic retrieval using FAISS (Facebook AI Similarity Search) for the TalentSync AI platform. It replaces the brute-force cosine similarity search with a scalable, production-ready solution.

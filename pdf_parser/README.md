@@ -1,5 +1,7 @@
 # Multi-Layer PDF Extraction Pipeline
 
+> **Repository context:** This is the current backend PDF extraction module. The React + FastAPI application is the canonical product; references elsewhere in this guide to Streamlit integration are for the legacy local demo.
+
 ## Overview
 
 This module provides a production-ready, multi-layer PDF extraction pipeline that automatically selects the best parser for resume text extraction. It replaces the single-parser approach (pdfplumber) with a robust fallback strategy that handles various PDF types including Canva resumes, multi-column layouts, scanned documents, and image-heavy PDFs.

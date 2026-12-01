@@ -65,3 +65,7 @@ coverage/
 # The maintained frontend manifests live under frontend/.
 /package.json
 /package-lock.json
+
+# Local-only assistant instructions and owner handoff (local copies are retained).
+/CLAUDE.md
+/OWNER_HANDOFF.md

@@ -12,13 +12,13 @@ It is a test guide, not a claim that every planned feature exists. Record the co
 |---|---|---:|---|
 | Backend unit/API suite | Temporary SQLite by default | Isolated to test run | Safest starting point. `tests/conftest.py` builds the schema from Alembic migrations and uses temporary storage/logs. |
 | Frontend unit suite | jsdom, mocked API | No application database | Safe to run independently. |
-| Browser E2E journey | Running backend + migrated PostgreSQL | **Yes** | Uses synthetic PDFs and creates accounts, jobs, batches and screenings. Use a dedicated disposable test database and storage directory only. The journey deletes its test resume but leaves other created records. |
-| Browser accessibility audit | Running backend + migrated PostgreSQL | **Yes** | Creates candidate/recruiter test data over the API. Use a dedicated test database and storage directory only. |
+| Browser E2E journey (`frontend/e2e/journey.cjs`) | Running backend + migrated PostgreSQL | **Yes** | Uses synthetic fixture PDFs, creates accounts/jobs/analyses/screenings, and leaves some records. It also uses `sample_resume/sample.pdf`; verify that file is authorized for testing. Use a dedicated disposable test database and storage directory only. |
+| Browser accessibility audit (`frontend/e2e/a11y.cjs`) | Running backend + migrated PostgreSQL | **Yes** | Creates candidate/recruiter test data over the API. Use a dedicated test database and storage directory only. |
 | Manual exploratory testing | Running backend + database | Usually | Use test-only accounts and synthetic resumes. Avoid deletion, password-change, purge, restore, or retention actions on real data. |
 
 **Never set `TEST_DATABASE_URL` to the everyday `talentsync` database.** The backend test documentation explicitly says a PostgreSQL test database must be empty and that its data is deleted by the suite. Prefer the default temporary SQLite test mode unless PostgreSQL-specific behavior is the subject of the test.
 
-For browser E2E, configure a separate database (for example, a distinct `talentsync_e2e` database), separate `STORAGE_DIR`, and development CORS origins. Confirm the effective database name and storage path before migrating or starting the API. Do not copy real resumes into E2E fixtures. The committed fixtures in `frontend/e2e/fixtures/` are synthetic.
+For browser E2E, configure a separate database (for example, a distinct `talentsync_e2e` database), separate `STORAGE_DIR`, and development CORS origins. Confirm the effective database name and storage path before migrating or starting the API. Do not copy real resumes into E2E fixtures. The committed fixtures in `frontend/e2e/fixtures/` are synthetic. The browser scripts are optional and their Playwright/axe packages are not in the normal frontend lockfile.
 
 Do not run `backend.maintenance purge`, `check-storage --delete-orphans`, restore, account deletion, or database cleanup against a database containing personal or needed data. Do not enable live Gemini calls unless you intentionally want to send the documented minimized candidate data to Google.
 
@@ -35,7 +35,7 @@ Backend browser testing needs:
 - `APP_ENV=development` and explicit local CORS origins.
 - Gemini may be left unconfigured; core resume and recruiter workflows should still work. Coach/Roadmap then show the appropriate configuration error after consent.
 
-Frontend browser testing needs Node/npm dependencies from `frontend/package-lock.json`, the backend URL above, and a Chromium browser for Playwright E2E.
+Frontend browser testing needs Node/npm dependencies from `frontend/package-lock.json` and the backend URL above. Optional Playwright E2E additionally needs Chromium and the packages listed at the top of each script.
 
 ### Start a local test stack
 
@@ -67,7 +67,7 @@ Start with automated checks; then perform the end-to-end journeys below.
 From the repository root, with the project environment active:
 
 ```powershell
-python -m pytest tests -q
+python -m pytest tests -q -rs --basetemp=./.pytest_tmp
 ```
 
 Expected: pass with temporary SQLite unless the test output explicitly reports an optional test skipped. Gemini is mocked by the test fixtures; this does not verify a live Gemini key or provider availability. The real FAISS retrieval test may load/download the embedding model on first run. Review its skip reason instead of counting a skip as a pass.
@@ -113,7 +113,7 @@ The E2E script is `frontend/e2e/journey.cjs`. It tests a broad candidate and rec
 From `frontend/`, with the isolated test stack running:
 
 ```powershell
-npm install --no-save playwright
+npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node e2e/journey.cjs
 ```
@@ -127,7 +127,7 @@ The axe-based audit is `frontend/e2e/a11y.cjs`. It also creates test accounts/da
 From `frontend/`:
 
 ```powershell
-npm install --no-save playwright axe-core
+npm install --no-save --package-lock=false playwright axe-core
 npx playwright install chromium
 node e2e/a11y.cjs
 ```
@@ -318,7 +318,7 @@ The canonical request/response formats and error codes are in [API.md](API.md). 
 
 ## 8. Responsive, accessibility, and visual checks
 
-Run the Playwright accessibility audit, then manually inspect:
+Run the optional Playwright accessibility audit when its prerequisites are available, then manually inspect:
 
 - Desktop around 1440×900, tablet around 768 px, and phone around 390×844.
 - Every route fits viewport width; tables scroll within their wrapper instead of widening the document.

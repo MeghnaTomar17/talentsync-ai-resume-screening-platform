@@ -1,5 +1,7 @@
 # Production-Ready Skill Extraction Pipeline
 
+> **Repository context:** This module is used by the FastAPI analysis pipeline. The React + FastAPI application is the canonical product; any Streamlit examples refer to the legacy local demo.
+
 ## Overview
 
 This module provides a production-ready, multi-method skill extraction pipeline that primarily uses regex-based pattern matching with normalization and categorization. LLM-powered extraction is available as an optional enhancement for improved accuracy when needed.

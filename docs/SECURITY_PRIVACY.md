@@ -84,7 +84,7 @@ Scores are decision-support signals, not hiring decisions (shown in the app foot
 
 ## Dependencies
 
-`pip-audit -r requirements.txt` and `npm audit` reported no known vulnerabilities on 2026-11-29 after the upgrades in that change (ENGINEERING_LOG).
+**Historical scan only:** `pip-audit -r requirements.txt` and `npm audit` reported no known vulnerabilities on 2026-11-29 after the upgrades recorded in [ENGINEERING_LOG.md](ENGINEERING_LOG.md). This is not a current dependency audit; rerun the commands against the present lockfiles before making a current security claim.
 
 ## Known gaps
 

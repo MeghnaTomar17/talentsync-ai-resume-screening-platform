@@ -1,315 +1,328 @@
-# TalentSync AI
+<p align="center">
+  <img src="frontend/public/brand/talentsync-orbital-mark.png" alt="TalentSync AI orbital mark" width="112" />
+</p>
 
-**Resume intelligence, candidate–job matching, recruiter screening, and practical career growth in one private workspace.**
+<p align="center">
+  <img src="docs/assets/talentsync-readme-banner.svg" alt="TalentSync AI — Potential, decoded. Resume intelligence, job matching, and career growth in one workspace." width="100%" />
+</p>
 
-TalentSync AI turns a resume and a target role into an explainable analysis: extracted skills, transparent ATS-style scoring, semantic matches, skill gaps, and next steps. Candidates can keep resume versions and analyses, request consent-gated Gemini feedback and learning roadmaps, and track progress across sessions. Recruiters can manage jobs, screen batches of resumes, compare candidates, review analytics, and export safe CSV reports.
+<p align="center">
+  <strong>Potential, decoded.</strong><br />
+  An explainable resume analysis, job-matching, recruiter-screening, and career-development workspace.
+</p>
 
-> Scores are decision-support signals, not hiring decisions. TalentSync does not infer protected traits. AI feedback is advisory and never changes deterministic analysis scores.
+<p align="center">
+  <a href="#why-talentsync">Overview</a> ·
+  <a href="#capabilities">Capabilities</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#get-started">Get started</a> ·
+  <a href="#quality-checks">Testing</a> ·
+  <a href="docs/README.md">Documentation</a>
+</p>
 
----
+<p align="center">
+  <img alt="Python 3.11–3.13" src="https://img.shields.io/badge/Python-3.11%E2%80%933.13-3776AB?logo=python&logoColor=white" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white" />
+  <img alt="React and TypeScript" src="https://img.shields.io/badge/UI-React%2019%20%2B%20TypeScript-3178C6?logo=react&logoColor=white" />
+  <img alt="Vite" src="https://img.shields.io/badge/Build-Vite-646CFF?logo=vite&logoColor=white" />
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white" />
+  <img alt="Gemini with google-genai" src="https://img.shields.io/badge/Optional%20AI-Gemini%20%2F%20google--genai-8E75B2?logo=googlegemini&logoColor=white" />
+  <img alt="Pytest" src="https://img.shields.io/badge/Tests-pytest%20%7C%20Vitest-6B4FBB" />
+</p>
 
-## What the product does
-
-### Candidate workspace
-
-- Upload private PDF resumes; retain named resumes and version history.
-- Parse text using PDF extraction with bounded optional OCR, then inspect extraction quality and warnings.
-- Analyze a saved resume version against a supplied job description or the sample-job dataset.
-- Review extracted skills, evidence, partial matches, missing skills, semantic similarity, ATS-style score breakdowns, and ranked job matches.
-- Compare saved analyses across resume versions or target jobs.
-- Set a target role and manage profile, privacy, consent, sessions, password, and account data.
-- Request Gemini Resume Coach feedback and Career Roadmaps only after purpose-specific consent.
-- Reopen saved feedback and roadmaps without another provider request. Track recommendation and learning checklist progress across sign-ins and devices.
-
-### Recruiter workspace
-
-- Create and manage jobs with recruiter-reviewed requirements.
-- Parse a job description into editable suggestions before saving it.
-- Upload batches of candidate resumes for a specific job; review parsed, failed, and duplicate files.
-- Rank candidates with the same explainable scoring pipeline; rescore when role requirements change.
-- Compare candidates, inspect per-skill coverage, review job analytics, and export formula-safe CSV.
-- Recruiter resume copies remain isolated from candidate accounts; each recruiter's records are private to that recruiter.
-
-### AI features
-
-- Google Gemini is optional. Resume Coach and Roadmap use the supported `google-genai` SDK from a lazy backend-only client.
-- The configured model defaults to `gemini-2.5-flash`. The API key stays on the server in `GEMINI_API_KEY`.
-- The Coach sends minimized resume text only after consent. The Roadmap sends skills, gaps, role, and user-entered learning goals, never resume text.
-- Structured JSON output is requested against the Pydantic response schema, validated before use, and retried once for transient provider failures or an invalid structured response.
-- Saved AI generations are versioned records associated with the authenticated user and analysis. Regeneration creates another history item; a failure preserves prior saved content.
-- The AI does not assign or modify ATS or semantic scores, fabricate achievements, or return provider prompts/raw responses to the browser.
+<p align="center"><em>No hosted demo or CI status badge is shown: this repository has no verified public deployment or configured GitHub Actions workflow.</em></p>
 
 ---
+
+## Why TalentSync
+
+Keyword-only screening can miss transferable skills and gives candidates little explanation for a score. TalentSync combines a deterministic resume-analysis pipeline with semantic job matching, evidence-linked skill extraction, and optional generative career guidance. Its goal is to make the analysis understandable and useful to both candidates and recruiters.
+
+The AI features are optional. Resume Coach and Career Roadmap run only after a candidate grants separate, purpose-specific consent. Their output is advisory: it does not set or change ATS scores and is validated before it is saved.
+
+> **Decision support, not a hiring decision.** Scores and recommendations are signals for human review. They are not guarantees of suitability and should not be used as the sole basis for employment decisions.
+
+## Capabilities
+
+| Workspace | Implemented capabilities |
+|---|---|
+| **Candidate** | Private PDF uploads and versions; extraction-quality feedback; saved, immutable analyses; skill evidence and gaps; explainable ATS components; sample-job matches; analysis comparison and history; profile and account-data controls. |
+| **Recruiter** | Job creation and lifecycle; editable rule-based job requirement suggestions; bounded batch resume screening; per-file status and retry; explainable ranking and re-scoring; candidate comparison; job analytics; formula-safe CSV export. |
+| **Career intelligence** | Consent-gated Gemini Resume Coach and Career Roadmap; schema-constrained JSON; server-side Pydantic validation; saved generations; persisted recommendation, milestone, and checklist progress. |
+| **Reliability and privacy** | Role and owner checks; Argon2id password hashing; opaque cookie sessions; CSRF header and explicit CORS checks; bounded PDF/OCR processing; structured errors; health and readiness endpoints; database migrations; automated backend and frontend tests. |
+
+### How a candidate analysis works
+
+```mermaid
+flowchart LR
+    A[PDF upload] --> B[File and page validation]
+    B --> C[PDF text extraction]
+    C --> D{Text quality}
+    D -->|Needs OCR and enabled| E[Bounded OCR]
+    D -->|Usable text| F[Normalize and extract skills]
+    E --> F
+    F --> G[Evidence-backed skill details]
+    G --> H[Deterministic ATS components]
+    G --> I[Semantic resume and job similarity]
+    I --> J[FAISS sample-job retrieval]
+    J -->|Unavailable| K[TF-IDF fallback]
+    H --> L[Saved analysis and explanation]
+    I --> L
+    K --> L
+    L --> M{Candidate requests optional AI?}
+    M -->|No| N[Analysis remains usable without Gemini]
+    M -->|Yes, after feature consent| O[Gemini feedback or roadmap]
+    O --> P[Validate structured output]
+    P --> Q[Persist generation and progress]
+```
+
+**Deterministic work** includes PDF validation and extraction, controlled-vocabulary skill detection, ATS component calculation, sample-job ranking, and progress persistence. **Generative work** is limited to explicitly requested Coach and Roadmap calls after consent. Coach receives minimized resume text; Roadmap receives role, skill gaps, and learning inputs rather than the resume text.
+
+### ATS scoring and matching
+
+The stored, versioned ATS formula combines three bounded components:
+
+| Component | Weight | What it represents |
+|---|---:|---|
+| Semantic similarity | 40% | Sentence-Transformer similarity between the resume and target job text |
+| Skill overlap | 30% | Coverage of the job's extracted required skills |
+| Resume quality heuristic | 30% | A deterministic content-quality heuristic, not a probability or model confidence |
+
+Job recommendations use the shipped sample-job dataset. The retrieval method is recorded with results. FAISS plus Sentence Transformers is the normal semantic path; TF-IDF is the explicit fallback when FAISS or its index is unavailable. A fallback result is labelled so it is not presented as semantic retrieval.
 
 ## Architecture
 
-```text
-React + TypeScript + Vite
-        │ cookie session, CSRF header, JSON envelopes
-        ▼
-FastAPI ── authentication / candidate APIs / recruiter APIs / consent-gated AI
-        │
-        ├── PostgreSQL via SQLAlchemy 2 and Alembic
-        ├── Private generated-key resume storage
-        ├── PDF parsing, OCR limits, NLP skill extraction
-        ├── Sentence Transformers + FAISS semantic retrieval
-        │        └── TF-IDF fallback when semantic retrieval is unavailable
-        └── Google Gemini via google-genai (optional)
+```mermaid
+flowchart TB
+    Browser[React 19 and TypeScript]
+    API[FastAPI application]
+    Auth[Session auth, roles, CSRF, CORS]
+    Routers[Auth, resume, analysis, consent and recruiter routers]
+    Resume[PDF parsing and bounded OCR]
+    Skills[Text cleanup and controlled skill extraction]
+    Score[ATS scoring and explanation]
+    Search[Sentence Transformers and FAISS]
+    Fallback[TF-IDF fallback]
+    Gemini[Optional Gemini via google-genai]
+    Validate[Pydantic response validation]
+    DB[(PostgreSQL through SQLAlchemy and Alembic)]
+    Files[(Private generated-key PDF storage)]
+
+    Browser -->|Cookie session, JSON, CSRF header| API
+    API --> Auth
+    API --> Routers
+    Routers --> Resume --> Skills
+    Skills --> Score
+    Skills --> Search
+    Search -->|Unavailable| Fallback
+    Routers -->|Explicit consent and user action| Gemini --> Validate
+    Routers --> DB
+    Validate --> DB
+    Resume --> Files
 ```
 
-The React application in `frontend/` is the canonical product UI. `app/streamlit_app.py` is a legacy local demo, not the authenticated production workflow.
+The React application in `frontend/` is the canonical product interface. `app/streamlit_app.py` is a legacy local demo. It is not the authenticated candidate or recruiter workflow and should not be exposed as a public service.
 
-### Main technology
+### Technology choices
 
-| Area | Implementation |
-|---|---|
-| Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, Axios, Recharts, Framer Motion |
-| API | Python, FastAPI, Pydantic, cookie-based sessions |
-| Persistence | PostgreSQL, SQLAlchemy 2, Alembic; SQLite is for isolated tests |
-| Resume processing | pdfplumber, PyMuPDF, pypdf, bounded EasyOCR, NLTK, controlled skill vocabulary |
-| Retrieval | Sentence Transformers embeddings, FAISS index, TF-IDF fallback |
-| Optional AI | `google-genai`, structured JSON, server-side Pydantic validation, explicit consent |
-| Tests | pytest, Vitest, Testing Library; opt-in live Gemini tests use synthetic inputs |
+| Layer | Technologies | Role in this repository |
+|---|---|---|
+| Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, Axios, Recharts | Responsive candidate and recruiter workflows, typed API access, and client-side data state |
+| Backend | Python, FastAPI, Pydantic | Request validation, API envelopes, role-based routes, and application services |
+| Persistence | PostgreSQL, SQLAlchemy 2, Alembic | User, resume, analysis, recruiter, consent, and saved AI-result records |
+| Resume/NLP | pdfplumber, PyMuPDF, pypdf, optional EasyOCR, NLTK, project skill vocabulary | Bounded extraction, text normalization, and evidence-bearing skill details |
+| Matching | Sentence Transformers, FAISS, scikit-learn TF-IDF | Semantic similarity and a labelled retrieval fallback |
+| Optional generation | Google Gemini through `google-genai` | Consent-gated feedback and learning-roadmap generation |
+| Quality | pytest, Vitest, Testing Library, Oxlint, TypeScript | Backend, frontend, and static quality checks |
 
----
+## Get started
 
-## Repository map
+This is a local development setup. It requires a PostgreSQL database and does not ship Docker or a deployment definition.
 
-```text
-backend/
-  auth.py, main.py, models.py       FastAPI app, authorization, request/response schemas
-  core/                             settings, security, logging, errors and envelopes
-  db/                               SQLAlchemy models, engine and sessions
-  routers/                          auth, resumes, analyses, consents/AI, recruiter jobs
-  services/                         parsing, analysis, retrieval, feedback, roadmap, Gemini client
-preprocessing/                      text cleaning, skill extraction and normalization
-pdf_parser/                         PDF extraction and OCR support
-frontend/src/
-  pages/app/                        candidate and recruiter workflows
-  components/                       reusable UI, privacy, brand and interaction components
-  services/                         typed API calls
-  types/                            API contracts
-migrations/versions/                ordered, additive Alembic schema changes
-tests/                              SQLite-safe automated backend coverage
-tests/manual/                       opt-in provider/PostgreSQL checks
-docs/                               setup, API, database, security, testing and operations
-datasets/                           sample resume/job data used by local evaluation
-faiss_index/                        shipped sample-job retrieval index
+### Prerequisites
+
+- Git
+- Python 3.11–3.13 (the project’s recent test runs use Python 3.12)
+- Node.js 22 LTS and npm compatible with the committed frontend lockfile
+- PostgreSQL (the project has run against PostgreSQL 16 and 18)
+- Network access on first use to download the configured embedding model; EasyOCR may download model files if scanned pages require OCR
+
+### 1. Clone and create the Python environment
+
+```bash
+git clone https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform.git
+cd talentsync-ai-resume-screening-platform
+python -m venv .venv
 ```
 
----
-
-## Run locally on Windows
-
-Use PowerShell from the repository root. The explicit `.venv` interpreter in the Uvicorn command prevents the server from silently using a different Python than the one where dependencies were installed.
-
-### 1. Prerequisites
-
-- Python 3.11–3.13
-- Node.js and npm compatible with the committed lockfile
-- PostgreSQL 18 (or a supported PostgreSQL version) and a database/user prepared for TalentSync
-- Git LFS only if the chosen checkout source requires it for the repository's large assets
-
-Do not point tests at a database containing user data. Backend test configuration uses a temporary SQLite database by default.
-
-### 2. Python environment
+Activate the environment and install the backend dependencies:
 
 ```powershell
-py -3.12 -m venv .venv
+# Windows PowerShell
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+python -m nltk.downloader stopwords wordnet
 ```
 
-If `.venv` already exists, reuse it and install the declared dependencies into that environment rather than replacing it.
+```bash
+# macOS / Linux
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m nltk.downloader stopwords wordnet
+```
 
-### 3. Environment configuration
+NLTK stopwords and WordNet keep text-cleaning behavior aligned with the shipped job index. Missing corpora can cause readiness to report a degraded cleaning mode.
+
+### 2. Configure the local backend
 
 ```powershell
+# Windows PowerShell, repository root
 Copy-Item .env.example .env
 ```
 
-Edit the local `.env` with your own PostgreSQL connection values. Never commit or paste `.env` contents. The application expects:
+Set `DATABASE_URL` to a PostgreSQL database and credentials you control. `GEMINI_API_KEY` is optional; deterministic analysis and matching do not require it. Keep `.env` local and private.
 
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | PostgreSQL SQLAlchemy URL, e.g. `postgresql+psycopg://USER:PASSWORD@localhost:5432/DBNAME` |
-| `GEMINI_API_KEY` | Optional Google AI Studio key; omit/leave blank to run deterministic features without Gemini |
-| `GEMINI_MODEL` | Optional model override; default `gemini-2.5-flash` |
-| `GEMINI_TIMEOUT_SECONDS` | Provider request timeout; default 30 seconds |
-| `GEMINI_MAX_RETRIES` | Extra attempts for transient failures; default 1, no retry for quota errors |
-| `AI_DAILY_LIMIT_PER_USER` | Per-user Coach/Roadmap daily usage limit; default 20 |
-| `STORAGE_DIR` | Private resume storage directory; default `storage` |
-| `CORS_ORIGINS` | JSON list of allowed browser origins; wildcard `*` is rejected |
-| `APP_ENV` | `development` or `production`; production enforces HTTPS-safe settings |
-| `SESSION_COOKIE_SECURE` | Set `true` when served over HTTPS; required in production |
-| `RETRIEVAL_BACKEND` | `faiss` by default; use `tfidf` for keyword fallback |
-| `FAISS_STARTUP_PROBE` | Child-process import probe for FAISS; defaults to `true` |
-| `MAX_UPLOAD_MB`, `MAX_PDF_PAGES`, `MAX_OCR_PAGES` | Resume upload and parsing bounds |
+The application uses Alembic migrations. **Inspect the configured database and current revision before applying migrations**; see [Database setup and migrations](docs/DATABASE.md) and the [Windows setup guide](docs/LOCAL_SETUP.md). The README does not assume that a database exists or that it is safe to alter.
 
-The complete environment template documents further security, retention, rate-limit, and batch-screening settings.
-
-### 4. Database schema
-
-Inspect the current revision first:
+### 3. Start the API
 
 ```powershell
-.\.venv\Scripts\python.exe -m alembic current
-```
-
-After confirming the target `DATABASE_URL` and taking an appropriate backup, apply committed migrations:
-
-```powershell
-.\.venv\Scripts\python.exe -m alembic upgrade head
-```
-
-Current head is `0004` (`saved_ai_artifacts`). This additive migration stores validated AI result generations and their progress. It does not create a PostgreSQL database or reset existing data. See [docs/DATABASE.md](docs/DATABASE.md) and [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) before changing a database.
-
-### 5. Start the backend
-
-```powershell
+# From the repository root with the virtual environment active
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --port 8000
 ```
 
-- API documentation: http://localhost:8000/docs
-- Liveness: http://localhost:8000/health
-- Dependency readiness: http://localhost:8000/ready?check=true
+On macOS/Linux, use `uvicorn backend.main:app --reload --port 8000` inside the active virtual environment.
 
-`/health` reports process liveness only. `/ready` checks database connectivity/migration state, retrieval, text-cleaning mode, and whether the optional Gemini key is configured. A missing Gemini key does not disable deterministic resume analysis.
+| Local URL | Purpose |
+|---|---|
+| `http://localhost:8000/docs` | Interactive OpenAPI docs in development |
+| `http://localhost:8000/health` | Process liveness |
+| `http://localhost:8000/ready?check=true` | Database, migration, retrieval, and optional AI readiness |
 
-### 6. Start the frontend
+`/health` does not imply that the database or retrieval index is ready. Check `/ready` separately.
 
-In a second PowerShell window:
+### 4. Start the frontend
+
+Open a second terminal:
 
 ```powershell
 Set-Location frontend
 npm ci
+Copy-Item .env.example .env
 npm run dev
 ```
 
-Open http://localhost:5173. The API base defaults to `http://localhost:8000`; override it with `VITE_API_BASE_URL` only when the API is hosted elsewhere.
+Open `http://localhost:5173`. The frontend API base defaults to `http://localhost:8000`; configure `VITE_API_BASE_URL` in `frontend/.env` only when the API is elsewhere.
 
----
+### 5. Try the workflows
 
-## Main application workflows
+1. Register as a candidate, upload a PDF, and inspect extraction quality and the analysis breakdown.
+2. Review evidence-backed skills, gaps, semantic matching, and sample-job recommendations.
+3. Grant separate consent before requesting Resume Coach feedback or a Career Roadmap.
+4. Reopen saved generations and update recommendation or checklist progress.
+5. Register as a recruiter in a separate session, create a job, screen candidate PDFs, compare results, and inspect export/analytics.
 
-### Candidate
+The [workflow testing handbook](docs/WORKFLOW_TESTING_HANDBOOK.md) contains the detailed manual walkthrough. No public demo is currently deployed.
 
-1. Register or sign in as a candidate.
-2. Upload a PDF in Resume Library; review parsing quality and extracted text.
-3. Run an analysis against a job description or sample match.
-4. Inspect skill evidence, ATS breakdown, semantic match, and missing requirements.
-5. To use Coach or Roadmap, review and grant the distinct consent for that feature.
-6. Generate feedback or a roadmap explicitly. Each successful generation is saved separately.
-7. Return to a saved generation or mark checklist items complete; progress survives refresh and sign-in.
-8. Upload a new resume version and create a new analysis to calculate new scores. Completing AI checklist items never changes scores.
+## API at a glance
 
-### Recruiter
+All APIs use a common JSON response envelope. State-changing requests require the `X-Requested-With: XMLHttpRequest` header. The current OpenAPI schema is served at `/docs` in development.
 
-1. Register or sign in as a recruiter and create a job.
-2. Confirm title, description, location, work mode, and required/preferred skills.
-3. Upload candidate resume copies to that job; inspect failures and duplicates.
-4. Review ranking, stale-score indicators, candidate detail, and comparison.
-5. Use analytics and CSV export for the job; recruiter records and candidate-owned resumes are isolated.
-
-### Optional live Gemini check
-
-The two unit-independent service checks and two actual API endpoint checks use synthetic resume content and a temporary test database. They consume provider quota. Never use a real applicant's data for this diagnostic.
-
-```powershell
-$env:RUN_GEMINI_LIVE = "1"
-$env:GEMINI_API_KEY = "your-key"
-.\.venv\Scripts\python.exe -m pytest tests/manual/test_gemini_live.py tests/manual/test_gemini_api_live.py -v -rs --basetemp=./.pytest_tmp
-Remove-Item Env:RUN_GEMINI_LIVE, Env:GEMINI_API_KEY
-```
-
-Do not put the key on a command line that will be saved in shell history or share terminal output containing it.
-
----
-
-## API surface
-
-Every response uses a common success/error envelope. Authenticated writes require the `X-Requested-With: XMLHttpRequest` header. Browser sessions use HttpOnly cookies; credentials are never stored in browser local storage.
-
-| Area | Principal routes |
+| Capability | Main routes |
 |---|---|
-| Operations | `GET /health`, `GET /ready`, `GET /` |
-| Authentication | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `POST /auth/logout_all`, `GET/PATCH /auth/me`, export and account deletion routes |
-| Candidate resumes | `/resumes` and version routes; upload, list, read, download, rename and delete owned records |
-| Analyses | `/analyses` create/list/read/delete and `/analyses/compare` |
-| Consent | `GET /consents`, `PUT /consents/{purpose}`, `GET /consents/history` |
-| AI generation | `POST /ai/resume_feedback`, `POST /ai/career_roadmap` |
-| Saved AI results | `/ai/resume_feedback/history`, `/ai/resume_feedback/saved/...`, `/ai/career_roadmaps` and checklist/milestone routes |
-| Recruiter jobs | `/jobs` create/list/parse/update/status, candidate screening, retry, rescore, comparison, analytics and CSV export |
-| Legacy compatibility | Stateless `/upload_resume`, `/analyze_resume`, `/rank_candidates`, `/resume_feedback`, `/career_roadmap` |
+| Health/readiness | `GET /health`, `GET /ready`, `GET /` |
+| Authentication and account | `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`, `/auth/me/export`, `/auth/password`, `/auth/logout_all` |
+| Candidate resumes | `/resumes` and resume-version routes |
+| Candidate analysis | `/analyses`, `/analyses/compare`, and analysis detail routes |
+| Optional AI and consent | `/consents`, `/consents/history`, `/ai/resume_feedback`, `/ai/career_roadmap`, and saved-result/progress routes |
+| Recruiter screening | `/jobs`, `/jobs/parse`, job candidates, rescore, compare, analytics, CSV export, and `/screenings` |
+| Compatibility endpoints | `/upload_resume`, `/analyze_resume`, `/rank_candidates`, `/resume_feedback`, `/career_roadmap` |
 
-See [docs/API.md](docs/API.md) for request/response details and stable error codes.
+See the full [API reference](docs/API.md) for methods, request fields, permissions, and error codes.
 
----
+## Environment configuration
 
-## Testing and quality checks
+The backend reads the root `.env`; the frontend reads `frontend/.env`. Never commit either local file. The supported variables, defaults, and development/production notes are documented in [Configuration reference](docs/CONFIGURATION.md); safe placeholders are in [.env.example](.env.example) and [frontend/.env.example](frontend/.env.example).
 
-Run backend tests with the Windows-safe temporary directory:
+Key settings include `DATABASE_URL`, `STORAGE_DIR`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `APP_ENV`, `SESSION_COOKIE_SECURE`, `CORS_ORIGINS`, `RETRIEVAL_BACKEND`, upload bounds, and `VITE_API_BASE_URL`.
+
+## Quality checks
+
+From the repository root, with the project virtual environment active:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q -rs --basetemp=./.pytest_tmp
+python -m pytest tests -q -rs --basetemp=./.pytest_tmp
+python tests\evaluate_skill_extraction.py
 ```
 
-The normal backend suite uses a temporary SQLite database and mocks Gemini. It does not verify PostgreSQL service availability or live provider access. PostgreSQL backup/restore checks require a dedicated `TEST_DATABASE_URL` and PostgreSQL tools; NLTK-dependent tests require the stopwords and WordNet corpora.
+From `frontend/`:
 
-Run frontend checks from `frontend/`:
-
-```powershell
+```bash
 npm run lint
 npm test
 npm run build
 ```
 
-For repeatable local setup, end-to-end workflows, accessibility and manual scenarios, see [docs/TESTING.md](docs/TESTING.md) and [docs/WORKFLOW_TESTING_HANDBOOK.md](docs/WORKFLOW_TESTING_HANDBOOK.md).
+The standard backend suite uses temporary SQLite data and mocks Gemini. It does not verify a live PostgreSQL service or call Gemini. PostgreSQL backup/restore checks need a dedicated empty test database and `pg_dump`; live Gemini checks are opt-in and may consume provider quota. Current and historical pass/skip counts are recorded in the [engineering log](docs/ENGINEERING_LOG.md). Optional Playwright browser journeys and an axe/keyboard audit live in `frontend/e2e/`; they are separate from `npm test` and require their documented browser-test prerequisites. Use the [workflow handbook](docs/WORKFLOW_TESTING_HANDBOOK.md).
+
+## Security, privacy, and limitations
+
+- Passwords use Argon2id. Sessions use opaque HttpOnly cookies; the database stores a hash of the session token.
+- Mutating API requests require a CSRF header. CORS uses explicit origins and does not allow wildcard origins with credentials.
+- Uploaded PDFs are size/page bounded, stored under generated keys outside the web root, and scoped to the owning account or recruiter job. Parser and OCR quality varies with document layout.
+- AI is optional and gated by separate consent. Requests are minimized by purpose; structured outputs are validated. AI suggestions are not verified facts and must be reviewed.
+- Request-rate counters are in process memory. Running multiple workers does not share those counters; see [Threat model](docs/THREAT_MODEL.md).
+- Email verification and self-service password reset are not implemented. A signed-in user can change their password.
+- The shipped job corpus and retrieval index are sample data. Confirm third-party resume-dataset redistribution rights before republishing the corpus.
+- A removed resume file may remain in older Git history; ordinary file removal does not erase history. History rewriting requires a separate owner decision.
+- There is no `LICENSE` file. No reuse or redistribution permission should be assumed until the project owner selects a license.
+
+These are implemented controls and known limitations, not a security certification or compliance claim. Review [Security and privacy](docs/SECURITY_PRIVACY.md), [Threat model](docs/THREAT_MODEL.md), and [Deployment guidance](docs/DEPLOYMENT.md) before deployment.
+
+## Deployment status
+
+No hosted environment, CI/CD workflow, Docker setup, or public demo is configured in this repository. [Deployment guidance](docs/DEPLOYMENT.md) describes production requirements and an example topology; it is not evidence of a verified deployment.
+
+## Repository map
+
+```text
+backend/                 FastAPI app, routers, settings, security, services, persistence
+matching/                ATS scoring, semantic similarity, skill gaps
+pdf_parser/              PDF extraction and OCR strategy
+preprocessing/           Text cleaning, skill extraction, normalization, categorization
+retrieval/                FAISS index and search helpers
+utils/                    Compatibility helpers, explanations, and domain utilities
+frontend/src/              React application, routes, pages, components, API client
+migrations/versions/       Ordered Alembic schema migrations
+tests/                     Backend tests and skill extraction evaluation
+tests/manual/              Opt-in live Gemini/API checks
+datasets/                  Sample resume/job corpus used by local workflows
+faiss_index/               Shipped sample-job retrieval index and metadata
+docs/                       Setup, API, database, security, testing, operations, history
+notebooks/                  Project exploration and parser/preprocessing notebooks
+app/                        Legacy Streamlit demo
+```
+
+Generated environments, caches, local databases, uploaded resumes, logs, and backups are excluded by `.gitignore`.
+
+## Documentation map
+
+Start at the [documentation index](docs/README.md). Useful paths:
+
+- [Windows local setup](docs/LOCAL_SETUP.md) · [Configuration reference](docs/CONFIGURATION.md) · [Database](docs/DATABASE.md)
+- [API reference](docs/API.md) · [Testing](docs/TESTING.md) · [Workflow testing handbook](docs/WORKFLOW_TESTING_HANDBOOK.md)
+- [Operations](docs/OPERATIONS.md) · [Security and privacy](docs/SECURITY_PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Deployment](docs/DEPLOYMENT.md)
+- [Skill extraction evaluation](docs/SKILL_EXTRACTION_EVALUATION.md) · [Engineering log](docs/ENGINEERING_LOG.md) · [Historical baseline audit](docs/BASELINE_AUDIT.md)
+- [PDF parser guide](pdf_parser/README.md) · [Preprocessing guide](preprocessing/README.md) · [Retrieval guide](retrieval/README.md) · [Backend guide](backend/README.md)
+
+## Contributing and attribution
+
+Keep changes focused, preserve existing work, and include tests for behavior changes. Before proposing changes, run the relevant checks and inspect `git diff --check`. Follow the documented security and privacy boundaries when using resume data.
+
+Repository maintainer: [@MeghnaTomar17](https://github.com/MeghnaTomar17). The repository currently has no `CONTRIBUTING.md`, `SECURITY.md`, or `LICENSE` file; security concerns can be reported through the [GitHub repository](https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform).
 
 ---
 
-## Privacy and security
-
-- Resume PDFs and extracted text live in private storage/database records and are not publicly served.
-- Every resume, analysis, recruiter, roadmap, feedback, and progress operation is scoped to the authenticated owner.
-- Gemini receives only purpose-specific, minimized inputs after explicit consent. Roadmap requests never include resume text.
-- AI outputs are treated as untrusted structured data, validated with Pydantic, and rendered as text rather than HTML.
-- Logs contain request metadata, not credentials, resume text, prompts, or full AI responses.
-- Account or source analysis deletion cascades to associated saved AI generations and checklist progress.
-- Production requires HTTPS, secure cookies, explicit HTTPS CORS origins, and a real PostgreSQL password. Do not expose the legacy Streamlit demo publicly.
-
-Review [docs/SECURITY_PRIVACY.md](docs/SECURITY_PRIVACY.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) before deployment.
-
----
-
-## Documentation
-
-- [Windows local setup](docs/LOCAL_SETUP.md)
-- [API reference](docs/API.md)
-- [Database and migrations](docs/DATABASE.md)
-- [Testing guide](docs/TESTING.md)
-- [Complete workflow testing handbook](docs/WORKFLOW_TESTING_HANDBOOK.md)
-- [Operations, backups and retention](docs/OPERATIONS.md)
-- [Security and privacy](docs/SECURITY_PRIVACY.md)
-- [Deployment guidance](docs/DEPLOYMENT.md)
-- [Engineering log](docs/ENGINEERING_LOG.md)
-
-## Current limitations
-
-- Production deployment requires owner-managed PostgreSQL, HTTPS, reverse proxy, backup, and secrets configuration.
-- OCR and PDF reading quality depends on source document quality; complex multi-column layouts can affect extraction order.
-- FAISS/embedding availability is machine-dependent; the TF-IDF retrieval fallback remains available.
-- Gemini is optional and subject to provider availability, quota, model compatibility, and consent.
-- Email verification and password reset are not implemented; a signed-in user can change their password.
-- Automated accessibility checks do not replace a human screen-reader review.
-
----
-
-## Contributing safely
-
-1. Create a focused branch and preserve existing local work.
-2. Make schema changes with additive Alembic migrations; do not use `create_all()` against application databases.
-3. Add tests for ownership, data retention, error paths, and both SQLite and PostgreSQL behavior where relevant.
-4. Keep secrets in local environment configuration and synthetic data in tests.
-5. Run backend tests, frontend lint/tests/build, and inspect `git diff --check` before proposing a change.
+<p align="center"><sub>Built to make resume analysis more explainable and career progress more actionable.</sub></p>

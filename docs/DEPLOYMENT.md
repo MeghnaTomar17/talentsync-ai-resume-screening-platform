@@ -8,7 +8,7 @@ This repository is verified for **local** use (docs/LOCAL_SETUP.md). This page d
 Browser ──HTTPS──> reverse proxy (TLS, body-size limit, static files)
                      ├── https://app.example.org  → frontend/dist (static files from `npm run build`)
                      └── https://api.example.org  → uvicorn backend.main:app on 127.0.0.1:8000 (one worker)
-                                                      ├── PostgreSQL 16 (not exposed to the internet)
+                                                      ├── PostgreSQL (16 was used in recorded verification; confirm your selected production version; not internet-exposed)
                                                       └── STORAGE_DIR on a private disk (never served)
 ```
 
