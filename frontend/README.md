@@ -1,32 +1,49 @@
-# React + TypeScript + Vite
+# TalentSync AI frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The `frontend/` directory contains the canonical TalentSync product interface: a React 19 and TypeScript single-page application built with Vite. Candidate, recruiter, authentication, analysis, and career-guidance workflows use the FastAPI backend. The old Streamlit UI is outside this package and is a legacy local demo.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 22 LTS and npm. From this directory:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm ci
+Copy-Item .env.example .env
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the Vite URL, normally `http://localhost:5173`. Start the backend separately as described in [`../docs/LOCAL_SETUP.md`](../docs/LOCAL_SETUP.md). `VITE_API_BASE_URL` selects the API origin and defaults to `http://localhost:8000`; Vite variables are public in the browser bundle, so never put secrets in them.
+
+## Checks
+
+```powershell
+npm run lint
+npm test
+npm run build
+```
+
+`npm test` runs Vitest and Testing Library unit tests. Optional Chromium journeys and the axe accessibility audit are in `e2e/`; they need Playwright (and `axe-core` for the audit), a running backend, and a disposable migrated test database because they create accounts and screening data. Read the script prerequisites and [`../docs/TESTING.md`](../docs/TESTING.md) before running them.
+
+## Application structure
+
+```text
+src/
+  api/          shared Axios client and endpoint helpers
+  components/   shared UI and domain components
+  hooks/        reusable React hooks
+  layouts/      public and authenticated workspace shells
+  pages/        landing, auth, candidate, and recruiter screens
+  routes/       route definitions and access guards
+  services/     feature-level API services
+  store/        client state where needed
+  styles/       global styles, tokens, and theme rules
+  types/        shared TypeScript contracts
+  utils/        formatting, validation, and UI helpers
+  __tests__/    Vitest test setup and unit tests
+public/         static files and brand assets
+e2e/            optional browser journeys and synthetic PDF fixtures
+```
+
+TanStack Query manages server state, React Router handles navigation, and the app uses the project's existing CSS design system and components. Tailwind/shadcn are not configured dependencies in the current frontend; this guide describes the code that exists rather than a proposed stack.
+
+See the [root README](../README.md) for product overview, architecture, and quick start, and the [documentation index](../docs/README.md) for API, setup, privacy, and operations references.

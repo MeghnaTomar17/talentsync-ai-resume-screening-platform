@@ -1,6 +1,22 @@
 # Engineering Log
 
-Format (handoff §49): Problem · Cause · Investigation · Solution · Why this solution · Files changed · Tests · Result.
+Format used for historical implementation entries: Problem · Cause · Investigation · Solution · Why this solution · Files changed · Tests · Result.
+
+---
+
+## 2026-12-02 — Documentation and public repository presentation
+
+**Scope**
+
+Documentation and `.gitignore` only. Existing application source, tests, dependency manifests and lockfiles, migrations, runtime configuration, and application brand assets were not changed.
+
+**Changes**
+
+Reworked the root README around the current product and architecture; added a documentation index, configuration reference, and repository-local vector banner; replaced the frontend's Vite-template README with actual setup, commands, and structure; clarified local setup, browser-test prerequisites, synthetic fixture use, legacy Streamlit context, and historical report status. Added narrow ignore rules for local assistant/owner handoff files while retaining their local copies.
+
+**Verification**
+
+Relative Markdown file links resolve across the 24 public Markdown files; `git diff --check` is clean. All 157 protected application/config/test/migration/asset files match their pre-edit SHA-256 baseline. Frontend `npm run lint` passed, `npm test` passed (36 tests), and `npm run build` passed (Vite 8.4; main chunk 434.18 kB, gzip 139.87 kB). The full backend pytest run did not complete: during collection, importing FAISS from `tests/test_api.py:14` caused a Windows fatal exception (`0xc0000008`) and pytest reported 260 items collected with one collection error; SWIG deprecation warnings also appeared. A retry excluding that file was interrupted after stalling during collection, so no partial backend pass count is claimed. No database migrations, browser E2E flows, live Gemini calls, package installs, commits, or pushes were performed as part of the documentation work.
 
 ---
 
@@ -103,7 +119,7 @@ Tests: `test_ocr_is_skipped_when_text_extraction_is_good`, `test_ocr_runs_as_fal
 
 ## Suggested commits (once the project is in git)
 
-No AI attribution lines — see `CLAUDE.md`.
+Historical commit-message suggestions follow the repository conventions used at the time.
 
 ```text
 docs: add CLAUDE.md, repository audit and engineering log

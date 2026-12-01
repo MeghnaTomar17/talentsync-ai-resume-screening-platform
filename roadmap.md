@@ -138,3 +138,6 @@ Requirements:
 - Responsive improvements.
 - Accessibility improvements.
 - Consistent spacing and typography.
+# Planning note
+
+This is a historical planning checklist. Items may have since been implemented, deferred, or superseded; consult the current [README feature summary](README.md#capabilities), [API reference](docs/API.md), and [engineering log](docs/ENGINEERING_LOG.md) before treating an item as current work or a commitment.

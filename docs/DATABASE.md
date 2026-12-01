@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL (16 tested) through SQLAlchemy 2.0 and Alembic migrations (`migrations/`).
+PostgreSQL through SQLAlchemy 2.0 and Alembic migrations (`migrations/`). PostgreSQL 16 was used in recorded integration verification; see dated run records before interpreting that as a current compatibility guarantee.
 The URL comes from `DATABASE_URL`; it is never stored in `alembic.ini`.
 SQLite is used only by the automated tests; the same migrations build both.
 

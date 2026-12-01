@@ -7,7 +7,7 @@ For step-by-step candidate, recruiter, consent, security, and browser workflows,
 Repository root, virtual environment active:
 
 ```powershell
-python -m pytest tests -q
+python -m pytest tests -q -rs --basetemp=./.pytest_tmp
 ```
 
 - Uses a temporary SQLite database built **from the Alembic migrations**, a temporary storage folder and temporary logs (`tests/conftest.py`). Every test starts with empty tables.
@@ -52,9 +52,9 @@ Unit tests cover the API client, protected routes and role navigation, history/c
 
 Accessibility unit tests (`src/__tests__/accessibility.test.tsx`): progress bars, skip link, single `<h1>` on auth pages, account-menu name, page titles.
 
-Accessibility audit: `frontend/e2e/a11y.cjs` runs axe-core (WCAG 2.0/2.1 A + AA) on every public, candidate and recruiter page (also dark theme and 390 px), checks one `<h1>` and one `<main>` per page, that the skip link is the first Tab stop and moves focus to the content, and that focused elements show a focus indicator. Same prerequisites as the journey, plus `npm install --no-save axe-core`.
+Accessibility audit: `frontend/e2e/a11y.cjs` runs axe-core (WCAG 2.0/2.1 A + AA) on every public, candidate and recruiter page (also dark theme and 390 px), checks one `<h1>` and one `<main>` per page, that the skip link is the first Tab stop and moves focus to the content, and that focused elements show a focus indicator. The scripts and browser packages are not part of the standard frontend test dependency set. Read the safety prerequisites at the top of each script; use an isolated database and storage directory. If installing optional packages for your own browser run, use `npm install --no-save --package-lock=false playwright axe-core` and `npx playwright install chromium`; do not commit generated dependency changes.
 
-End-to-end: `frontend/e2e/journey.cjs` runs the candidate and recruiter journeys from spec 14.4 in Chromium against a running stack (instructions in the file; fixtures in `frontend/e2e/fixtures` are synthetic).
+End-to-end: `frontend/e2e/journey.cjs` runs the candidate and recruiter journeys from spec 14.4 in Chromium against a running stack. It writes records to the configured database and leaves some created accounts/jobs; use only the dedicated test database and storage directory. The PDF fixtures under `frontend/e2e/fixtures` are synthetic. The script also uses `sample_resume/sample.pdf`; verify that this file is authorized for testing before running the journey.
 
 ## Backend load check
 
@@ -70,4 +70,4 @@ cd frontend; npm audit
 
 ## Recorded results
 
-See the latest entries in `docs/ENGINEERING_LOG.md` (each phase lists command, environment and pass/fail counts).
+The latest verified results are recorded in `docs/ENGINEERING_LOG.md`. Historical entries list the command, environment, and pass/skip counts for their dated run; they are not a promise that an unrun environment currently passes.

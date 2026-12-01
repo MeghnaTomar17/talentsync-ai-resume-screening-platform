@@ -1,6 +1,8 @@
 # TalentSync AI — Final Report (spec §21)
 
-Date: 2026-11-29. Branch `phases-7-8`, verified commit `7a69314` (later commits are documentation only). Evidence for every claim below is in `docs/ENGINEERING_LOG.md` (one entry per phase, with commands and counts).
+> **Historical snapshot (2026-11-29).** This report describes branch `phases-7-8` at verified commit `7a69314`; it is not a statement of current branch state or current verification. See the dated entries in [ENGINEERING_LOG.md](ENGINEERING_LOG.md) and current setup/configuration docs for present guidance.
+
+Evidence for the claims below is in [ENGINEERING_LOG.md](ENGINEERING_LOG.md) (one entry per phase, with commands and counts).
 
 ## 1. Product status
 
@@ -47,7 +49,7 @@ React 19 + TypeScript + Vite (`frontend/`, TanStack Query, React Router, Rechart
 | Backup/restore tested | Met | drill + automated round trip on PostgreSQL |
 | Backend tests / frontend tests / build / E2E pass | Met | §8 |
 | Clean clone setup verified | Met on Linux | Phase 8 entry |
-| README and setup accurate; owner handoff complete | Met | README, LOCAL_SETUP.md, OWNER_HANDOFF.md |
+| README and setup accurate; owner handoff complete | Met at the time of this snapshot | README and LOCAL_SETUP.md |
 | Final commit hash and branch supplied | Met | top of this file |
 
 ## 4. Database
@@ -84,11 +86,11 @@ Ubuntu 24.04 container, Python 3.12.3, PostgreSQL 16.15, Node 22.23.5 / npm 10.9
 
 ## 10. Local setup
 
-Windows PowerShell guide: OWNER_HANDOFF.md (short) and docs/LOCAL_SETUP.md (detailed). Written for Windows, executed on Linux.
+Windows PowerShell guide: [LOCAL_SETUP.md](LOCAL_SETUP.md). Written for Windows, executed on Linux at the time of this snapshot.
 
 ## 11. Git
 
-Branch `phases-7-8` (13 commits on top of `main` @ `c9df5d8`), working tree clean. Not pushed from here (no GitHub credentials); the owner pushes it. No AI attribution in commit messages (CLAUDE.md rule).
+Branch `phases-7-8` (13 commits on top of `main` @ `c9df5d8`), working tree clean at the time of this snapshot. This historical branch and status are not current. The local owner handoff document is not part of the public documentation set.
 
 ## 12. Known limitations
 
@@ -102,7 +104,7 @@ Configured in code: `APP_ENV=production` checks, Secure cookies/HSTS, https-only
 
 1. Push the branch: `git push -u origin phases-7-8`, review, merge into `main`.
 2. Supply the PostgreSQL password (`DATABASE_URL`) and, optionally, `GEMINI_API_KEY`; run the live Gemini test once.
-3. Run the setup on Windows following OWNER_HANDOFF.md and report any step that differs.
+3. Run the setup on Windows following [LOCAL_SETUP.md](LOCAL_SETUP.md) and report any step that differs.
 4. Decide on rewriting history to remove `temp_resume.pdf`, and confirm the licence of `datasets/Resume`.
 5. For a server: domain, TLS, proxy and backup storage (docs/DEPLOYMENT.md).
 # Historical report note

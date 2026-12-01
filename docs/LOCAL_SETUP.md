@@ -9,8 +9,8 @@ Repository folder used below: `C:\dev\talentsync-ai-resume-screening-platform` â
 |---|---|---|
 | Git | any recent | `git --version` |
 | Python | **3.11, 3.12 or 3.13** (3.12 is what the test suite was run on). 3.10 does **not** work. | `py -3.12 --version` |
-| Node.js | 22 LTS (npm 10) | `node --version` |
-| PostgreSQL | 16 (15+ should work; 16 was tested) | `psql --version` |
+| Node.js | 22 LTS (npm from the Node distribution) | `node --version` |
+| PostgreSQL | 16 or 18 (16 used in the recorded CI-style checks; the local owner database uses 18) | `psql --version` |
 
 Install PostgreSQL with the official Windows installer (EnterpriseDB). Remember the password you choose for the `postgres` superuser. The installer starts the service automatically (service name `postgresql-x64-16`).
 
@@ -21,7 +21,6 @@ PowerShell, any folder:
 ```powershell
 git clone https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform.git C:\dev\talentsync-ai-resume-screening-platform
 cd C:\dev\talentsync-ai-resume-screening-platform
-git switch <branch-name-given-in-the-handoff>
 git log --oneline -3
 ```
 
@@ -133,12 +132,12 @@ Open http://localhost:5173. Use `localhost` (not `127.0.0.1`) in the browser so 
 PowerShell, repository folder, venv active:
 
 ```powershell
-python -m pytest tests -q
+python -m pytest tests -q -rs --basetemp=./.pytest_tmp
 python tests\evaluate_skill_extraction.py
 cd frontend; npm run lint; npm test; npm run build
 ```
 
-`npm test` runs the Vitest unit tests (no backend needed). The browser scripts `frontend\e2e\journey.cjs` (candidate and recruiter journeys) and `frontend\e2e\a11y.cjs` (accessibility audit) need the backend and `npm run dev` running; instructions are at the top of each file.
+`npm test` runs the Vitest unit tests (no backend needed). Optional Playwright browser scripts are in `frontend\e2e\journey.cjs` (candidate and recruiter journeys) and `frontend\e2e\a11y.cjs` (axe and keyboard audit). They are not included in the normal frontend dependency lockfile; read the prerequisites and instructions at the top of each script before running them against an isolated test database and storage directory.
 
 The backup/restore test in `tests\test_hardening.py` runs only on PostgreSQL with `pg_dump` on PATH (add `C:\Program Files\PostgreSQL\16\bin` to PATH for that session); on SQLite it is skipped.
 
@@ -185,7 +184,7 @@ A `git pull` does not install packages, run migrations or create `.env` â€” run 
 
 ## 14. Backups and maintenance
 
-See [OPERATIONS.md](OPERATIONS.md): `python -m backend.maintenance backup | restore | purge | check-storage`.
+See [OPERATIONS.md](OPERATIONS.md): `python -m backend.maintenance backup | restore | purge | check-storage`. For the complete variable list, see [CONFIGURATION.md](CONFIGURATION.md).
 
 ## What is intentionally not in Git
 
