@@ -37,7 +37,6 @@ jobs:
       HF_HOME: ${{ github.workspace }}/.cache/huggingface
       NLTK_DATA: ${{ github.workspace }}/.cache/nltk_data
       HF_HUB_DISABLE_TELEMETRY: "1"
-      COVERAGE_FILE: ${{ runner.temp }}/talentsync-backend.coverage
     steps:
       - uses: actions/checkout@v4
 
@@ -87,6 +86,8 @@ jobs:
           PY
 
       - name: Run complete backend suite with branch coverage
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/talentsync-backend.coverage
         run: |
           mkdir -p coverage
           python -m pytest tests -q -rs \
