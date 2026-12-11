@@ -1,0 +1,23 @@
+[run]
+branch = True
+source =
+    backend
+    matching
+    pdf_parser
+    preprocessing
+    retrieval
+    utils
+relative_files = True
+
+[report]
+show_missing = True
+skip_covered = False
+omit =
+    */tests/*
+    */migrations/*
+
+[html]
+directory = coverage/backend-html
+
+[xml]
+output = coverage/backend.xml
