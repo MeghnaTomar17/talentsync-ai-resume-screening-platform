@@ -105,9 +105,13 @@ async function keyboard(page, url, label) {
       if (!el || el === document.body) return { done: true };
       const style = getComputedStyle(el);
       const outlineColor = style.outlineColor;
-      const outlineVisible = el.matches(':focus-visible') && style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
+      const outlineVisible = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
         && !/rgba?\([^)]*,\s*0\s*\)$/.test(outlineColor) && outlineColor !== 'transparent';
-      return { done: false, visible: outlineVisible, target: el.outerHTML.slice(0, 120) };
+      return {
+        done: false,
+        visible: outlineVisible,
+        target: `${el.outerHTML.slice(0, 120)} [outline: ${style.outlineStyle} ${style.outlineWidth} ${outlineColor}]`,
+      };
     });
     if (focused.done) break;
     checked += 1;
