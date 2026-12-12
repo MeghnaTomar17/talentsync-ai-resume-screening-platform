@@ -1,0 +1,2714 @@
+{
+  "schema": "talentsync.skill_extraction_benchmark_proposal/v1",
+  "state": "frozen",
+  "do_not_evaluate_before_review_and_freeze": false,
+  "limitations": [
+    "All excerpts are synthetic and privacy-safe.",
+    "Annotations were AI-assisted and explicitly reviewed and approved by the project owner; there was no independent second annotator or inter-annotator agreement measurement.",
+    "Examples were authored with knowledge of current rules and taxonomy; heldout_candidate is provisional, not a blind independent holdout.",
+    "Extractor predictions were not consulted during annotation; the benchmark remains a small, taxonomy-aware synthetic challenge set and does not establish real-world generalization."
+  ],
+  "cases": [
+    {
+      "example_id": "syn_001",
+      "resume_excerpt": "Skills: Python, Java, and SQL.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "Python",
+        "Java",
+        "SQL"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Python",
+        "Java",
+        "SQL"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_002",
+      "resume_excerpt": "Rewrote a parser in Rust; the deployment scripts use Go modules.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "Rust",
+        "Go"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "Go",
+          "canonical": "Go"
+        }
+      ],
+      "human_reviewed_skills": [
+        "Rust",
+        "Go"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_003",
+      "resume_excerpt": "Languages: C, C++, C#, and F#; maintained a COBOL importer.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "C",
+        "C++",
+        "C#",
+        "F#"
+      ],
+      "proposed_unsupported_mentions": [
+        "COBOL"
+      ],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "C",
+        "C++",
+        "C#",
+        "F#"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "COBOL"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_004",
+      "resume_excerpt": "Built a Swift package and a Java service; 'go' in the note means proceed.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Swift",
+        "Java"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Swift",
+        "Java"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_005",
+      "resume_excerpt": "The batch job is written in Kotlin and runs on the JVM.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Kotlin",
+        "Java"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Kotlin"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "JVM"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_006",
+      "resume_excerpt": "Migrated scripts from Perl to Ruby, then ported a loop to C.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Perl",
+        "Ruby",
+        "C"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Perl",
+        "Ruby",
+        "C"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_007",
+      "resume_excerpt": "Used R for statistics and MATLAB for signal processing.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "R",
+        "MATLAB"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "R",
+        "MATLAB"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "Statistics",
+        "Signal Processing"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_008",
+      "resume_excerpt": "Embedded C firmware uses Lua and is compiled with GCC.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "C",
+        "Lua"
+      ],
+      "proposed_unsupported_mentions": [
+        "GCC"
+      ],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "C",
+        "Lua"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "Embedded Systems",
+        "GCC"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_009",
+      "resume_excerpt": "TypeScript and JavaScript power the browser client.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "TypeScript",
+        "JavaScript"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "TypeScript",
+          "canonical": "TypeScript"
+        }
+      ],
+      "human_reviewed_skills": [
+        "TypeScript",
+        "JavaScript"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_010",
+      "resume_excerpt": "A flattened skills line says C / C++ and Objective-C.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "programming_languages",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "C",
+        "C++"
+      ],
+      "proposed_unsupported_mentions": [
+        "Objective-C"
+      ],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "C",
+        "C++"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "Objective-C"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_011",
+      "resume_excerpt": "Built APIs with FastAPI and Django; served a React dashboard.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "FastAPI",
+        "Django",
+        "REST API",
+        "React"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "FastAPI",
+        "Django",
+        "React"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_012",
+      "resume_excerpt": "Maintained an ASP.NET Core service and a .NET worker.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "ASP.NET",
+        ".NET"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "ASP.NET",
+        ".NET"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "ASP.NET Core",
+          "canonical": "ASP.NET"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_013",
+      "resume_excerpt": "The mobile app uses React Native; the web console uses Vue.js.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "React Native",
+        "Vue.js"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "React Native",
+        "Vue.js"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_014",
+      "resume_excerpt": "Created a Flask REST API behind Express.js middleware.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Flask",
+        "REST API",
+        "Express.js"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Flask",
+        "REST API",
+        "Express.js"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_015",
+      "resume_excerpt": "Introduced Spring Boot services and a Rails JSON API.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Spring Boot",
+        "Ruby on Rails"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Spring Boot",
+        "Ruby on Rails",
+        "JSON"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "Rails",
+          "canonical": "Ruby on Rails"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_016",
+      "resume_excerpt": "GraphQL endpoints coexist with gRPC services and WebSocket notifications.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "GraphQL",
+        "gRPC",
+        "WebSocket"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "GraphQL",
+        "gRPC",
+        "WebSocket"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_017",
+      "resume_excerpt": "A legacy app uses Laravel; new services use NestJS and Koa.js.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Laravel",
+        "NestJS",
+        "Koa.js"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Laravel",
+        "NestJS",
+        "Koa.js"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_018",
+      "resume_excerpt": "Tested the public Web API with Postman and Swagger.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Web API",
+        "Postman",
+        "Swagger"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Web API",
+        "Postman",
+        "Swagger"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_019",
+      "resume_excerpt": "A notebook imports sklearn; the service runs through Django.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "scikit-learn",
+        "Django"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "sklearn",
+          "canonical": "scikit-learn"
+        }
+      ],
+      "human_reviewed_skills": [
+        "scikit-learn",
+        "Django"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "sklearn",
+          "canonical": "scikit-learn"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_020",
+      "resume_excerpt": "Built an ASP.NET MVC application and a separate Angular client.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "frameworks_apis",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "ASP.NET",
+        "Angular"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "ASP.NET",
+        "Angular"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "ASP.NET MVC",
+          "canonical": "ASP.NET"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_021",
+      "resume_excerpt": "Stored events in PostgreSQL and cached sessions in Redis.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "databases",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "PostgreSQL",
+        "Redis"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "PostgreSQL",
+        "Redis"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_022",
+      "resume_excerpt": "Moved a MySQL workload to MariaDB and archived records.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "databases",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "MySQL",
+        "MariaDB"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "MySQL",
+        "MariaDB"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_023",
+      "resume_excerpt": "Designed MongoDB collections and a Cassandra event store.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "databases",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "MongoDB",
+        "Cassandra"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "MongoDB",
+        "Cassandra"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_024",
+      "resume_excerpt": "Used SQLite for tests and DynamoDB for the production table.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "databases",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "SQLite",
+        "DynamoDB"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "SQLite",
+        "DynamoDB"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_025",
+      "resume_excerpt": "Used Oracle Database 19c; Oracle Cloud hosted reporting.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "databases",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Oracle Database",
+        "Oracle Cloud"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Oracle Database",
+        "Oracle Cloud"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_026",
+      "resume_excerpt": "Implemented search with Elasticsearch and graph links in Neo4j.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "databases",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Elasticsearch",
+        "Neo4j"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Elasticsearch",
+        "Neo4j"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_027",
+      "resume_excerpt": "Firebase backed the prototype; Supabase stored the catalog.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "databases",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Firebase",
+        "Supabase"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Firebase",
+        "Supabase"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_028",
+      "resume_excerpt": "Measured metrics in InfluxDB and tested CockroachDB failover.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "databases",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "InfluxDB",
+        "CockroachDB"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "InfluxDB",
+        "CockroachDB"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_029",
+      "resume_excerpt": "Microsoft SQL Server served billing; PostgreSQL handled analytics.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "databases",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Microsoft SQL Server",
+        "PostgreSQL"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Microsoft SQL Server",
+        "PostgreSQL"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_030",
+      "resume_excerpt": "The role requests database experience but names no database product.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "databases",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_031",
+      "resume_excerpt": "Deployed containers to AWS using Terraform and Kubernetes.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "AWS",
+        "Terraform",
+        "Kubernetes",
+        "Docker"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "AWS",
+        "Terraform",
+        "Kubernetes"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_032",
+      "resume_excerpt": "Moved assets to Azure Blob Storage and workloads to Google Cloud Platform.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "Microsoft Azure",
+        "Google Cloud Platform"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Microsoft Azure",
+        "Google Cloud Platform"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "Azure Blob Storage"
+      ],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "Azure",
+          "canonical": "Microsoft Azure"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_033",
+      "resume_excerpt": "Used GCP and k8s; CI/CD ran through GitHub Actions.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Google Cloud Platform",
+        "Kubernetes",
+        "CI/CD",
+        "GitHub Actions"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "GCP",
+          "canonical": "Google Cloud Platform"
+        },
+        {
+          "surface": "k8s",
+          "canonical": "Kubernetes"
+        }
+      ],
+      "human_reviewed_skills": [
+        "Google Cloud Platform",
+        "Kubernetes",
+        "CI/CD",
+        "GitHub Actions"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "GCP",
+          "canonical": "Google Cloud Platform"
+        },
+        {
+          "surface": "k8s",
+          "canonical": "Kubernetes"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_034",
+      "resume_excerpt": "Built images with Docker, packaged releases with Helm, monitored Prometheus.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Docker",
+        "Helm",
+        "Prometheus"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Docker",
+        "Helm",
+        "Prometheus"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_035",
+      "resume_excerpt": "Automated host configuration with Ansible and deployments with Jenkins.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Ansible",
+        "Jenkins"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Ansible",
+        "Jenkins"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_036",
+      "resume_excerpt": "Provisioned on DigitalOcean; Pulumi managed staging.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "DigitalOcean",
+        "Pulumi"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "DigitalOcean",
+        "Pulumi"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_037",
+      "resume_excerpt": "Used Linux, Bash, and Nginx to operate the gateway.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Linux",
+        "Nginx"
+      ],
+      "proposed_unsupported_mentions": [
+        "Bash"
+      ],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Linux",
+        "Shell Scripting",
+        "Nginx"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "Bash",
+          "canonical": "Shell Scripting"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_038",
+      "resume_excerpt": "Created Grafana dashboards and alerts in Datadog.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Grafana",
+        "Datadog"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Grafana",
+        "Datadog"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_039",
+      "resume_excerpt": "Release notes mention GitLab, ArgoCD, and VMware.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "GitLab",
+        "ArgoCD",
+        "VMware"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "GitLab",
+        "ArgoCD",
+        "VMware"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_040",
+      "resume_excerpt": "Created a CircleCI pipeline and stored secrets in Vault.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "cloud_devops",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "CircleCI"
+      ],
+      "proposed_unsupported_mentions": [
+        "Vault"
+      ],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "CircleCI"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "Vault"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_041",
+      "resume_excerpt": "Trained a classifier with scikit-learn, pandas, and NumPy.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "scikit-learn",
+        "Pandas",
+        "NumPy"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "scikit-learn",
+        "Pandas",
+        "NumPy"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. Three explicitly named libraries.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_042",
+      "resume_excerpt": "Fine-tuned PyTorch and exported through TensorFlow Serving.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "TensorFlow Serving"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. Parent framework and unsupported serving technology.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_043",
+      "resume_excerpt": "Applied NLP and computer vision to document triage.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Natural Language Processing",
+        "Computer Vision"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "NLP",
+          "canonical": "Natural Language Processing"
+        }
+      ],
+      "human_reviewed_skills": [
+        "Natural Language Processing",
+        "Computer Vision"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "NLP",
+          "canonical": "Natural Language Processing"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. Both disciplines explicitly evidenced.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_044",
+      "resume_excerpt": "Used XGBoost and LightGBM for tabular prediction.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "XGBoost",
+        "LightGBM"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "XGBoost",
+        "LightGBM"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. Explicit libraries.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_045",
+      "resume_excerpt": "The roadmap discusses generative AI; no model was implemented.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. Future proposal, not demonstrated skill.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_046",
+      "resume_excerpt": "Built embedding search with Hugging Face Transformers and LangChain.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Hugging Face Transformers",
+        "LangChain"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Hugging Face Transformers",
+        "LangChain"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "Embedding Search"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. Do not double-count Hugging Face.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_047",
+      "resume_excerpt": "Analyzed images with OpenCV and Keras.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "OpenCV",
+        "Keras"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "OpenCV",
+        "Keras"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. Do not infer TensorFlow.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_048",
+      "resume_excerpt": "Tracked experiments in MLflow and Weights & Biases.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "MLflow",
+        "Weights & Biases"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "MLflow",
+        "Weights & Biases"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. Explicit tools.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_049",
+      "resume_excerpt": "The report uses ML in uppercase; a nearby recipe lists 5 ml.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Machine Learning"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "ML",
+          "canonical": "Machine Learning"
+        }
+      ],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. ML lacks technical context; ml is a unit.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_050",
+      "resume_excerpt": "Evaluated reinforcement learning and a Stable Diffusion workflow.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "ai_ml",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Reinforcement Learning",
+        "Stable Diffusion"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Reinforcement Learning",
+        "Stable Diffusion"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 5. Explicit methods.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_051",
+      "resume_excerpt": "Prepared dashboards in Tableau and Power BI.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "Tableau",
+        "Power BI"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Tableau",
+        "Power BI"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Explicit BI tools.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_052",
+      "resume_excerpt": "Loaded warehouse tables into Snowflake and queried BigQuery.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "Snowflake",
+        "BigQuery"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Snowflake",
+        "BigQuery"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Do not infer SQL.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_053",
+      "resume_excerpt": "Built ETL jobs with Apache Airflow and Apache Kafka.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "ETL",
+        "Apache Airflow",
+        "Apache Kafka"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "ETL",
+        "Apache Airflow",
+        "Apache Kafka"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Apache is not a separate web server.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_054",
+      "resume_excerpt": "Created dbt models and scheduled processing with Apache Spark.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "dbt",
+        "Apache Spark"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "dbt",
+        "Apache Spark"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Do not infer Airflow.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_055",
+      "resume_excerpt": "Presented a workbook in Excel; later wrote that the analyst excels at mentoring.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Microsoft Excel",
+        "Mentoring"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Microsoft Excel",
+        "Mentoring"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "Excel",
+          "canonical": "Microsoft Excel"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Excel software; excels is ordinary verb.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_056",
+      "resume_excerpt": "Used Hadoop and PySpark to process clickstream events.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Hadoop",
+        "PySpark"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Hadoop",
+        "PySpark"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Do not infer Python or Spark.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_057",
+      "resume_excerpt": "Published a Redshift mart and documented data warehousing.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Redshift",
+        "Data Warehousing"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Redshift",
+        "Data Warehousing"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Explicit platform and discipline.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_058",
+      "resume_excerpt": "Snowflake Studio is a photography company in this excerpt.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Unrelated photography company.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_059",
+      "resume_excerpt": "Built pipelines with Apache Flink and transformations in SQL.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Data Pipelines",
+        "Apache Flink",
+        "SQL"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Data Pipelines",
+        "Apache Flink",
+        "SQL"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Context demonstrates Data Pipelines.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_060",
+      "resume_excerpt": "Compared QlikView with Tableau for analytics.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "data_bi",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "QlikView",
+        "Tableau"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "QlikView",
+        "Tableau"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft; owner explicitly approved Batch 6. Explicit BI tools.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_061",
+      "resume_excerpt": "Added OAuth and JWT authentication to a REST API.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "OAuth",
+        "JWT",
+        "REST API"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "OAuth",
+        "JWT",
+        "REST API"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_062",
+      "resume_excerpt": "Reviewed OWASP risks and performed penetration testing.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "OWASP",
+        "Penetration Testing"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "OWASP",
+        "Penetration Testing"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_063",
+      "resume_excerpt": "Configured TLS and network security groups.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "SSL/TLS",
+        "Network Security"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "SSL/TLS",
+        "Network Security"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted. TLS semantically mapped to SSL/TLS; not an existing alias.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_064",
+      "resume_excerpt": "Automated browser tests with Playwright and Cypress.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Playwright",
+        "Cypress"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Playwright",
+        "Cypress"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_065",
+      "resume_excerpt": "Added PyTest and Selenium checks to regression tests.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "PyTest",
+        "Selenium"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "PyTest",
+        "Selenium"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "Regression Testing"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_066",
+      "resume_excerpt": "The policy says security matters but names no practice or tool.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_067",
+      "resume_excerpt": "Introduced application security review and dependency checks.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Application Security"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Application Security"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "Dependency Checking"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_068",
+      "resume_excerpt": "Used JUnit and TestNG in the Java test suite.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "JUnit",
+        "TestNG",
+        "Java"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "JUnit",
+        "TestNG",
+        "Java"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_069",
+      "resume_excerpt": "A ticket says 'test the login' without naming a testing tool.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_070",
+      "resume_excerpt": "Configured SSL/TLS in Nginx and signed requests with HMAC.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "security_testing_tools",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "SSL/TLS",
+        "Nginx"
+      ],
+      "proposed_unsupported_mentions": [
+        "HMAC"
+      ],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "SSL/TLS",
+        "Nginx"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "HMAC"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_071",
+      "resume_excerpt": "Experience: ReactJS, Postgres, and sklearn in a prototype.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "React",
+        "PostgreSQL",
+        "scikit-learn"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "ReactJS",
+          "canonical": "React"
+        },
+        {
+          "surface": "Postgres",
+          "canonical": "PostgreSQL"
+        },
+        {
+          "surface": "sklearn",
+          "canonical": "scikit-learn"
+        }
+      ],
+      "human_reviewed_skills": [
+        "React",
+        "PostgreSQL",
+        "scikit-learn"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "ReactJS",
+          "canonical": "React"
+        },
+        {
+          "surface": "Postgres",
+          "canonical": "PostgreSQL"
+        },
+        {
+          "surface": "sklearn",
+          "canonical": "scikit-learn"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_072",
+      "resume_excerpt": "CI / CD ran in GitHub Actions; Docker built the release image.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "CI/CD",
+        "GitHub Actions",
+        "Docker"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "CI/CD",
+          "canonical": "CI/CD"
+        }
+      ],
+      "human_reviewed_skills": [
+        "CI/CD",
+        "GitHub Actions",
+        "Docker"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "CI / CD",
+          "canonical": "CI/CD"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_073",
+      "resume_excerpt": "Used Amazon Web Services, Google Cloud, and MS Excel.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "AWS",
+        "Google Cloud Platform",
+        "Microsoft Excel"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "Amazon Web Services",
+          "canonical": "AWS"
+        },
+        {
+          "surface": "Google Cloud",
+          "canonical": "Google Cloud Platform"
+        },
+        {
+          "surface": "MS Excel",
+          "canonical": "Microsoft Excel"
+        }
+      ],
+      "human_reviewed_skills": [
+        "AWS",
+        "Google Cloud Platform",
+        "Microsoft Excel"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "Amazon Web Services",
+          "canonical": "AWS"
+        },
+        {
+          "surface": "Google Cloud",
+          "canonical": "Google Cloud Platform"
+        },
+        {
+          "surface": "MS Excel",
+          "canonical": "Microsoft Excel"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_074",
+      "resume_excerpt": "A skills line lists RESTful APIs, scikit learn, and PowerBI.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "REST API",
+        "scikit-learn",
+        "Power BI"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "RESTful APIs",
+          "canonical": "REST API"
+        },
+        {
+          "surface": "scikit learn",
+          "canonical": "scikit-learn"
+        },
+        {
+          "surface": "PowerBI",
+          "canonical": "Power BI"
+        }
+      ],
+      "human_reviewed_skills": [
+        "REST API",
+        "scikit-learn",
+        "Power BI"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "RESTful APIs",
+          "canonical": "REST API"
+        },
+        {
+          "surface": "scikit learn",
+          "canonical": "scikit-learn"
+        },
+        {
+          "surface": "PowerBI",
+          "canonical": "Power BI"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_075",
+      "resume_excerpt": "Used C++17, .NET 8, and ASP.NET Core.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "C++",
+        ".NET",
+        "ASP.NET"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "C++",
+        ".NET",
+        "ASP.NET"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "C++17",
+          "canonical": "C++"
+        },
+        {
+          "surface": ".NET 8",
+          "canonical": ".NET"
+        },
+        {
+          "surface": "ASP.NET Core",
+          "canonical": "ASP.NET"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_076",
+      "resume_excerpt": "Notes use k8s, gRPC, and Postgres without a skills heading.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Kubernetes",
+        "gRPC",
+        "PostgreSQL"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "k8s",
+          "canonical": "Kubernetes"
+        },
+        {
+          "surface": "Postgres",
+          "canonical": "PostgreSQL"
+        }
+      ],
+      "human_reviewed_skills": [
+        "Kubernetes",
+        "gRPC",
+        "PostgreSQL"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "k8s",
+          "canonical": "Kubernetes"
+        },
+        {
+          "surface": "Postgres",
+          "canonical": "PostgreSQL"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_077",
+      "resume_excerpt": "Mixed case: pYtHoN, jAvAsCrIpT, and pOsTgReS.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Python",
+        "JavaScript",
+        "PostgreSQL"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "pYtHoN",
+          "canonical": "Python"
+        },
+        {
+          "surface": "jAvAsCrIpT",
+          "canonical": "JavaScript"
+        },
+        {
+          "surface": "pOsTgReS",
+          "canonical": "PostgreSQL"
+        }
+      ],
+      "human_reviewed_skills": [
+        "Python",
+        "JavaScript",
+        "PostgreSQL"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "pOsTgReS",
+          "canonical": "PostgreSQL"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_078",
+      "resume_excerpt": "The project lists Node JS, Vue JS, and Next JS.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Node.js",
+        "Vue.js",
+        "Next.js"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "Node JS",
+          "canonical": "Node.js"
+        },
+        {
+          "surface": "Vue JS",
+          "canonical": "Vue.js"
+        },
+        {
+          "surface": "Next JS",
+          "canonical": "Next.js"
+        }
+      ],
+      "human_reviewed_skills": [
+        "Node.js",
+        "Vue.js",
+        "Next.js"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "Node JS",
+          "canonical": "Node.js"
+        },
+        {
+          "surface": "Vue JS",
+          "canonical": "Vue.js"
+        },
+        {
+          "surface": "Next JS",
+          "canonical": "Next.js"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_079",
+      "resume_excerpt": "A flattened line reads C/C++, CI-CD, .NET Core, and SQL Server.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "C",
+        "C++",
+        "CI/CD",
+        ".NET",
+        "Microsoft SQL Server"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [
+        {
+          "surface": "SQL Server",
+          "canonical": "Microsoft SQL Server"
+        }
+      ],
+      "human_reviewed_skills": [
+        "C",
+        "C++",
+        "CI/CD",
+        ".NET",
+        "Microsoft SQL Server"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "CI-CD",
+          "canonical": "CI/CD"
+        },
+        {
+          "surface": ".NET Core",
+          "canonical": ".NET"
+        },
+        {
+          "surface": "SQL Server",
+          "canonical": "Microsoft SQL Server"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_080",
+      "resume_excerpt": "The candidate used Python, GitHub, and Microsoft Excel in a support role.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "aliases_multiterm",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Python",
+        "GitHub",
+        "Microsoft Excel"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Python",
+        "GitHub",
+        "Microsoft Excel"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_081",
+      "resume_excerpt": "Built a Flask service that writes reports into PostgreSQL.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "Flask",
+        "PostgreSQL"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Flask",
+        "PostgreSQL"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_082",
+      "resume_excerpt": "For a capstone, used OpenCV and Python to count objects.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [
+        "OpenCV",
+        "Python"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "OpenCV",
+        "Python"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_083",
+      "resume_excerpt": "Terraform provisioned AWS; Ansible configured Linux hosts.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Terraform",
+        "AWS",
+        "Ansible",
+        "Linux"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Terraform",
+        "AWS",
+        "Ansible",
+        "Linux"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_084",
+      "resume_excerpt": "Maintained a React app and wrote Jest tests during an internship.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "React",
+        "Jest"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "React",
+        "Jest"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_085",
+      "resume_excerpt": "Moved a MySQL database to PostgreSQL and added Redis caching.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "MySQL",
+        "PostgreSQL",
+        "Redis"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "MySQL",
+        "PostgreSQL",
+        "Redis"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_086",
+      "resume_excerpt": "Python occurs only in a project title; no further details are given.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Python"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_087",
+      "resume_excerpt": "Built a recommender with PyTorch, pandas, and FastAPI.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "PyTorch",
+        "Pandas",
+        "FastAPI"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "PyTorch",
+        "Pandas",
+        "FastAPI"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_088",
+      "resume_excerpt": "Automated deployments with Jenkins and Docker; monitored Grafana.",
+      "source_type": "synthetic",
+      "difficulty": "easy",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Jenkins",
+        "Docker",
+        "Grafana"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Jenkins",
+        "Docker",
+        "Grafana"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_089",
+      "resume_excerpt": "A proposal says the team may adopt Kubernetes next year; it was not used.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_090",
+      "resume_excerpt": "Implemented Kafka ingestion and Airflow orchestration for Snowflake.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "context_projects",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Apache Kafka",
+        "Apache Airflow",
+        "Snowflake"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Apache Kafka",
+        "Apache Airflow",
+        "Snowflake"
+      ],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [
+        {
+          "surface": "Kafka",
+          "canonical": "Apache Kafka"
+        },
+        {
+          "surface": "Airflow",
+          "canonical": "Apache Airflow"
+        }
+      ],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_091",
+      "resume_excerpt": "Membership in the American Welding Society (AWS) covered safety courses; no cloud services are described.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": true,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_092",
+      "resume_excerpt": "At Go Lantern Arts, an analyst encouraged colleagues to go the extra mile.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "development_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": true,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_093",
+      "resume_excerpt": "Spring Harbour is a seasonal produce co-op; the meeting took place in spring.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": true,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_094",
+      "resume_excerpt": "A lab log recorded 3 mL of solution and a room temperature of 20 C.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": true,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_095",
+      "resume_excerpt": "A briefing quoted an oracle from a story; no database product was named.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": true,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_096",
+      "resume_excerpt": "The review says the team excelled at planning; no spreadsheet software was discussed.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Mentoring"
+      ],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": true,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_097",
+      "resume_excerpt": "Office windows faced the courtyard.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": true,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_098",
+      "resume_excerpt": "A swift handoff cut delivery time for the parts.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": true,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_099",
+      "resume_excerpt": "A chemistry technician weighed a flask of reagent; a transformer buzzed nearby.",
+      "source_type": "synthetic",
+      "difficulty": "hard",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [],
+      "proposed_unsupported_mentions": [],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [],
+      "human_reviewed_unsupported_mentions": [],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": true,
+      "human_reviewed_acceptable_skills": []
+    },
+    {
+      "example_id": "syn_100",
+      "resume_excerpt": "Used Python to check AutoCAD drawings; a project also names OpenTelemetry.",
+      "source_type": "synthetic",
+      "difficulty": "medium",
+      "evaluation_category": "ambiguous_negative_oov_noise",
+      "proposed_partition": "heldout_candidate",
+      "proposed_canonical_skills": [
+        "Python"
+      ],
+      "proposed_unsupported_mentions": [
+        "AutoCAD",
+        "OpenTelemetry"
+      ],
+      "proposed_alias_mappings": [],
+      "human_reviewed_skills": [
+        "Python"
+      ],
+      "human_reviewed_unsupported_mentions": [
+        "AutoCAD",
+        "OpenTelemetry"
+      ],
+      "human_reviewed_alias_mappings": [],
+      "review_status": "reviewed",
+      "reviewer_notes": "AI-assisted draft explicitly approved by owner in chat; extractor predictions not consulted.",
+      "ambiguity_case": false,
+      "human_reviewed_acceptable_skills": []
+    }
+  ],
+  "annotation_provenance": {
+    "source": "Synthetic excerpts authored for a taxonomy-aware benchmark.",
+    "annotation_process": "AI-assisted annotation followed by explicit project-owner review and approval across ten batches.",
+    "extractor_predictions_consulted": false,
+    "independent_second_annotator": false,
+    "held_out_interpretation": "heldout_candidate is not an independently authored blind test set; examples were designed with knowledge of the current taxonomy and extraction rules.",
+    "review_source_file": "tests/data/skill_extraction_benchmark_review_final.csv",
+    "review_source_sha256": "cd050dffb85c4d4c24b22b5bc8425dd51c1f50a8b10faf853f9fb27300d5a4cc"
+  }
+}
