@@ -12,7 +12,7 @@ The five backend skips were four opt-in live Gemini checks (provider tests requi
 
 **Follow-up diagnosis**
 
-The workflow's NLTK preparation step previously treated successful `nltk.download()` return values as sufficient, without asserting that both resources were discoverable by NLTK or that a fresh `preprocessing.text_cleaner` import selected NLTK mode. The corpus test's skip is intentional when the text cleaner has initialized its fallback at module import. CI now uses a new cache key, verifies actual stopwords and WordNet lookups in the configured data directory, and checks the production cleaner mode before pytest; the test's skip condition remains unchanged. This correction requires a subsequent Linux Actions run for confirmation.
+The first Step 5 Linux run showed that both CI jobs' `nltk.download()` loops returned without an exception, but `nltk.data.find("corpora/wordnet")` then raised `LookupError`; the standard backend suite and all browser steps were therefore not reached. The pinned NLTK 3.10.4 downloader leaves packages that its index marks zipped (including WordNet) archived unless extraction is explicitly requested, as described in the [NLTK 3.10.4 release notes](https://github.com/nltk/nltk/releases/tag/v3.10.4). Both workflows now use `python -m nltk.downloader --extract` and then verify actual stopwords and WordNet reads; the standard CI also verifies `preprocessing.text_cleaner.cleaning_mode() == "nltk"`. The reliability test's skip condition remains unchanged. The correction still needs a new Linux Actions run.
 
 **Step 4 local validation**
 
