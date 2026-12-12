@@ -1,0 +1,1273 @@
+{
+  "dataset_state": "frozen",
+  "examples": 100,
+  "source_types": [
+    "synthetic"
+  ],
+  "overall": {
+    "examples": 100,
+    "eligible_examples_for_macro": 89,
+    "tp": 189,
+    "fp": 7,
+    "fn": 12,
+    "precision": 0.9642857142857143,
+    "recall": 0.9402985074626866,
+    "f1": 0.9521410579345089,
+    "macro_precision": 0.9288389513108615,
+    "macro_recall": 0.8812734082397005,
+    "macro_f1": 0.898314606741573,
+    "exact_skill_set_matches": 83,
+    "exact_skill_set_rate": 0.83,
+    "exact_skill_set_wilson_95": [
+      0.74452,
+      0.891064
+    ],
+    "negative_examples": 17,
+    "negative_false_alarm_examples": 6,
+    "negative_false_alarm_rate": 0.35294117647058826,
+    "negative_false_alarm_wilson_95": [
+      0.173097,
+      0.586996
+    ]
+  },
+  "bootstrap_95_excerpt_level": {
+    "precision": [
+      0.935294,
+      0.985849
+    ],
+    "recall": [
+      0.902913,
+      0.971292
+    ],
+    "f1": [
+      0.926582,
+      0.973747
+    ],
+    "macro_f1": [
+      0.841569,
+      0.949813
+    ]
+  },
+  "by_partition": {
+    "development_candidate": {
+      "examples": 20,
+      "eligible_examples_for_macro": 19,
+      "tp": 42,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9767441860465116,
+      "recall": 0.9767441860465116,
+      "f1": 0.9767441860465116,
+      "macro_precision": 0.9473684210526315,
+      "macro_recall": 0.9298245614035089,
+      "macro_f1": 0.9368421052631579,
+      "exact_skill_set_matches": 18,
+      "exact_skill_set_rate": 0.9,
+      "exact_skill_set_wilson_95": [
+        0.698966,
+        0.972134
+      ],
+      "negative_examples": 2,
+      "negative_false_alarm_examples": 1,
+      "negative_false_alarm_rate": 0.5,
+      "negative_false_alarm_wilson_95": [
+        0.094531,
+        0.905469
+      ]
+    },
+    "heldout_candidate": {
+      "examples": 80,
+      "eligible_examples_for_macro": 70,
+      "tp": 147,
+      "fp": 6,
+      "fn": 11,
+      "precision": 0.9607843137254902,
+      "recall": 0.930379746835443,
+      "f1": 0.9453376205787781,
+      "macro_precision": 0.9238095238095239,
+      "macro_recall": 0.868095238095238,
+      "macro_f1": 0.8878571428571428,
+      "exact_skill_set_matches": 65,
+      "exact_skill_set_rate": 0.8125,
+      "exact_skill_set_wilson_95": [
+        0.713417,
+        0.882947
+      ],
+      "negative_examples": 15,
+      "negative_false_alarm_examples": 5,
+      "negative_false_alarm_rate": 0.3333333333333333,
+      "negative_false_alarm_wilson_95": [
+        0.151763,
+        0.582865
+      ]
+    }
+  },
+  "by_evaluation_category": {
+    "ai_ml": {
+      "examples": 10,
+      "eligible_examples_for_macro": 10,
+      "tp": 17,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.8947368421052632,
+      "recall": 1.0,
+      "f1": 0.9444444444444444,
+      "macro_precision": 0.8,
+      "macro_recall": 0.8,
+      "macro_f1": 0.8,
+      "exact_skill_set_matches": 8,
+      "exact_skill_set_rate": 0.8,
+      "exact_skill_set_wilson_95": [
+        0.490162,
+        0.943318
+      ],
+      "negative_examples": 2,
+      "negative_false_alarm_examples": 2,
+      "negative_false_alarm_rate": 1.0,
+      "negative_false_alarm_wilson_95": [
+        0.34238,
+        1.0
+      ]
+    },
+    "aliases_multiterm": {
+      "examples": 10,
+      "eligible_examples_for_macro": 10,
+      "tp": 27,
+      "fp": 1,
+      "fn": 5,
+      "precision": 0.9642857142857143,
+      "recall": 0.84375,
+      "f1": 0.8999999999999999,
+      "macro_precision": 0.9666666666666666,
+      "macro_recall": 0.86,
+      "macro_f1": 0.9016666666666666,
+      "exact_skill_set_matches": 6,
+      "exact_skill_set_rate": 0.6,
+      "exact_skill_set_wilson_95": [
+        0.312674,
+        0.83182
+      ],
+      "negative_examples": 0,
+      "negative_false_alarm_examples": 0,
+      "negative_false_alarm_rate": 0.0,
+      "negative_false_alarm_wilson_95": null
+    },
+    "ambiguous_negative_oov_noise": {
+      "examples": 10,
+      "eligible_examples_for_macro": 2,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "macro_precision": 0.5,
+      "macro_recall": 0.5,
+      "macro_f1": 0.5,
+      "exact_skill_set_matches": 9,
+      "exact_skill_set_rate": 0.9,
+      "exact_skill_set_wilson_95": [
+        0.59585,
+        0.982124
+      ],
+      "negative_examples": 9,
+      "negative_false_alarm_examples": 1,
+      "negative_false_alarm_rate": 0.1111111111111111,
+      "negative_false_alarm_wilson_95": [
+        0.019891,
+        0.435
+      ]
+    },
+    "cloud_devops": {
+      "examples": 10,
+      "eligible_examples_for_macro": 10,
+      "tp": 25,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "exact_skill_set_matches": 10,
+      "exact_skill_set_rate": 1.0,
+      "exact_skill_set_wilson_95": [
+        0.722467,
+        1.0
+      ],
+      "negative_examples": 0,
+      "negative_false_alarm_examples": 0,
+      "negative_false_alarm_rate": 0.0,
+      "negative_false_alarm_wilson_95": null
+    },
+    "context_projects": {
+      "examples": 10,
+      "eligible_examples_for_macro": 10,
+      "tp": 22,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.9166666666666666,
+      "recall": 1.0,
+      "f1": 0.9565217391304348,
+      "macro_precision": 0.8,
+      "macro_recall": 0.8,
+      "macro_f1": 0.8,
+      "exact_skill_set_matches": 8,
+      "exact_skill_set_rate": 0.8,
+      "exact_skill_set_wilson_95": [
+        0.490162,
+        0.943318
+      ],
+      "negative_examples": 2,
+      "negative_false_alarm_examples": 2,
+      "negative_false_alarm_rate": 1.0,
+      "negative_false_alarm_wilson_95": [
+        0.34238,
+        1.0
+      ]
+    },
+    "data_bi": {
+      "examples": 10,
+      "eligible_examples_for_macro": 10,
+      "tp": 19,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.95,
+      "recall": 0.95,
+      "f1": 0.9500000000000001,
+      "macro_precision": 0.9,
+      "macro_recall": 0.8666666666666666,
+      "macro_f1": 0.8800000000000001,
+      "exact_skill_set_matches": 8,
+      "exact_skill_set_rate": 0.8,
+      "exact_skill_set_wilson_95": [
+        0.490162,
+        0.943318
+      ],
+      "negative_examples": 1,
+      "negative_false_alarm_examples": 1,
+      "negative_false_alarm_rate": 1.0,
+      "negative_false_alarm_wilson_95": [
+        0.206549,
+        1.0
+      ]
+    },
+    "databases": {
+      "examples": 10,
+      "eligible_examples_for_macro": 9,
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "exact_skill_set_matches": 10,
+      "exact_skill_set_rate": 1.0,
+      "exact_skill_set_wilson_95": [
+        0.722467,
+        1.0
+      ],
+      "negative_examples": 1,
+      "negative_false_alarm_examples": 0,
+      "negative_false_alarm_rate": 0.0,
+      "negative_false_alarm_wilson_95": [
+        0.0,
+        0.793451
+      ]
+    },
+    "frameworks_apis": {
+      "examples": 10,
+      "eligible_examples_for_macro": 10,
+      "tp": 26,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "exact_skill_set_matches": 10,
+      "exact_skill_set_rate": 1.0,
+      "exact_skill_set_wilson_95": [
+        0.722467,
+        1.0
+      ],
+      "negative_examples": 0,
+      "negative_false_alarm_examples": 0,
+      "negative_false_alarm_rate": 0.0,
+      "negative_false_alarm_wilson_95": null
+    },
+    "programming_languages": {
+      "examples": 10,
+      "eligible_examples_for_macro": 10,
+      "tp": 18,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.782608695652174,
+      "f1": 0.878048780487805,
+      "macro_precision": 1.0,
+      "macro_recall": 0.7666666666666667,
+      "macro_f1": 0.8466666666666667,
+      "exact_skill_set_matches": 5,
+      "exact_skill_set_rate": 0.5,
+      "exact_skill_set_wilson_95": [
+        0.236593,
+        0.763407
+      ],
+      "negative_examples": 0,
+      "negative_false_alarm_examples": 0,
+      "negative_false_alarm_rate": 0.0,
+      "negative_false_alarm_wilson_95": null
+    },
+    "security_testing_tools": {
+      "examples": 10,
+      "eligible_examples_for_macro": 8,
+      "tp": 16,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9411764705882353,
+      "f1": 0.9696969696969697,
+      "macro_precision": 1.0,
+      "macro_recall": 0.9375,
+      "macro_f1": 0.9583333333333334,
+      "exact_skill_set_matches": 9,
+      "exact_skill_set_rate": 0.9,
+      "exact_skill_set_wilson_95": [
+        0.59585,
+        0.982124
+      ],
+      "negative_examples": 2,
+      "negative_false_alarm_examples": 0,
+      "negative_false_alarm_rate": 0.0,
+      "negative_false_alarm_wilson_95": [
+        0.0,
+        0.65762
+      ]
+    }
+  },
+  "by_difficulty": {
+    "easy": {
+      "examples": 26,
+      "eligible_examples_for_macro": 26,
+      "tp": 63,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "exact_skill_set_matches": 26,
+      "exact_skill_set_rate": 1.0,
+      "exact_skill_set_wilson_95": [
+        0.871271,
+        1.0
+      ],
+      "negative_examples": 0,
+      "negative_false_alarm_examples": 0,
+      "negative_false_alarm_rate": 0.0,
+      "negative_false_alarm_wilson_95": null
+    },
+    "hard": {
+      "examples": 31,
+      "eligible_examples_for_macro": 20,
+      "tp": 30,
+      "fp": 6,
+      "fn": 5,
+      "precision": 0.8333333333333334,
+      "recall": 0.8571428571428571,
+      "f1": 0.8450704225352113,
+      "macro_precision": 0.7,
+      "macro_recall": 0.605,
+      "macro_f1": 0.6375,
+      "exact_skill_set_matches": 21,
+      "exact_skill_set_rate": 0.6774193548387096,
+      "exact_skill_set_wilson_95": [
+        0.50141,
+        0.814306
+      ],
+      "negative_examples": 17,
+      "negative_false_alarm_examples": 6,
+      "negative_false_alarm_rate": 0.35294117647058826,
+      "negative_false_alarm_wilson_95": [
+        0.173097,
+        0.586996
+      ]
+    },
+    "medium": {
+      "examples": 43,
+      "eligible_examples_for_macro": 43,
+      "tp": 96,
+      "fp": 1,
+      "fn": 7,
+      "precision": 0.9896907216494846,
+      "recall": 0.9320388349514563,
+      "f1": 0.9600000000000001,
+      "macro_precision": 0.9922480620155039,
+      "macro_recall": 0.937984496124031,
+      "macro_f1": 0.958139534883721,
+      "exact_skill_set_matches": 36,
+      "exact_skill_set_rate": 0.8372093023255814,
+      "exact_skill_set_wilson_95": [
+        0.700276,
+        0.918834
+      ],
+      "negative_examples": 0,
+      "negative_false_alarm_examples": 0,
+      "negative_false_alarm_rate": 0.0,
+      "negative_false_alarm_wilson_95": null
+    }
+  },
+  "ambiguity_specific": {
+    "examples": 9,
+    "eligible_examples_for_macro": 1,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "macro_precision": 0.0,
+    "macro_recall": 0.0,
+    "macro_f1": 0.0,
+    "exact_skill_set_matches": 8,
+    "exact_skill_set_rate": 0.8888888888888888,
+    "exact_skill_set_wilson_95": [
+      0.565,
+      0.980109
+    ],
+    "negative_examples": 9,
+    "negative_false_alarm_examples": 1,
+    "negative_false_alarm_rate": 0.1111111111111111,
+    "negative_false_alarm_wilson_95": [
+      0.019891,
+      0.435
+    ]
+  },
+  "per_skill_min_gold_support_5": {
+    "C": {
+      "gold_support": 5,
+      "tp": 1,
+      "fp": 0,
+      "fn": 4,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.33333333333333337
+    },
+    "PostgreSQL": {
+      "gold_support": 7,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "Python": {
+      "gold_support": 5,
+      "tp": 5,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "f1": 0.9090909090909091
+    }
+  },
+  "taxonomy_coverage_unique_labels_per_excerpt": {
+    "supported_label_instances": 201,
+    "unsupported_label_instances": 16,
+    "coverage": 0.9262672811059908,
+    "note": "Counts reviewed unique canonical labels and reviewed unsupported concepts per excerpt; repeated textual occurrences are deduplicated."
+  },
+  "alias_mapping_coverage": {
+    "reviewed_alias_pairs": 34,
+    "mapped_to_expected_canonical": 26,
+    "coverage": 0.7647058823529411,
+    "pairs": [
+      {
+        "example_id": "syn_012",
+        "surface": "ASP.NET Core",
+        "expected": "ASP.NET",
+        "normalized": "ASP.NET",
+        "covered": true
+      },
+      {
+        "example_id": "syn_015",
+        "surface": "Rails",
+        "expected": "Ruby on Rails",
+        "normalized": "Ruby on Rails",
+        "covered": true
+      },
+      {
+        "example_id": "syn_019",
+        "surface": "sklearn",
+        "expected": "scikit-learn",
+        "normalized": "scikit-learn",
+        "covered": true
+      },
+      {
+        "example_id": "syn_020",
+        "surface": "ASP.NET MVC",
+        "expected": "ASP.NET",
+        "normalized": "ASP.NET",
+        "covered": true
+      },
+      {
+        "example_id": "syn_032",
+        "surface": "Azure",
+        "expected": "Microsoft Azure",
+        "normalized": "Microsoft Azure",
+        "covered": true
+      },
+      {
+        "example_id": "syn_033",
+        "surface": "GCP",
+        "expected": "Google Cloud Platform",
+        "normalized": "Google Cloud Platform",
+        "covered": true
+      },
+      {
+        "example_id": "syn_033",
+        "surface": "k8s",
+        "expected": "Kubernetes",
+        "normalized": "Kubernetes",
+        "covered": true
+      },
+      {
+        "example_id": "syn_037",
+        "surface": "Bash",
+        "expected": "Shell Scripting",
+        "normalized": "Shell Scripting",
+        "covered": true
+      },
+      {
+        "example_id": "syn_043",
+        "surface": "NLP",
+        "expected": "Natural Language Processing",
+        "normalized": "Natural Language Processing",
+        "covered": true
+      },
+      {
+        "example_id": "syn_055",
+        "surface": "Excel",
+        "expected": "Microsoft Excel",
+        "normalized": "Microsoft Excel",
+        "covered": true
+      },
+      {
+        "example_id": "syn_071",
+        "surface": "ReactJS",
+        "expected": "React",
+        "normalized": "React",
+        "covered": true
+      },
+      {
+        "example_id": "syn_071",
+        "surface": "Postgres",
+        "expected": "PostgreSQL",
+        "normalized": "PostgreSQL",
+        "covered": true
+      },
+      {
+        "example_id": "syn_071",
+        "surface": "sklearn",
+        "expected": "scikit-learn",
+        "normalized": "scikit-learn",
+        "covered": true
+      },
+      {
+        "example_id": "syn_072",
+        "surface": "CI / CD",
+        "expected": "CI/CD",
+        "normalized": "CI / CD",
+        "covered": false
+      },
+      {
+        "example_id": "syn_073",
+        "surface": "Amazon Web Services",
+        "expected": "AWS",
+        "normalized": "AWS",
+        "covered": true
+      },
+      {
+        "example_id": "syn_073",
+        "surface": "Google Cloud",
+        "expected": "Google Cloud Platform",
+        "normalized": "Google Cloud Platform",
+        "covered": true
+      },
+      {
+        "example_id": "syn_073",
+        "surface": "MS Excel",
+        "expected": "Microsoft Excel",
+        "normalized": "Microsoft Excel",
+        "covered": true
+      },
+      {
+        "example_id": "syn_074",
+        "surface": "RESTful APIs",
+        "expected": "REST API",
+        "normalized": "RESTful APIs",
+        "covered": false
+      },
+      {
+        "example_id": "syn_074",
+        "surface": "scikit learn",
+        "expected": "scikit-learn",
+        "normalized": "scikit-learn",
+        "covered": true
+      },
+      {
+        "example_id": "syn_074",
+        "surface": "PowerBI",
+        "expected": "Power BI",
+        "normalized": "Power BI",
+        "covered": true
+      },
+      {
+        "example_id": "syn_075",
+        "surface": "C++17",
+        "expected": "C++",
+        "normalized": "C++17",
+        "covered": false
+      },
+      {
+        "example_id": "syn_075",
+        "surface": ".NET 8",
+        "expected": ".NET",
+        "normalized": ".NET 8",
+        "covered": false
+      },
+      {
+        "example_id": "syn_075",
+        "surface": "ASP.NET Core",
+        "expected": "ASP.NET",
+        "normalized": "ASP.NET",
+        "covered": true
+      },
+      {
+        "example_id": "syn_076",
+        "surface": "k8s",
+        "expected": "Kubernetes",
+        "normalized": "Kubernetes",
+        "covered": true
+      },
+      {
+        "example_id": "syn_076",
+        "surface": "Postgres",
+        "expected": "PostgreSQL",
+        "normalized": "PostgreSQL",
+        "covered": true
+      },
+      {
+        "example_id": "syn_077",
+        "surface": "pOsTgReS",
+        "expected": "PostgreSQL",
+        "normalized": "PostgreSQL",
+        "covered": true
+      },
+      {
+        "example_id": "syn_078",
+        "surface": "Node JS",
+        "expected": "Node.js",
+        "normalized": "Node JS",
+        "covered": false
+      },
+      {
+        "example_id": "syn_078",
+        "surface": "Vue JS",
+        "expected": "Vue.js",
+        "normalized": "Vue JS",
+        "covered": false
+      },
+      {
+        "example_id": "syn_078",
+        "surface": "Next JS",
+        "expected": "Next.js",
+        "normalized": "Next JS",
+        "covered": false
+      },
+      {
+        "example_id": "syn_079",
+        "surface": "CI-CD",
+        "expected": "CI/CD",
+        "normalized": "CI-CD",
+        "covered": false
+      },
+      {
+        "example_id": "syn_079",
+        "surface": ".NET Core",
+        "expected": ".NET",
+        "normalized": ".NET",
+        "covered": true
+      },
+      {
+        "example_id": "syn_079",
+        "surface": "SQL Server",
+        "expected": "Microsoft SQL Server",
+        "normalized": "Microsoft SQL Server",
+        "covered": true
+      },
+      {
+        "example_id": "syn_090",
+        "surface": "Kafka",
+        "expected": "Apache Kafka",
+        "normalized": "Apache Kafka",
+        "covered": true
+      },
+      {
+        "example_id": "syn_090",
+        "surface": "Airflow",
+        "expected": "Apache Airflow",
+        "normalized": "Apache Airflow",
+        "covered": true
+      }
+    ]
+  },
+  "false_positive_examples": [
+    {
+      "example_id": "syn_045",
+      "partition": "heldout_candidate",
+      "category": "ai_ml",
+      "difficulty": "hard",
+      "resume_excerpt": "The roadmap discusses generative AI; no model was implemented.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [],
+      "predicted": [
+        "Generative AI"
+      ],
+      "tp": [],
+      "fp": [
+        "Generative AI"
+      ],
+      "fn": [],
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_049",
+      "partition": "heldout_candidate",
+      "category": "ai_ml",
+      "difficulty": "hard",
+      "resume_excerpt": "The report uses ML in uppercase; a nearby recipe lists 5 ml.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [],
+      "predicted": [
+        "Machine Learning"
+      ],
+      "tp": [],
+      "fp": [
+        "Machine Learning"
+      ],
+      "fn": [],
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_058",
+      "partition": "heldout_candidate",
+      "category": "data_bi",
+      "difficulty": "hard",
+      "resume_excerpt": "Snowflake Studio is a photography company in this excerpt.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [],
+      "predicted": [
+        "Snowflake"
+      ],
+      "tp": [],
+      "fp": [
+        "Snowflake"
+      ],
+      "fn": [],
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_078",
+      "partition": "heldout_candidate",
+      "category": "aliases_multiterm",
+      "difficulty": "medium",
+      "resume_excerpt": "The project lists Node JS, Vue JS, and Next JS.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [
+        "Next.js",
+        "Node.js",
+        "Vue.js"
+      ],
+      "predicted": [
+        "JavaScript",
+        "Node.js",
+        "Vue.js"
+      ],
+      "tp": [
+        "Node.js",
+        "Vue.js"
+      ],
+      "fp": [
+        "JavaScript"
+      ],
+      "fn": [
+        "Next.js"
+      ],
+      "metrics": {
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_086",
+      "partition": "heldout_candidate",
+      "category": "context_projects",
+      "difficulty": "hard",
+      "resume_excerpt": "Python occurs only in a project title; no further details are given.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [],
+      "predicted": [
+        "Python"
+      ],
+      "tp": [],
+      "fp": [
+        "Python"
+      ],
+      "fn": [],
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_089",
+      "partition": "heldout_candidate",
+      "category": "context_projects",
+      "difficulty": "hard",
+      "resume_excerpt": "A proposal says the team may adopt Kubernetes next year; it was not used.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [],
+      "predicted": [
+        "Kubernetes"
+      ],
+      "tp": [],
+      "fp": [
+        "Kubernetes"
+      ],
+      "fn": [],
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_091",
+      "partition": "development_candidate",
+      "category": "ambiguous_negative_oov_noise",
+      "difficulty": "hard",
+      "resume_excerpt": "Membership in the American Welding Society (AWS) covered safety courses; no cloud services are described.",
+      "unsupported_mentions": [],
+      "ambiguity_case": true,
+      "gold": [],
+      "predicted": [
+        "AWS"
+      ],
+      "tp": [],
+      "fp": [
+        "AWS"
+      ],
+      "fn": [],
+      "metrics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "exact_match": false
+    }
+  ],
+  "false_negative_examples": [
+    {
+      "example_id": "syn_004",
+      "partition": "heldout_candidate",
+      "category": "programming_languages",
+      "difficulty": "hard",
+      "resume_excerpt": "Built a Swift package and a Java service; 'go' in the note means proceed.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [
+        "Java",
+        "Swift"
+      ],
+      "predicted": [
+        "Java"
+      ],
+      "tp": [
+        "Java"
+      ],
+      "fp": [],
+      "fn": [
+        "Swift"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_006",
+      "partition": "heldout_candidate",
+      "category": "programming_languages",
+      "difficulty": "medium",
+      "resume_excerpt": "Migrated scripts from Perl to Ruby, then ported a loop to C.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [
+        "C",
+        "Perl",
+        "Ruby"
+      ],
+      "predicted": [
+        "Perl",
+        "Ruby"
+      ],
+      "tp": [
+        "Perl",
+        "Ruby"
+      ],
+      "fp": [],
+      "fn": [
+        "C"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_007",
+      "partition": "heldout_candidate",
+      "category": "programming_languages",
+      "difficulty": "hard",
+      "resume_excerpt": "Used R for statistics and MATLAB for signal processing.",
+      "unsupported_mentions": [
+        "Signal Processing",
+        "Statistics"
+      ],
+      "ambiguity_case": false,
+      "gold": [
+        "MATLAB",
+        "R"
+      ],
+      "predicted": [
+        "MATLAB"
+      ],
+      "tp": [
+        "MATLAB"
+      ],
+      "fp": [],
+      "fn": [
+        "R"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_008",
+      "partition": "heldout_candidate",
+      "category": "programming_languages",
+      "difficulty": "medium",
+      "resume_excerpt": "Embedded C firmware uses Lua and is compiled with GCC.",
+      "unsupported_mentions": [
+        "Embedded Systems",
+        "GCC"
+      ],
+      "ambiguity_case": false,
+      "gold": [
+        "C",
+        "Lua"
+      ],
+      "predicted": [
+        "Lua"
+      ],
+      "tp": [
+        "Lua"
+      ],
+      "fp": [],
+      "fn": [
+        "C"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_010",
+      "partition": "heldout_candidate",
+      "category": "programming_languages",
+      "difficulty": "hard",
+      "resume_excerpt": "A flattened skills line says C / C++ and Objective-C.",
+      "unsupported_mentions": [
+        "Objective-C"
+      ],
+      "ambiguity_case": false,
+      "gold": [
+        "C",
+        "C++"
+      ],
+      "predicted": [
+        "C++"
+      ],
+      "tp": [
+        "C++"
+      ],
+      "fp": [],
+      "fn": [
+        "C"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_059",
+      "partition": "heldout_candidate",
+      "category": "data_bi",
+      "difficulty": "medium",
+      "resume_excerpt": "Built pipelines with Apache Flink and transformations in SQL.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [
+        "Apache Flink",
+        "Data Pipelines",
+        "SQL"
+      ],
+      "predicted": [
+        "Apache Flink",
+        "SQL"
+      ],
+      "tp": [
+        "Apache Flink",
+        "SQL"
+      ],
+      "fp": [],
+      "fn": [
+        "Data Pipelines"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_063",
+      "partition": "heldout_candidate",
+      "category": "security_testing_tools",
+      "difficulty": "medium",
+      "resume_excerpt": "Configured TLS and network security groups.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [
+        "Network Security",
+        "SSL/TLS"
+      ],
+      "predicted": [
+        "Network Security"
+      ],
+      "tp": [
+        "Network Security"
+      ],
+      "fp": [],
+      "fn": [
+        "SSL/TLS"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_072",
+      "partition": "development_candidate",
+      "category": "aliases_multiterm",
+      "difficulty": "medium",
+      "resume_excerpt": "CI / CD ran in GitHub Actions; Docker built the release image.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [
+        "CI/CD",
+        "Docker",
+        "GitHub Actions"
+      ],
+      "predicted": [
+        "Docker",
+        "GitHub Actions"
+      ],
+      "tp": [
+        "Docker",
+        "GitHub Actions"
+      ],
+      "fp": [],
+      "fn": [
+        "CI/CD"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_075",
+      "partition": "heldout_candidate",
+      "category": "aliases_multiterm",
+      "difficulty": "medium",
+      "resume_excerpt": "Used C++17, .NET 8, and ASP.NET Core.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [
+        ".NET",
+        "ASP.NET",
+        "C++"
+      ],
+      "predicted": [
+        ".NET",
+        "ASP.NET"
+      ],
+      "tp": [
+        ".NET",
+        "ASP.NET"
+      ],
+      "fp": [],
+      "fn": [
+        "C++"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_078",
+      "partition": "heldout_candidate",
+      "category": "aliases_multiterm",
+      "difficulty": "medium",
+      "resume_excerpt": "The project lists Node JS, Vue JS, and Next JS.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [
+        "Next.js",
+        "Node.js",
+        "Vue.js"
+      ],
+      "predicted": [
+        "JavaScript",
+        "Node.js",
+        "Vue.js"
+      ],
+      "tp": [
+        "Node.js",
+        "Vue.js"
+      ],
+      "fp": [
+        "JavaScript"
+      ],
+      "fn": [
+        "Next.js"
+      ],
+      "metrics": {
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+      },
+      "exact_match": false
+    },
+    {
+      "example_id": "syn_079",
+      "partition": "heldout_candidate",
+      "category": "aliases_multiterm",
+      "difficulty": "hard",
+      "resume_excerpt": "A flattened line reads C/C++, CI-CD, .NET Core, and SQL Server.",
+      "unsupported_mentions": [],
+      "ambiguity_case": false,
+      "gold": [
+        ".NET",
+        "C",
+        "C++",
+        "CI/CD",
+        "Microsoft SQL Server"
+      ],
+      "predicted": [
+        ".NET",
+        "C++",
+        "Microsoft SQL Server"
+      ],
+      "tp": [
+        ".NET",
+        "C++",
+        "Microsoft SQL Server"
+      ],
+      "fp": [],
+      "fn": [
+        "C",
+        "CI/CD"
+      ],
+      "metrics": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.7499999999999999
+      },
+      "exact_match": false
+    }
+  ],
+  "zero_division": "0 for undefined precision/recall/F1; empty/empty examples count for exact set match and negative-example false-alarm rate, but are excluded from per-example macro P/R/F1.",
+  "uncertainty": "Wilson 95% intervals for excerpt-level exact match and negative false-alarm rate; percentile bootstrap for macro F1 resamples excerpts (seed 20261212, 2000 replicates). Micro P/R/F1 are point estimates; skill decisions within an excerpt are correlated."
+}

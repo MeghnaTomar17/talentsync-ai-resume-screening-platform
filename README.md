@@ -269,6 +269,17 @@ npm run build
 
 GitHub Actions runs the full backend suite against a disposable PostgreSQL service, frontend tests with coverage, lint, and a production build. A separate workflow runs the Playwright candidate/recruiter journeys and axe/keyboard audit against disposable PostgreSQL and synthetic fixtures. The standard suite mocks Gemini; live Gemini checks remain opt-in and may consume provider quota. Current and historical pass/skip counts are recorded in the [engineering log](docs/ENGINEERING_LOG.md). For local browser prerequisites and safe database setup, use the [workflow handbook](docs/WORKFLOW_TESTING_HANDBOOK.md).
 
+### Skill extraction benchmark
+
+The Phase 2A deterministic extractor baseline scored **96.08% held-out precision, 93.04% recall, 94.53% micro F1, 88.79% macro F1, and 81.25% exact-set accuracy** on 80 held-out-candidate excerpts from a 100-example synthetic benchmark. The excerpts are taxonomy-aware and owner-reviewed after AI-assisted annotation; extractor predictions were not consulted, but there was no independent second annotator. Because the held-out results and examples are now visible, this is not a fresh blind test, and these figures do not represent real-world accuracy. See the [complete methodology, confidence intervals, category results, and error inventory](evaluation_results/phase2a/skill_extraction_benchmark.md).
+
+Reproduce the frozen evaluation from the repository root with the existing virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe tests\evaluate_skill_extraction_benchmark.py --confirm-frozen --json
+.\.venv\Scripts\python.exe tests\evaluate_skill_extraction_benchmark.py --confirm-frozen --markdown
+```
+
 ## Security, privacy, and limitations
 
 - Passwords use Argon2id. Sessions use opaque HttpOnly cookies; the database stores a hash of the session token.
