@@ -8,7 +8,7 @@
  *
  * Creates a candidate (one resume + one analysis) and a recruiter (one job
  * with two synthetic candidates) through the API, then for every page:
- *   - runs axe-core (WCAG 2.0/2.1 A and AA rules) and fails on any violation;
+ *   - runs axe-core (WCAG 2.0/2.1/2.2 A and AA rules) and fails on any violation;
  *   - checks the page has one <h1> and a <main> landmark.
  * A few pages are also checked in the dark theme and at 390 px width.
  * Keyboard: the skip link is the first Tab stop and moves focus to <main>;
@@ -58,8 +58,18 @@ async function audit(page, url, label) {
   await page.addScriptTag({ content: axeSource });
   const result = await page.evaluate(async () => {
     // eslint-disable-next-line no-undef
-    const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
-    return r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
+    const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'] } });
+    return r.violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      help: v.help,
+      nodes: v.nodes.map((n) => ({
+        target: n.target,
+        html: n.html,
+        failureSummary: n.failureSummary,
+        checks: [...n.any, ...n.all, ...n.none].map((check) => ({ id: check.id, message: check.message, data: check.data })),
+      })),
+    }));
   });
   const structure = await page.evaluate(() => ({
     h1: document.querySelectorAll('h1').length,
@@ -85,21 +95,26 @@ async function keyboard(page, url, label) {
     const inMain = await page.evaluate(() => !!document.activeElement?.closest('main') || document.activeElement?.tagName === 'MAIN');
     report(inMain, `${label}: skip link moves focus into <main>`);
   }
-  // Every focusable element must show a visible focus indicator
-  const missing = await page.evaluate(() => {
-    const out = [];
-    const items = [...document.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex="0"]')]
-      .filter((el) => el.offsetParent !== null).slice(0, 25);
-    for (const el of items) {
-      el.focus({ focusVisible: true });
-      const s = getComputedStyle(el);
-      const outline = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
-      const ring = s.boxShadow && s.boxShadow !== 'none';
-      if (!outline && !ring) out.push(el.outerHTML.slice(0, 80));
-    }
-    return out;
-  });
-  report(missing.length === 0, `${label}: visible focus indicator (${missing.length ? JSON.stringify(missing) : 'all checked elements'})`);
+  // Check actual keyboard tab stops instead of assigning focus programmatically.
+  const missing = [];
+  let checked = 0;
+  for (let i = 0; i < 25; i += 1) {
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return { done: true };
+      const style = getComputedStyle(el);
+      const outlineColor = style.outlineColor;
+      const outlineVisible = el.matches(':focus-visible') && style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
+        && !/rgba?\([^)]*,\s*0\s*\)$/.test(outlineColor) && outlineColor !== 'transparent';
+      return { done: false, visible: outlineVisible, target: el.outerHTML.slice(0, 120) };
+    });
+    if (focused.done) break;
+    checked += 1;
+    if (!focused.visible) missing.push(focused.target);
+  }
+  report(checked > 0 && missing.length === 0,
+    `${label}: visible focus indicator on ${checked} keyboard stops${missing.length ? ` (${JSON.stringify(missing)})` : ''}`);
 }
 
 (async () => {
