@@ -51,7 +51,7 @@ async function noOverflow(page) {
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   let aiCalls = 0;
-  page.on('request', (r) => { if (r.url().includes('/ai/')) aiCalls += 1; });
+  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/ai/')) aiCalls += 1; });
   const stamp = Date.now();
 
   // ---------------- Candidate journey ----------------
