@@ -4,7 +4,7 @@
  * Prerequisites: backend on http://localhost:8000 with a migrated database
  * (alembic upgrade head), frontend dev server on http://localhost:5173
  * (npm run dev), then from the frontend folder:
- *   npm install --no-save playwright && npx playwright install chromium
+ *   npm install --no-save --package-lock=false playwright@1.52.0 && npx playwright install chromium
  *   node e2e/journey.cjs
  * Fixtures in e2e/fixtures are synthetic resumes (no real people).
  * Without GEMINI_API_KEY the Coach step is expected to show "no Gemini API key".
@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
 const out = process.env.E2E_OUT || require('os').tmpdir();
 const base = process.env.E2E_BASE_URL || 'http://localhost:5173';
 const fixture = (name) => path.resolve(__dirname, 'fixtures', name);
-const samplePdf = path.resolve(__dirname, '../../sample_resume/sample.pdf');
+const samplePdf = fixture('asha-rao.pdf');
 const pw = 'a long test password 1';
 let step = 0;
 const results = [];
@@ -51,7 +51,7 @@ async function noOverflow(page) {
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   let aiCalls = 0;
-  page.on('request', (r) => { if (r.url().includes('/ai/')) aiCalls += 1; });
+  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/ai/')) aiCalls += 1; });
   const stamp = Date.now();
 
   // ---------------- Candidate journey ----------------
@@ -205,9 +205,31 @@ async function noOverflow(page) {
   check((await r.locator('text=Failed: pdf_no_text').count()) === 1, 'failed files listed, not omitted');
   await r.screenshot({ path: `${out}/06-ranking.png`, fullPage: true });
 
-  await r.setInputFiles('table[aria-label="Candidate ranking"] input[aria-label="Replacement file for blank-scan.pdf"]', samplePdf);
+  const failedCandidateRow = rows.filter({ hasText: 'blank-scan.pdf' });
+  const retryButton = failedCandidateRow.getByRole('button', { name: /Retry with file/ });
+  const fileChooserPromise = r.waitForEvent('filechooser');
+  await retryButton.click();
+  const fileChooser = await fileChooserPromise;
+  const retryResponsePromise = r.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return response.request().method() === 'POST' && /\/candidates\/[^/]+\/retry$/.test(url.pathname);
+  }, { timeout: 60_000 });
+  await fileChooser.setFiles(fixture('diana-rossi.pdf'));
+  const retryResponse = await retryResponsePromise;
+  const retryEnvelope = await retryResponse.json();
+  check(retryResponse.ok() && retryEnvelope.data?.status === 'parsed',
+    `retry POST parsed and scored the replacement (${retryEnvelope.data?.status || retryResponse.status()})`);
   await r.waitForSelector('text=File parsed and scored.', { timeout: 120000 });
-  check((await rows.count()) === 5, 'failed file retried with a replacement');
+  const replacementRow = rows.filter({ hasText: 'diana-rossi.pdf' });
+  await replacementRow.waitFor({ timeout: 30000 });
+  const updatedLink = await replacementRow.locator('a').getAttribute('href');
+  const updatedRank = (await replacementRow.locator('td').nth(1).innerText()).trim();
+  const updatedScore = (await replacementRow.locator('td').nth(3).innerText()).trim();
+  check((await rows.count()) === 5 && updatedLink?.includes(retryEnvelope.data.candidate_id)
+    && updatedRank !== '—' && updatedScore !== '—'
+    && await replacementRow.locator('.badge-danger').count() === 0,
+  'replacement candidate appears in ranking with its prior row updated and parsed scores');
+  await r.screenshot({ path: `${out}/06-retry-ranking.png`, fullPage: true });
 
   await r.fill('label:has-text("Has skill") input', 'kubernetes');
   check((await rows.count()) === 1, 'skill filter hides other rows');

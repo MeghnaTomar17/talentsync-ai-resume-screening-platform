@@ -1,0 +1,183 @@
+name: Browser E2E and accessibility
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-e2e-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-validation:
+    name: Candidate/recruiter journeys and accessibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16.15
+        env:
+          POSTGRES_DB: talentsync_e2e
+          POSTGRES_USER: talentsync_e2e
+          POSTGRES_PASSWORD: temporary-e2e-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U talentsync_e2e -d talentsync_e2e"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://talentsync_e2e:temporary-e2e-only@localhost:5432/talentsync_e2e
+      UPLOAD_DIR: ${{ github.workspace }}/.e2e-tmp/uploads
+      STORAGE_DIR: ${{ github.workspace }}/.e2e-tmp/storage
+      LOG_DIR: ${{ github.workspace }}/.e2e-tmp/logs
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      NLTK_DATA: ${{ github.workspace }}/.cache/nltk_data
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      VITE_API_BASE_URL: http://127.0.0.1:8000
+      E2E_BASE_URL: http://127.0.0.1:5173
+      E2E_API_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/huggingface
+          key: e2e-huggingface-ubuntu-py312-${{ hashFiles('requirements.txt', 'backend/core/config.py') }}
+
+      - name: Cache NLTK corpora
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/nltk_data
+          key: e2e-nltk-ubuntu-py312-stopwords-wordnet-v3-extracted
+
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-chromium-1.52.0
+
+      - name: Create isolated test directories and diagnostics folder
+        run: |
+          mkdir -p "$UPLOAD_DIR" "$STORAGE_DIR" "$LOG_DIR" "$NLTK_DATA" "$HF_HOME" \
+            "$RUNNER_TEMP/browser-artifacts"
+
+      - name: Install pinned backend dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Prepare and verify NLP assets
+        run: |
+          mkdir -p "$NLTK_DATA"
+          python -m nltk.downloader --extract -q -d "$NLTK_DATA" stopwords wordnet
+          python - <<'PY'
+          import os
+          import nltk
+          from sentence_transformers import SentenceTransformer
+
+          data_dir = os.environ["NLTK_DATA"]
+          nltk.data.path.insert(0, data_dir)
+          nltk.data.find("corpora/stopwords")
+          nltk.data.find("corpora/wordnet")
+          from nltk.corpus import stopwords, wordnet
+          if not stopwords.words("english") or not wordnet.synsets("dog"):
+              raise SystemExit("NLTK corpora failed runtime verification")
+          model = SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
+          print(f"NLTK assets ready; embedding dimension={model.get_sentence_embedding_dimension()}")
+          PY
+
+      - name: Install locked frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install pinned optional browser tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e-tools"
+          printf '{"private":true}\n' > "$RUNNER_TEMP/e2e-tools/package.json"
+          npm install --prefix "$RUNNER_TEMP/e2e-tools" --no-save --package-lock=false \
+            --no-audit --no-fund playwright@1.52.0 axe-core@4.10.3
+
+      - name: Install Chromium and system dependencies
+        run: "$RUNNER_TEMP/e2e-tools/node_modules/.bin/playwright install --with-deps chromium"
+
+      - name: Migrate isolated PostgreSQL database
+        run: alembic upgrade head
+
+      - name: Start backend and wait for health
+        id: backend
+        env:
+          BACKEND_LOG: ${{ runner.temp }}/browser-artifacts/backend.log
+        run: |
+          nohup python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 \
+            > "$BACKEND_LOG" 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:8000/health >/dev/null; then
+              echo "Backend health check passed on attempt ${attempt}."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$BACKEND_LOG"
+          echo "Backend did not become healthy within 180 seconds." >&2
+          exit 1
+
+      - name: Start frontend and wait for health
+        id: frontend
+        working-directory: frontend
+        env:
+          FRONTEND_LOG: ${{ runner.temp }}/browser-artifacts/frontend.log
+        run: |
+          nohup npm run dev -- --host 127.0.0.1 \
+            > "$FRONTEND_LOG" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:5173/ >/dev/null; then
+              echo "Frontend health check passed on attempt ${attempt}."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$FRONTEND_LOG"
+          echo "Frontend did not become healthy within 120 seconds." >&2
+          exit 1
+
+      - name: Run candidate and recruiter browser journey
+        working-directory: frontend
+        env:
+          E2E_OUT: ${{ runner.temp }}/browser-artifacts
+          NODE_PATH: ${{ runner.temp }}/e2e-tools/node_modules
+        run: set -o pipefail; timeout --signal=TERM 20m node e2e/journey.cjs 2>&1 | tee "$E2E_OUT/journey.log"
+
+      - name: Run axe accessibility and keyboard audit
+        if: always() && steps.backend.outcome == 'success' && steps.frontend.outcome == 'success'
+        working-directory: frontend
+        env:
+          E2E_OUT: ${{ runner.temp }}/browser-artifacts
+          NODE_PATH: ${{ runner.temp }}/e2e-tools/node_modules
+        run: set -o pipefail; timeout --signal=TERM 20m node e2e/a11y.cjs 2>&1 | tee "$E2E_OUT/accessibility.log"
+
+      - name: Upload browser logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-e2e-and-accessibility-reports
+          path: ${{ runner.temp }}/browser-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

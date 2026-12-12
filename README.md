@@ -21,6 +21,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/workflows/ci.yml"><img alt="CI status on main" src="https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/workflows/browser-e2e.yml"><img alt="Browser E2E and accessibility status on main" src="https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/workflows/browser-e2e.yml/badge.svg?branch=main" /></a>
   <img alt="Python 3.11–3.13" src="https://img.shields.io/badge/Python-3.11%E2%80%933.13-3776AB?logo=python&logoColor=white" />
   <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white" />
   <img alt="React and TypeScript" src="https://img.shields.io/badge/UI-React%2019%20%2B%20TypeScript-3178C6?logo=react&logoColor=white" />
@@ -30,7 +32,7 @@
   <img alt="Pytest" src="https://img.shields.io/badge/Tests-pytest%20%7C%20Vitest-6B4FBB" />
 </p>
 
-<p align="center"><em>No hosted demo or CI status badge is shown: this repository has no verified public deployment or configured GitHub Actions workflow.</em></p>
+<p align="center"><em>CI badges report the latest workflow status on <code>main</code>. No hosted demo or verified public deployment is available.</em></p>
 
 ---
 
@@ -265,7 +267,7 @@ npm test
 npm run build
 ```
 
-The standard backend suite uses temporary SQLite data and mocks Gemini. It does not verify a live PostgreSQL service or call Gemini. PostgreSQL backup/restore checks need a dedicated empty test database and `pg_dump`; live Gemini checks are opt-in and may consume provider quota. Current and historical pass/skip counts are recorded in the [engineering log](docs/ENGINEERING_LOG.md). Optional Playwright browser journeys and an axe/keyboard audit live in `frontend/e2e/`; they are separate from `npm test` and require their documented browser-test prerequisites. Use the [workflow handbook](docs/WORKFLOW_TESTING_HANDBOOK.md).
+GitHub Actions runs the full backend suite against a disposable PostgreSQL service, frontend tests with coverage, lint, and a production build. A separate workflow runs the Playwright candidate/recruiter journeys and axe/keyboard audit against disposable PostgreSQL and synthetic fixtures. The standard suite mocks Gemini; live Gemini checks remain opt-in and may consume provider quota. Current and historical pass/skip counts are recorded in the [engineering log](docs/ENGINEERING_LOG.md). For local browser prerequisites and safe database setup, use the [workflow handbook](docs/WORKFLOW_TESTING_HANDBOOK.md).
 
 ## Security, privacy, and limitations
 
@@ -283,7 +285,7 @@ These are implemented controls and known limitations, not a security certificati
 
 ## Deployment status
 
-No hosted environment, CI/CD workflow, Docker setup, or public demo is configured in this repository. [Deployment guidance](docs/DEPLOYMENT.md) describes production requirements and an example topology; it is not evidence of a verified deployment.
+No hosted application environment or public demo is configured in this repository. GitHub Actions provides automated CI and browser validation; it is not a deployed application environment. [Deployment guidance](docs/DEPLOYMENT.md) describes production requirements and an example topology; it is not evidence of a verified deployment.
 
 ## Repository map
 

@@ -12,13 +12,13 @@ It is a test guide, not a claim that every planned feature exists. Record the co
 |---|---|---:|---|
 | Backend unit/API suite | Temporary SQLite by default | Isolated to test run | Safest starting point. `tests/conftest.py` builds the schema from Alembic migrations and uses temporary storage/logs. |
 | Frontend unit suite | jsdom, mocked API | No application database | Safe to run independently. |
-| Browser E2E journey (`frontend/e2e/journey.cjs`) | Running backend + migrated PostgreSQL | **Yes** | Uses synthetic fixture PDFs, creates accounts/jobs/analyses/screenings, and leaves some records. It also uses `sample_resume/sample.pdf`; verify that file is authorized for testing. Use a dedicated disposable test database and storage directory only. |
+| Browser E2E journey (`frontend/e2e/journey.cjs`) | Running backend + migrated PostgreSQL | **Yes** | Uses committed synthetic fixture PDFs, creates accounts/jobs/analyses/screenings, and leaves some records. Use a dedicated disposable test database and storage directory only. |
 | Browser accessibility audit (`frontend/e2e/a11y.cjs`) | Running backend + migrated PostgreSQL | **Yes** | Creates candidate/recruiter test data over the API. Use a dedicated test database and storage directory only. |
 | Manual exploratory testing | Running backend + database | Usually | Use test-only accounts and synthetic resumes. Avoid deletion, password-change, purge, restore, or retention actions on real data. |
 
 **Never set `TEST_DATABASE_URL` to the everyday `talentsync` database.** The backend test documentation explicitly says a PostgreSQL test database must be empty and that its data is deleted by the suite. Prefer the default temporary SQLite test mode unless PostgreSQL-specific behavior is the subject of the test.
 
-For browser E2E, configure a separate database (for example, a distinct `talentsync_e2e` database), separate `STORAGE_DIR`, and development CORS origins. Confirm the effective database name and storage path before migrating or starting the API. Do not copy real resumes into E2E fixtures. The committed fixtures in `frontend/e2e/fixtures/` are synthetic. The browser scripts are optional and their Playwright/axe packages are not in the normal frontend lockfile.
+For browser E2E, configure a separate database (for example, a distinct `talentsync_e2e` database), separate `STORAGE_DIR`, and development CORS origins. Confirm the effective database name and storage path before migrating or starting the API. Do not copy real resumes into E2E fixtures. The journey uses only the committed synthetic PDFs in `frontend/e2e/fixtures/`. The browser scripts are optional and their Playwright/axe packages are not in the normal frontend lockfile.
 
 Do not run `backend.maintenance purge`, `check-storage --delete-orphans`, restore, account deletion, or database cleanup against a database containing personal or needed data. Do not enable live Gemini calls unless you intentionally want to send the documented minimized candidate data to Google.
 
@@ -113,7 +113,7 @@ The E2E script is `frontend/e2e/journey.cjs`. It tests a broad candidate and rec
 From `frontend/`, with the isolated test stack running:
 
 ```powershell
-npm install --no-save --package-lock=false playwright
+npm install --no-save --package-lock=false playwright@1.52.0
 npx playwright install chromium
 node e2e/journey.cjs
 ```
@@ -127,12 +127,46 @@ The axe-based audit is `frontend/e2e/a11y.cjs`. It also creates test accounts/da
 From `frontend/`:
 
 ```powershell
-npm install --no-save --package-lock=false playwright axe-core
+npm install --no-save --package-lock=false playwright@1.52.0 axe-core@4.10.3
 npx playwright install chromium
 node e2e/a11y.cjs
 ```
 
 Expected checks include WCAG 2.0/2.1 A/AA axe rules, one `<h1>` and `<main>` per page, skip-link focus behavior, visible keyboard focus, dark theme, and 390 px layouts. This automated audit is not a human screen-reader evaluation.
+
+### Reproducible Linux browser run
+
+The following uses a disposable PostgreSQL 16.15 container and fresh private directories. Run from the repository root in Bash on a Linux host with Docker, the project Python dependencies, Node/npm, and Chromium system libraries available. Use separate terminals for database/backend and frontend/browser. All records are synthetic test records; remove the container and temporary directories after the run. Do not point these variables at any everyday database or storage path.
+
+```bash
+docker run --rm --detach --name talentsync-e2e-db \
+  -e POSTGRES_DB=talentsync_e2e \
+  -e POSTGRES_USER=talentsync_e2e \
+  -e POSTGRES_PASSWORD=temporary-e2e-only \
+  -p 55432:5432 postgres:16.15
+export APP_ENV=development
+export DATABASE_URL='postgresql+psycopg://talentsync_e2e:temporary-e2e-only@127.0.0.1:55432/talentsync_e2e'
+export STORAGE_DIR="$(mktemp -d)"
+export UPLOAD_DIR="$(mktemp -d)"
+export LOG_DIR="$(mktemp -d)"
+alembic upgrade head
+uvicorn backend.main:app
+```
+
+In a second terminal, from `frontend/`, install the pinned optional browser tooling without changing package manifests, then start Vite:
+
+```bash
+npm ci
+export E2E_TOOLS="$(mktemp -d)"
+printf '{"private":true}\n' > "$E2E_TOOLS/package.json"
+npm install --prefix "$E2E_TOOLS" --no-save --package-lock=false playwright@1.52.0 axe-core@4.10.3
+export NODE_PATH="$E2E_TOOLS/node_modules"
+"$E2E_TOOLS/node_modules/.bin/playwright" install chromium
+export VITE_API_BASE_URL=http://localhost:8000
+npm run dev -- --host 127.0.0.1
+```
+
+In a third terminal, from `frontend/`, run `node e2e/journey.cjs` and `node e2e/a11y.cjs`; both print individual checks and exit nonzero on failure. Save the full stdout and final summary with the commit and environment details. Automated CI runs these in the separate [Browser E2E and accessibility workflow](../.github/workflows/browser-e2e.yml), which provisions disposable PostgreSQL and temporary storage and uploads logs/screenshots. The scripts were not executed in the current Windows environment; the workflow run is the first confirmation of these browser results.
 
 ## 3. Startup and operational smoke checks
 

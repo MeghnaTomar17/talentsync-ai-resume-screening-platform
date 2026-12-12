@@ -103,7 +103,7 @@ export function CareerRoadmapPage() {
   const plan = active?.structured;
 
   return (
-    <main className="page-stack roadmap-page">
+    <div className="page-stack roadmap-page">
       <section className="page-heading roadmap-heading">
         <div>
           <span className="section-kicker">Career intelligence · optional AI</span>
@@ -201,6 +201,6 @@ export function CareerRoadmapPage() {
           {!roadmaps.isLoading && forAnalysis.length === 0 && !generate.isPending && <EmptyState title="No saved roadmap yet" description="Create a roadmap when you are ready. It will remain available with your account." />}
         </>
       )}
-    </main>
+    </div>
   );
 }

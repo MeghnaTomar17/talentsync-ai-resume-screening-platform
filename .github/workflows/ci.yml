@@ -1,0 +1,167 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests and coverage (PostgreSQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16.15
+        env:
+          POSTGRES_DB: talentsync_test
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d talentsync_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres@localhost:5432/talentsync_test
+      RUN_GEMINI_LIVE: "0"
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+      NLTK_DATA: ${{ github.workspace }}/.cache/nltk_data
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/huggingface
+          key: huggingface-ubuntu-py312-${{ hashFiles('requirements.txt', 'backend/core/config.py') }}
+
+      - name: Cache NLTK corpora
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/nltk_data
+          key: nltk-ubuntu-py312-stopwords-wordnet-v3-extracted
+
+      - name: Install PostgreSQL client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Install pinned application and test dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt -r requirements-dev.txt
+
+      - name: Prepare cached NLP assets
+        run: |
+          mkdir -p "$NLTK_DATA"
+          python -m nltk.downloader --extract -q -d "$NLTK_DATA" stopwords wordnet
+          python - <<'PY'
+          import os
+          import nltk
+          from sentence_transformers import SentenceTransformer
+
+          data_dir = os.environ["NLTK_DATA"]
+          nltk.data.path.insert(0, data_dir)
+          nltk.data.find("corpora/stopwords")
+          nltk.data.find("corpora/wordnet")
+          from nltk.corpus import stopwords, wordnet
+          if not stopwords.words("english") or not wordnet.synsets("dog"):
+              raise SystemExit("Downloaded NLTK corpora failed runtime lookup")
+
+          model = SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
+          print(f"Embedding model ready; dimension={model.get_sentence_embedding_dimension()}")
+          PY
+
+      - name: Verify production text cleaning mode
+        run: |
+          python - <<'PY'
+          from preprocessing.text_cleaner import cleaning_mode
+          mode = cleaning_mode()
+          print(f"Text cleaning mode: {mode}")
+          if mode != "nltk":
+              raise SystemExit("NLTK corpora are not available to the test process")
+          PY
+
+      - name: Run complete backend suite with branch coverage
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/talentsync-backend.coverage
+        run: |
+          mkdir -p coverage
+          python -m pytest tests -q -rs \
+            --basetemp="$RUNNER_TEMP/talentsync-pytest" \
+            --cov --cov-branch \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-report=html \
+            --junitxml=coverage/backend-junit.xml
+
+      - name: Upload backend test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-and-coverage-reports
+          path: |
+            coverage/backend.xml
+            coverage/backend-html/
+            coverage/backend-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+  frontend:
+    name: Frontend tests, coverage, lint, and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install locked frontend dependencies
+        id: install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend unit tests with coverage and JUnit output
+        if: always() && steps.install.outcome == 'success'
+        working-directory: frontend
+        run: npm run test:coverage -- --reporter=junit --outputFile=coverage/junit.xml
+
+      - name: Lint frontend
+        if: always() && steps.install.outcome == 'success'
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Build frontend for production
+        if: always() && steps.install.outcome == 'success'
+        working-directory: frontend
+        run: npm run build
+
+      - name: Upload frontend test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-test-and-coverage-reports
+          path: frontend/coverage/
+          if-no-files-found: warn
+          retention-days: 14

@@ -3,12 +3,12 @@
  *
  * Prerequisites as for journey.cjs (backend on :8000 with a migrated
  * database, `npm run dev` on :5173), then from the frontend folder:
- *   npm install --no-save playwright axe-core && npx playwright install chromium
+ *   npm install --no-save --package-lock=false playwright@1.52.0 axe-core@4.10.3 && npx playwright install chromium
  *   node e2e/a11y.cjs
  *
  * Creates a candidate (one resume + one analysis) and a recruiter (one job
  * with two synthetic candidates) through the API, then for every page:
- *   - runs axe-core (WCAG 2.0/2.1 A and AA rules) and fails on any violation;
+ *   - runs axe-core (WCAG 2.0/2.1/2.2 A and AA rules) and fails on any violation;
  *   - checks the page has one <h1> and a <main> landmark.
  * A few pages are also checked in the dark theme and at 390 px width.
  * Keyboard: the skip link is the first Tab stop and moves focus to <main>;
@@ -26,8 +26,13 @@ const fixture = (name) => path.resolve(__dirname, 'fixtures', name);
 const H = { 'X-Requested-With': 'XMLHttpRequest' };
 const pw = 'a long test password 1';
 const failures = [];
+let checks = 0;
+let auditedPages = 0;
+let axeViolations = 0;
+let affectedNodes = 0;
 
 function report(ok, message) {
+  checks += 1;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${message}`);
   if (!ok) failures.push(message);
 }
@@ -46,19 +51,32 @@ async function signUp(context, role) {
 }
 
 async function audit(page, url, label) {
+  auditedPages += 1;
   await page.goto(base + url);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(300);
   await page.addScriptTag({ content: axeSource });
   const result = await page.evaluate(async () => {
     // eslint-disable-next-line no-undef
-    const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
-    return r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
+    const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'] } });
+    return r.violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      help: v.help,
+      nodes: v.nodes.map((n) => ({
+        target: n.target,
+        html: n.html,
+        failureSummary: n.failureSummary,
+        checks: [...n.any, ...n.all, ...n.none].map((check) => ({ id: check.id, message: check.message, data: check.data })),
+      })),
+    }));
   });
   const structure = await page.evaluate(() => ({
     h1: document.querySelectorAll('h1').length,
     main: document.querySelectorAll('main').length,
   }));
+  axeViolations += result.length;
+  affectedNodes += result.reduce((count, violation) => count + violation.nodes.length, 0);
   report(result.length === 0, `${label} (${url}): axe ${result.length ? JSON.stringify(result) : 'no violations'}`);
   report(structure.h1 === 1 && structure.main === 1, `${label}: one <h1> (${structure.h1}) and one <main> (${structure.main})`);
 }
@@ -77,21 +95,39 @@ async function keyboard(page, url, label) {
     const inMain = await page.evaluate(() => !!document.activeElement?.closest('main') || document.activeElement?.tagName === 'MAIN');
     report(inMain, `${label}: skip link moves focus into <main>`);
   }
-  // Every focusable element must show a visible focus indicator
-  const missing = await page.evaluate(() => {
-    const out = [];
-    const items = [...document.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex="0"]')]
-      .filter((el) => el.offsetParent !== null).slice(0, 25);
-    for (const el of items) {
-      el.focus({ focusVisible: true });
-      const s = getComputedStyle(el);
-      const outline = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
-      const ring = s.boxShadow && s.boxShadow !== 'none';
-      if (!outline && !ring) out.push(el.outerHTML.slice(0, 80));
-    }
-    return out;
-  });
-  report(missing.length === 0, `${label}: visible focus indicator (${missing.length ? JSON.stringify(missing) : 'all checked elements'})`);
+  // Restart at the document start so this sweep measures ordinary keyboard navigation,
+  // independently of the skip-link activation performed above.
+  await page.goto(base + url);
+  await page.waitForLoadState('networkidle');
+  // Check actual keyboard tab stops instead of assigning focus programmatically.
+  const missing = [];
+  let checked = 0;
+  for (let i = 0; i < 25; i += 1) {
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return { done: true };
+      const style = getComputedStyle(el);
+      const outlineColor = style.outlineColor;
+      const outlineVisible = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
+        && !/rgba?\([^)]*,\s*0\s*\)$/.test(outlineColor) && outlineColor !== 'transparent';
+      const matchingFocusRules = [...document.styleSheets].flatMap((sheet) => {
+        try { return [...sheet.cssRules]; } catch { return []; }
+      }).filter((rule) => rule.selectorText && /focus/i.test(rule.selectorText)).filter((rule) => {
+        try { return el.matches(rule.selectorText); } catch { return false; }
+      }).map((rule) => ({ selector: rule.selectorText, outline: rule.style.outline, outlineWidth: rule.style.getPropertyValue('outline-width') }));
+      return {
+        done: false,
+        visible: outlineVisible,
+        target: `${el.outerHTML.slice(0, 120)} [outline: ${style.outlineStyle} ${style.outlineWidth} ${outlineColor}; focus=${el.matches(':focus')}; focusVisible=${el.matches(':focus-visible')}; inLanding=${Boolean(el.closest('.ts'))}; matchedRules=${JSON.stringify(matchingFocusRules)}]`,
+      };
+    });
+    if (focused.done) break;
+    checked += 1;
+    if (!focused.visible) missing.push(focused.target);
+  }
+  report(checked > 0 && missing.length === 0,
+    `${label}: visible focus indicator on ${checked} keyboard stops${missing.length ? ` (${JSON.stringify(missing)})` : ''}`);
 }
 
 (async () => {
@@ -169,7 +205,7 @@ async function keyboard(page, url, label) {
   await keyboard(rp, `/app/jobs/${job.id}`, 'Job detail');
 
   await browser.close();
-  console.log(failures.length ? `\nA11Y: ${failures.length} check(s) failed` : '\nA11Y: all checks passed');
+  console.log(`\nA11Y: ${checks} checks; ${auditedPages} pages; ${axeViolations} axe rule violations affecting ${affectedNodes} nodes; ${failures.length} failed checks`);
   process.exit(failures.length ? 1 : 0);
 })().catch((error) => {
   console.error(error);
