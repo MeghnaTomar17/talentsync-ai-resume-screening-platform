@@ -95,6 +95,10 @@ async function keyboard(page, url, label) {
     const inMain = await page.evaluate(() => !!document.activeElement?.closest('main') || document.activeElement?.tagName === 'MAIN');
     report(inMain, `${label}: skip link moves focus into <main>`);
   }
+  // Restart at the document start so this sweep measures ordinary keyboard navigation,
+  // independently of the skip-link activation performed above.
+  await page.goto(base + url);
+  await page.waitForLoadState('networkidle');
   // Check actual keyboard tab stops instead of assigning focus programmatically.
   const missing = [];
   let checked = 0;
