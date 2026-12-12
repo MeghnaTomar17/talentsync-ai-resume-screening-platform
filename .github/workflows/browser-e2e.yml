@@ -109,12 +109,14 @@ jobs:
         run: npm ci
 
       - name: Install pinned optional browser tooling
-        working-directory: frontend
-        run: npm install --no-save --package-lock=false playwright@1.52.0 axe-core@4.10.3
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e-tools"
+          printf '{"private":true}\n' > "$RUNNER_TEMP/e2e-tools/package.json"
+          npm install --prefix "$RUNNER_TEMP/e2e-tools" --no-save --package-lock=false \
+            --no-audit --no-fund playwright@1.52.0 axe-core@4.10.3
 
       - name: Install Chromium and system dependencies
-        working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        run: "$RUNNER_TEMP/e2e-tools/node_modules/.bin/playwright install --with-deps chromium"
 
       - name: Migrate isolated PostgreSQL database
         run: alembic upgrade head
@@ -160,6 +162,7 @@ jobs:
         working-directory: frontend
         env:
           E2E_OUT: ${{ runner.temp }}/browser-artifacts
+          NODE_PATH: ${{ runner.temp }}/e2e-tools/node_modules
         run: timeout --signal=TERM 20m node e2e/journey.cjs 2>&1 | tee "$E2E_OUT/journey.log"
 
       - name: Run axe accessibility and keyboard audit
@@ -167,6 +170,7 @@ jobs:
         working-directory: frontend
         env:
           E2E_OUT: ${{ runner.temp }}/browser-artifacts
+          NODE_PATH: ${{ runner.temp }}/e2e-tools/node_modules
         run: timeout --signal=TERM 20m node e2e/a11y.cjs 2>&1 | tee "$E2E_OUT/accessibility.log"
 
       - name: Upload browser logs and screenshots

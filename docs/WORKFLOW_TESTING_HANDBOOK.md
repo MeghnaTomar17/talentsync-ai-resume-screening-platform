@@ -157,8 +157,11 @@ In a second terminal, from `frontend/`, install the pinned optional browser tool
 
 ```bash
 npm ci
-npm install --no-save --package-lock=false playwright@1.52.0 axe-core@4.10.3
-npx playwright install chromium
+export E2E_TOOLS="$(mktemp -d)"
+printf '{"private":true}\n' > "$E2E_TOOLS/package.json"
+npm install --prefix "$E2E_TOOLS" --no-save --package-lock=false playwright@1.52.0 axe-core@4.10.3
+export NODE_PATH="$E2E_TOOLS/node_modules"
+"$E2E_TOOLS/node_modules/.bin/playwright" install chromium
 export VITE_API_BASE_URL=http://localhost:8000
 npm run dev -- --host 127.0.0.1
 ```
