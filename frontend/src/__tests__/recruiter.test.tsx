@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SkillEditor } from '@/components/recruiter/SkillEditor';
 import { filterAndSort } from '@/lib/candidates';
 import { validateJobForm, type JobFormState } from '@/lib/jobForm';
 import { JobDetailPage } from '@/pages/app/recruiter/JobDetailPage';
+import { JobFormPage } from '@/pages/app/recruiter/JobFormPage';
 import { CandidateComparePage } from '@/pages/app/recruiter/CandidateComparePage';
 import { recruiterUser, renderWithProviders } from '@/test/render';
 import type { CandidateComparison, Job, ScreeningCandidate } from '@/types/api';
@@ -35,6 +36,9 @@ const comparison: CandidateComparison = {
 
 vi.mock('@/services/recruiterService', () => ({
   getJob: vi.fn(async () => job),
+  createJob: vi.fn(async () => job),
+  updateJob: vi.fn(async () => job),
+  parseJobDescription: vi.fn(async () => ({ required_skills: ['Python'], preferred_skills: [], responsibilities: [], education: [], method: 'rules', parser_version: '1', notes: [] })),
   listCandidates: vi.fn(async () => ({ job_id: 'j1', requirements_version: 2, scoring_version: 'ats-1.0',
     tie_break: 'ats_score desc, label, id asc', candidates, note: 'Scores are decision-support signals.' })),
   rescoreJob: vi.fn(), removeCandidate: vi.fn(), retryCandidate: vi.fn(), uploadCandidates: vi.fn(),
@@ -42,6 +46,8 @@ vi.mock('@/services/recruiterService', () => ({
   getJobAnalytics: vi.fn(),
   compareCandidates: vi.fn(async () => comparison),
 }));
+
+beforeEach(() => vi.clearAllMocks());
 
 describe('candidate filtering and sorting', () => {
   const base = { text: '', status: 'all' as const, skill: '', minScore: 0 };
@@ -126,6 +132,59 @@ describe('job screening results', () => {
     renderWithProviders(<JobDetailPage />, { route: '/app/jobs/j1', path: '/app/jobs/:jobId', user: recruiterUser });
     await user.click(await screen.findByRole('button', { name: 'Pause' }));
     expect(recruiterService.setJobStatus).toHaveBeenCalledWith('j1', 'paused');
+  });
+
+  it('filters unsupported batch files and presents parsed, failed and duplicate outcomes', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    vi.mocked(recruiterService.uploadCandidates).mockResolvedValueOnce({
+      batch: { id: 'batch-2', job_id: 'j1', status: 'completed_with_errors', file_count: 3, parsed_count: 1, failed_count: 1, duplicate_count: 1, created_at: '2026-11-13T11:00:00Z' },
+      files: [
+        { label: 'asha-rao.pdf', status: 'parsed', warnings: [] },
+        { label: 'blank-scan.pdf', status: 'failed', message: 'No text could be extracted.', warnings: [] },
+        { label: 'existing.pdf', status: 'duplicate', message: 'This resume was already screened.', warnings: [] },
+      ],
+    });
+    renderWithProviders(<JobDetailPage />, { route: '/app/jobs/j1', path: '/app/jobs/:jobId', user: recruiterUser });
+    const input = await screen.findByLabelText('Choose candidate resume PDFs');
+    const parsed = new File(['synthetic resume'], 'asha-rao.pdf', { type: 'application/pdf' });
+    const failed = new File(['synthetic scan'], 'blank-scan.pdf', { type: 'application/pdf' });
+    const duplicate = new File(['existing synthetic resume'], 'existing.pdf', { type: 'application/pdf' });
+    await user.upload(input, [parsed, failed, duplicate, new File(['notes'], 'notes.txt', { type: 'text/plain' })]);
+    expect(await screen.findByText('Only PDF files are accepted; other files were left out.')).toBeInTheDocument();
+    expect(screen.getByText('3 PDF(s) selected')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Upload and screen (3)' }));
+    expect(await screen.findByText('Upload results')).toBeInTheDocument();
+    expect(screen.getByText('1 parsed, 1 failed, 1 duplicate.')).toBeInTheDocument();
+    expect(screen.getByText('This resume was already screened.')).toBeInTheDocument();
+    expect(recruiterService.uploadCandidates).toHaveBeenCalledWith('j1', [parsed, failed, duplicate], expect.any(Function));
+  });
+
+  it('retries a failed file and reports a successful re-parse', async () => {
+    const user = userEvent.setup();
+    vi.mocked(recruiterService.retryCandidate).mockResolvedValueOnce({ label: 'scan.pdf', status: 'parsed', warnings: [] });
+    renderWithProviders(<JobDetailPage />, { route: '/app/jobs/j1', path: '/app/jobs/:jobId', user: recruiterUser });
+    await screen.findByRole('table', { name: 'Candidate ranking' });
+    const replacement = new File(['replacement synthetic resume'], 'replacement.pdf', { type: 'application/pdf' });
+    await user.upload(screen.getByLabelText('Replacement file for scan.pdf'), replacement);
+    expect(await screen.findByText('File parsed and scored.')).toBeInTheDocument();
+    expect(recruiterService.retryCandidate).toHaveBeenCalledWith('j1', 'scan', replacement);
+  });
+
+  it('creates a recruiter job only after required fields are valid', async () => {
+    const user = userEvent.setup();
+    vi.mocked(recruiterService.createJob).mockResolvedValueOnce({ ...job, id: 'new' });
+    renderWithProviders(<JobFormPage />, { route: '/app/jobs/new', path: '/app/jobs/new', user: recruiterUser });
+    await user.click(screen.getByRole('button', { name: 'Save and open' }));
+    expect(await screen.findByText('Enter a job title.')).toBeInTheDocument();
+    expect(recruiterService.createJob).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText(/Job title/), 'Platform Engineer');
+    await user.type(screen.getByLabelText(/Job description/), 'Build Python services and APIs.');
+    await user.click(screen.getByRole('button', { name: 'Save and open' }));
+    expect(await screen.findByText('Job created.')).toBeInTheDocument();
+    expect(recruiterService.createJob).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Platform Engineer', description: 'Build Python services and APIs.', status: 'open',
+    }));
   });
 });
 

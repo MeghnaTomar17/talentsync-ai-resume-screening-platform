@@ -4,7 +4,7 @@
  * Prerequisites: backend on http://localhost:8000 with a migrated database
  * (alembic upgrade head), frontend dev server on http://localhost:5173
  * (npm run dev), then from the frontend folder:
- *   npm install --no-save playwright && npx playwright install chromium
+ *   npm install --no-save --package-lock=false playwright@1.52.0 && npx playwright install chromium
  *   node e2e/journey.cjs
  * Fixtures in e2e/fixtures are synthetic resumes (no real people).
  * Without GEMINI_API_KEY the Coach step is expected to show "no Gemini API key".
@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
 const out = process.env.E2E_OUT || require('os').tmpdir();
 const base = process.env.E2E_BASE_URL || 'http://localhost:5173';
 const fixture = (name) => path.resolve(__dirname, 'fixtures', name);
-const samplePdf = path.resolve(__dirname, '../../sample_resume/sample.pdf');
+const samplePdf = fixture('asha-rao.pdf');
 const pw = 'a long test password 1';
 let step = 0;
 const results = [];

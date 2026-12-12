@@ -2,6 +2,26 @@
 
 Format used for historical implementation entries: Problem · Cause · Investigation · Solution · Why this solution · Files changed · Tests · Result.
 
+## 2026-12-11 — Linux CI validation baseline
+
+**Evidence retained**
+
+GitHub Actions run [48819062152](https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/runs/48819062152), commit `89c7e072e45e79ff21f48b5bfbadd80ca0601e29` (`fix(ci): correct runner context in coverage configuration`), ran on Ubuntu 24.04 with Python 3.12, Node.js 22, and PostgreSQL 16.15. Backend JUnit reported 276 collected cases: 271 passed, 5 skipped, 0 failed, 0 errored. Frontend Vitest reported 36 passed and 0 failed. Backend coverage was 90.61% lines and 77.05% branches; frontend coverage was 35.54% lines and 32.35% branches. The backend job used the disposable `talentsync_test` PostgreSQL service and its integration/backup-restore validation passed. Total workflow duration was 4m46s.
+
+The five backend skips were four opt-in live Gemini checks (provider tests require `RUN_GEMINI_LIVE=1` and `GEMINI_API_KEY`) and `tests/test_pipeline_reliability.py::test_shipped_index_was_built_with_the_current_text_cleaning`, which reported missing NLTK stopwords/WordNet corpora. These are test execution outcomes, not model-quality metrics. The run's downloadable artifacts expire December 25, 2026; this log preserves the compact result after artifact expiry. Detailed coverage HTML and generated reports are not committed.
+
+**Follow-up diagnosis**
+
+The workflow's NLTK preparation step previously treated successful `nltk.download()` return values as sufficient, without asserting that both resources were discoverable by NLTK or that a fresh `preprocessing.text_cleaner` import selected NLTK mode. The corpus test's skip is intentional when the text cleaner has initialized its fallback at module import. CI now uses a new cache key, verifies actual stopwords and WordNet lookups in the configured data directory, and checks the production cleaner mode before pytest; the test's skip condition remains unchanged. This correction requires a subsequent Linux Actions run for confirmation.
+
+**Step 4 local validation**
+
+Added eight React Testing Library/Vitest behavior tests: five candidate upload/recommendation/skill-gap/failure workflows and three recruiter batch-upload/retry/job-create workflows. Frontend coverage locally moved from the successful CI baseline of 35.54% lines / 32.35% branches (36 tests) to 46.94% lines / 43.16% branches (44 tests). The latter is a Windows local Vitest measurement; it must be confirmed on Linux CI. `npm run lint`, `npm run build`, both E2E JavaScript syntax checks, and `git diff --check` passed. The NLTK corpus test still reports its documented skip locally because corpora are absent and network downloads are unavailable here; no skip logic changed. Browser journey/axe checks were not run because this environment has no Docker engine or optional Playwright/axe installation. The journey now uses only a committed synthetic PDF; optional E2E dependencies are version-pinned in the reproducibility instructions. No generated coverage reports are committed.
+
+## 2026-12-12 — Manual live Gemini validation
+
+The project owner ran the four existing opt-in live Gemini tests manually using synthetic test content and securely entered credentials. Result: **4 passed, 0 failed, 141.16 seconds**. Five non-blocking SWIG deprecation warnings were emitted. Temporary credential environment variables were cleared afterward. No credentials or provider responses are retained here. This is a manual live-provider result, separate from Linux CI; Gemini remains disabled in normal CI.
+
 ---
 
 ## 2026-12-02 — Documentation and public repository presentation

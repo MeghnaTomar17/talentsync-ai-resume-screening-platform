@@ -3,7 +3,7 @@
  *
  * Prerequisites as for journey.cjs (backend on :8000 with a migrated
  * database, `npm run dev` on :5173), then from the frontend folder:
- *   npm install --no-save playwright axe-core && npx playwright install chromium
+ *   npm install --no-save --package-lock=false playwright@1.52.0 axe-core@4.10.3 && npx playwright install chromium
  *   node e2e/a11y.cjs
  *
  * Creates a candidate (one resume + one analysis) and a recruiter (one job
@@ -26,8 +26,13 @@ const fixture = (name) => path.resolve(__dirname, 'fixtures', name);
 const H = { 'X-Requested-With': 'XMLHttpRequest' };
 const pw = 'a long test password 1';
 const failures = [];
+let checks = 0;
+let auditedPages = 0;
+let axeViolations = 0;
+let affectedNodes = 0;
 
 function report(ok, message) {
+  checks += 1;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${message}`);
   if (!ok) failures.push(message);
 }
@@ -46,6 +51,7 @@ async function signUp(context, role) {
 }
 
 async function audit(page, url, label) {
+  auditedPages += 1;
   await page.goto(base + url);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(300);
@@ -59,6 +65,8 @@ async function audit(page, url, label) {
     h1: document.querySelectorAll('h1').length,
     main: document.querySelectorAll('main').length,
   }));
+  axeViolations += result.length;
+  affectedNodes += result.reduce((count, violation) => count + violation.nodes.length, 0);
   report(result.length === 0, `${label} (${url}): axe ${result.length ? JSON.stringify(result) : 'no violations'}`);
   report(structure.h1 === 1 && structure.main === 1, `${label}: one <h1> (${structure.h1}) and one <main> (${structure.main})`);
 }
@@ -169,7 +177,7 @@ async function keyboard(page, url, label) {
   await keyboard(rp, `/app/jobs/${job.id}`, 'Job detail');
 
   await browser.close();
-  console.log(failures.length ? `\nA11Y: ${failures.length} check(s) failed` : '\nA11Y: all checks passed');
+  console.log(`\nA11Y: ${checks} checks; ${auditedPages} pages; ${axeViolations} axe rule violations affecting ${affectedNodes} nodes; ${failures.length} failed checks`);
   process.exit(failures.length ? 1 : 0);
 })().catch((error) => {
   console.error(error);

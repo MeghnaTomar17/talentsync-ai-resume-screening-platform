@@ -58,7 +58,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.cache/nltk_data
-          key: nltk-ubuntu-py312-stopwords-wordnet-v1
+          key: nltk-ubuntu-py312-stopwords-wordnet-v2-verified
 
       - name: Install PostgreSQL client tools
         run: |
@@ -81,8 +81,25 @@ jobs:
               if not nltk.download(corpus, download_dir=data_dir, quiet=True):
                   raise SystemExit(f"Failed to download NLTK corpus: {corpus}")
 
+          nltk.data.path.insert(0, data_dir)
+          nltk.data.find("corpora/stopwords")
+          nltk.data.find("corpora/wordnet")
+          from nltk.corpus import stopwords, wordnet
+          if not stopwords.words("english") or not wordnet.synsets("dog"):
+              raise SystemExit("Downloaded NLTK corpora failed runtime lookup")
+
           model = SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
           print(f"Embedding model ready; dimension={model.get_sentence_embedding_dimension()}")
+          PY
+
+      - name: Verify production text cleaning mode
+        run: |
+          python - <<'PY'
+          from preprocessing.text_cleaner import cleaning_mode
+          mode = cleaning_mode()
+          print(f"Text cleaning mode: {mode}")
+          if mode != "nltk":
+              raise SystemExit("NLTK corpora are not available to the test process")
           PY
 
       - name: Run complete backend suite with branch coverage
