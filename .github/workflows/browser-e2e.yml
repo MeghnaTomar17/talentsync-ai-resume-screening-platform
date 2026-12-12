@@ -163,7 +163,7 @@ jobs:
         env:
           E2E_OUT: ${{ runner.temp }}/browser-artifacts
           NODE_PATH: ${{ runner.temp }}/e2e-tools/node_modules
-        run: timeout --signal=TERM 20m node e2e/journey.cjs 2>&1 | tee "$E2E_OUT/journey.log"
+        run: set -o pipefail; timeout --signal=TERM 20m node e2e/journey.cjs 2>&1 | tee "$E2E_OUT/journey.log"
 
       - name: Run axe accessibility and keyboard audit
         if: always() && steps.backend.outcome == 'success' && steps.frontend.outcome == 'success'
@@ -171,7 +171,7 @@ jobs:
         env:
           E2E_OUT: ${{ runner.temp }}/browser-artifacts
           NODE_PATH: ${{ runner.temp }}/e2e-tools/node_modules
-        run: timeout --signal=TERM 20m node e2e/a11y.cjs 2>&1 | tee "$E2E_OUT/accessibility.log"
+        run: set -o pipefail; timeout --signal=TERM 20m node e2e/a11y.cjs 2>&1 | tee "$E2E_OUT/accessibility.log"
 
       - name: Upload browser logs and screenshots
         if: always()
