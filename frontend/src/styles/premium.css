@@ -39,6 +39,7 @@
 body { background: var(--bg); }
 ::selection { color: #fff; background: #8b5cf6a8; }
 :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+:root .input:focus-visible, :root .textarea:focus-visible, :root .select:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
 .brand-logo { display: inline-flex; align-items: center; min-width: 0; }
 .brand-image { display: block; object-fit: contain; }
