@@ -111,10 +111,15 @@ async function keyboard(page, url, label) {
       const outlineColor = style.outlineColor;
       const outlineVisible = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
         && !/rgba?\([^)]*,\s*0\s*\)$/.test(outlineColor) && outlineColor !== 'transparent';
+      const matchingFocusRules = [...document.styleSheets].flatMap((sheet) => {
+        try { return [...sheet.cssRules]; } catch { return []; }
+      }).filter((rule) => rule.selectorText && /focus/i.test(rule.selectorText)).filter((rule) => {
+        try { return el.matches(rule.selectorText); } catch { return false; }
+      }).map((rule) => ({ selector: rule.selectorText, outline: rule.style.outline, outlineWidth: rule.style.getPropertyValue('outline-width') }));
       return {
         done: false,
         visible: outlineVisible,
-        target: `${el.outerHTML.slice(0, 120)} [outline: ${style.outlineStyle} ${style.outlineWidth} ${outlineColor}]`,
+        target: `${el.outerHTML.slice(0, 120)} [outline: ${style.outlineStyle} ${style.outlineWidth} ${outlineColor}; focus=${el.matches(':focus')}; focusVisible=${el.matches(':focus-visible')}; inLanding=${Boolean(el.closest('.ts'))}; matchedRules=${JSON.stringify(matchingFocusRules)}]`,
       };
     });
     if (focused.done) break;
