@@ -90,6 +90,17 @@ Every response has an `X-Request-ID` header; the same id is on its log line (`re
 
 Logs never contain resume text, file names, passwords, tokens or AI prompts.
 
+### Owner-only aggregate usage report
+
+The optional `scripts/usage_metrics.py` utility runs locally inside the API container and prints aggregate counts only. It is not an API route and does not export account identifiers, filenames, resume text, or event rows. Before using the report for adoption claims, add every developer/operator and smoke-test account email to `TALENTSYNC_METRICS_EXCLUDE_EMAILS` in the private `.env.production` file (comma-separated; reserved `example.*`, `.test`, and `.invalid` domains are excluded automatically), then recreate the API container so it receives the value:
+
+```bash
+docker compose -f compose.production.yaml up -d --force-recreate api
+docker compose -f compose.production.yaml exec api python -m scripts.usage_metrics --active-days 30 --confirm-internal-exclusions
+```
+
+The report marks adoption counts invalid unless the operator configures explicit internal-email exclusions and passes `--confirm-internal-exclusions`; the flag is an operator assertion that this private list is complete. Reserved test domains are excluded automatically, but the script cannot infer other synthetic accounts. Current registered-account totals describe retained accounts, while event totals cover only the configured audit window (normally 365 days) and successful logins define active accounts. Saved analyses, created jobs, upload events, parsed batch files/retries, and persisted Gemini outputs are counted from distinct action records; rescores and provider-internal retries do not inflate these measures. Gemini legacy/stateless requests are excluded from saved-output counts. Request-log status totals are operational only: request logs contain no actor identity, so synthetic traffic cannot be attributed reliably, and absent/rotated logs are reported as unavailable rather than zero usage. Do not publish those totals as user adoption.
+
 ## 6. Load check
 
 ```powershell
@@ -97,3 +108,69 @@ python scripts\load_check.py --base http://localhost:8000
 ```
 
 Four concurrent candidates upload a resume and run six analyses each; prints p50/p95 latencies and exits 1 on any error. Results are recorded in ENGINEERING_LOG.
+
+## 7. Linux Compose operations
+
+The production Compose configuration stores files, model/NLTK caches, application logs, backups, and Caddy certificates in named volumes. Keep the VM data disk encrypted and restrict Docker/SSH administration. A named Docker volume is persistent across container replacement, but is not itself an off-site backup.
+
+```bash
+docker compose -f compose.production.yaml ps
+docker compose -f compose.production.yaml logs --tail=100 api caddy
+docker compose -f compose.production.yaml exec api python -m backend.maintenance check-storage
+docker compose -f compose.production.yaml exec api python -m backend.maintenance purge --dry-run
+docker compose -f compose.production.yaml exec api python -m backend.maintenance backup --out /var/backups/talentsync
+docker stats --no-stream
+df -h
+```
+
+Review `purge --dry-run` before scheduling the actual purge; it deletes ended sessions and old audit events only. Resume files that are orphaned from their DB references require an explicit `check-storage --delete-orphans` operation after review. Monitor free volume space because application-level storage quotas are not implemented.
+
+Backups include the full PostgreSQL dump and resume PDFs and are written to the private `talentsync-backups` volume. Copy them to an encrypted, access-controlled off-host destination on a defined schedule, and expire old copies according to the privacy notice. A user's in-app deletion cannot erase copies already made. Do not restore into the production DB as a test: restore drills must use a disposable Neon branch/database or isolated PostgreSQL instance and a separate empty storage volume. `restore --yes` replaces database contents.
+
+The existing `scripts/load_check.py` reads `sample_resume/sample.pdf`; that file is part of the public tracked repository and has not been verified as synthetic. Do not run that helper against a public service. For production checks, use only a generated synthetic PDF and synthetic accounts; see `docs/DEPLOYMENT.md`.
+
+## 8. Backup, recovery, and image rollback (Linux)
+
+Before a release or migration, create a named backup in the persistent private backup volume. This contains the database and uploaded PDFs; copy it promptly to an encrypted, access-controlled off-host location and retain it only for the documented backup window:
+
+```bash
+STAMP="$(date -u +%Y%m%d-%H%M%S)"
+docker compose -f compose.production.yaml exec api \
+  python -m backend.maintenance backup --out /var/backups/talentsync
+docker compose -f compose.production.yaml exec api ls -1 /var/backups/talentsync
+# Replace BACKUP_DIR with the exact directory printed above.
+docker compose -f compose.production.yaml cp \
+  "api:/var/backups/talentsync/BACKUP_DIR" "/secure/off-host/location/talentsync-$STAMP"
+```
+
+For a **restore drill only**, use a disposable Neon branch/database and an isolated temporary file destination. Enter that branch's direct URL at the prompt; the test restores schema/data and extracts PDFs under `/tmp/restore-test`, not production storage:
+
+```bash
+read -rsp 'Disposable Neon direct DATABASE_URL: ' DATABASE_URL; printf '\n'
+export DATABASE_URL
+docker compose -f compose.production.yaml run --rm --no-deps \
+  -e DATABASE_URL -e STORAGE_DIR=/tmp/restore-test api \
+  python -m backend.maintenance restore /var/backups/talentsync/BACKUP_DIR --yes
+unset DATABASE_URL
+```
+
+The restore command replaces the target database. Do not substitute the production URL for this drill. For an actual incident restore, stop API traffic, take and retain a fresh backup if the database remains readable, confirm the exact destination/backup with the owner, and follow `backend.maintenance restore` only as a deliberate recovery action. An image rollback alone does not roll back schema changes.
+
+For an application-only rollback after preserving the currently running API image and before rebuilding, tag its image ID. This is available only after the first image has been built; first deployment has no previous application image to roll back to:
+
+```bash
+STAMP="$(date -u +%Y%m%d-%H%M%S)"
+OLD_IMAGE="$(docker compose -f compose.production.yaml images -q api | head -n 1)"
+test -n "$OLD_IMAGE" && docker image tag "$OLD_IMAGE" "talentsync-api:rollback-$STAMP"
+```
+
+After verifying a new deployment, retain the rollback tag for the chosen release window. To restore that application image (use the recorded stamp):
+
+```bash
+docker image tag "talentsync-api:rollback-$STAMP" talentsync-production-api:latest
+docker compose -f compose.production.yaml up -d --no-build api caddy
+docker compose -f compose.production.yaml ps
+curl --fail --silent --show-error https://api.talentsync.meghnatomar.live/health
+```
+
+This restores application code only. If the release applied a schema migration, an older image may not work with the migrated schema; the current project has no automatic database rollback. Keep the pre-migration backup and use the reviewed Alembic downgrade or a restore only under a deliberate recovery plan. Never restore over production as a test. A restore replaces the target database contents; stop the API, verify the destination and backup twice, and require owner confirmation. For a restore drill, use a disposable Neon branch/database and an empty isolated storage directory. The full procedure and confirmation switch are in `backend/maintenance.py` and `docs/OPERATIONS.md` §2.
