@@ -836,6 +836,7 @@ export function LandingPage() {
         <a href="#ts-top">
           Back to top ↑
         </a>
+        <Link to="/privacy">Privacy notice</Link>
       </footer>
     </main>
   );

@@ -5,6 +5,7 @@ import { AppLayout } from '@/layouts/AppLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { LandingRoute } from '@/routes/LandingRoute';
+import { PrivacyNoticePage } from '@/pages/PrivacyNoticePage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
@@ -34,7 +35,10 @@ const recruiter = (element: ReactNode) => <RequireAuth role="recruiter">{element
 export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
-    children: [{ path: '/', element: <LandingRoute /> }],
+    children: [
+      { path: '/', element: <LandingRoute /> },
+      { path: '/privacy', element: <PrivacyNoticePage /> },
+    ],
   },
   {
     path: '/auth',
