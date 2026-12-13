@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "dataset_id": "talentsync-phase2b-recruiter-candidate-pool-v1",
+  "source_profile_dataset": "talentsync-phase2b-synthetic-candidate-profiles-v1",
+  "authoring_note": "Ten independently authored synthetic profiles reused from the frozen recommendation query set. Candidate identifiers are benchmark-only and do not denote real people.",
+  "candidates": [
+    {"candidate_id": "C01", "query_profile_id": "Q01"},
+    {"candidate_id": "C02", "query_profile_id": "Q02"},
+    {"candidate_id": "C03", "query_profile_id": "Q03"},
+    {"candidate_id": "C04", "query_profile_id": "Q04"},
+    {"candidate_id": "C05", "query_profile_id": "Q05"},
+    {"candidate_id": "C06", "query_profile_id": "Q06"},
+    {"candidate_id": "C07", "query_profile_id": "Q07"},
+    {"candidate_id": "C08", "query_profile_id": "Q08"},
+    {"candidate_id": "C09", "query_profile_id": "Q09"},
+    {"candidate_id": "C10", "query_profile_id": "Q10"}
+  ]
+}

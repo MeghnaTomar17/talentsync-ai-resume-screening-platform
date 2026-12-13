@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "talentsync-phase2b-retrieval-ranking-v1",
+  "status": "blinded_pools_generated_no_labels_or_relevance_metrics",
+  "corpus": {
+    "path": "datasets/jobs.csv",
+    "sha256": "cf186f2f1dc7c920b201af17dae43de1d5ce15f3d6bcae94934a71775f5f1630",
+    "rows": 2277,
+    "fields": ["(blank-header imported identifier)", "Job Title", "Job Description"],
+    "missing_title": 0,
+    "missing_description": 0,
+    "unique_title_description_pairs": 2277,
+    "unique_descriptions": 2264,
+    "repeated_description_entries_beyond_first": 13,
+    "role_title_count": 15,
+    "job_ids": "Zero-based CSV row ordinals; the builder does not preserve the imported blank-header identifier. IDs must be interpreted with this corpus checksum."
+  },
+  "index": {
+    "faiss_path": "faiss_index/job_index.faiss",
+    "faiss_sha256": "b80e508e08ae84fd0c7af5be47100629b189baac250f2bfbce1634776c62068f",
+    "metadata_path": "faiss_index/job_metadata.pkl",
+    "metadata_sha256": "6a5927b52d7873e6f8bea00cbe8efbcece2185c2353abbb153c08e965fb7d8ae",
+    "index_type": "IndexFlatIP",
+    "metric": "inner product over L2-normalized vectors (cosine similarity)",
+    "vectors": 2277,
+    "dimension": 384,
+    "all_metadata_rows_match_csv_ordinal_title_description": 2277,
+    "all_cleaned_descriptions_match_active_advanced_clean_text": 2277
+  },
+  "model": {
+    "configured_name": "all-MiniLM-L6-v2",
+    "configured_dimension": 384,
+    "repository_revision_pin": null,
+    "local_cache_available": true,
+    "resolved_cached_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "cached_files": 11,
+    "cached_bytes": 91578415,
+    "content_manifest_sha256": "9bfbc26812741b7c0d076e2acee89dcba0299619dc7f939cdf2a4651297be343",
+    "loaded_or_downloaded_during_audit": false
+  },
+  "synthetic_benchmark_inputs": {
+    "query_profiles_path": "tests/data/phase2b/query_profiles.json",
+    "query_profiles_sha256": "4463c4c9bf1c49d888d92af80c7ef007bc5d379bdf9de087f44d309d1951b152",
+    "recruiter_jobs_path": "tests/data/phase2b/recruiter_jobs.json",
+    "recruiter_jobs_sha256": "4f261897546fa20b88d8bb8b2c73af91292adf39e8086212d3b7d707cc946499",
+    "recruiter_candidates_path": "tests/data/phase2b/recruiter_candidates.json",
+    "recruiter_candidates_sha256": "9b104b80edc77331ed1b861346a74dd2642a2add991259da62d6b8aabf6928d7",
+    "recommendation_profiles": 15,
+    "recruiter_jobs": 5,
+    "recruiter_candidates": 10,
+    "recruiter_pairwise_judgments": 50,
+    "synthetic_only": true
+  },
+  "preparation_run": {
+    "recommendation_profiles": 15,
+    "recommendation_unique_query_description_judgments": 198,
+    "recommendation_independent_title_anchor_candidates": 30,
+    "recommendation_anchor_rows_added_after_overlap": 29,
+    "all_A_B_C_top5_description_groups_in_review_sheet": true,
+    "FAISS_exact_cosine_top5_set_agreement_queries": 15,
+    "recruiter_jobs": 5,
+    "recruiter_candidates": 10,
+    "recruiter_pair_judgments": 50,
+    "human_judgments_added": false,
+    "relevance_metrics_calculated": false
+  },
+  "preprocessing": {
+    "index_build_function": "preprocessing.text_cleaner.advanced_clean_text",
+    "index_build_mode_documented": "nltk",
+    "current_local_cleaning_mode_after_wordnet_repair": "nltk",
+    "query_cleaning_consistency": "all 2277 stored cleaned job descriptions equal advanced_clean_text(original description) in the active local environment",
+    "nltk_stopwords_available": true,
+    "nltk_wordnet_available": true,
+    "wordnet_storage_note": "The archive existed but was not extracted; the project checks corpora/wordnet. The archive was extracted into the user NLTK data directory through the approved execution path. No repository file changed."
+  },
+  "environment": {
+    "current_local_python": "CPython 3.12.10, Windows x64",
+    "current_local_versions": {
+      "nltk": "3.9.4",
+      "sentence-transformers": "5.5.1",
+      "faiss-cpu": "1.15.1",
+      "numpy": "2.4.6",
+      "scikit-learn": "1.8.0",
+      "torch": "2.12.0"
+    },
+    "original_application_venv_pin_mismatches": 27,
+    "isolated_evaluation_venv_path": "%LOCALAPPDATA%/Temp/talentsync-phase2b-venv",
+    "isolated_evaluation_python": "CPython 3.12.10, Windows x64",
+    "isolated_evaluation_exact_pin_mismatches": 0,
+    "isolated_evaluation_pip_check": "No broken requirements found",
+    "isolated_evaluation_offline_model_mode": true,
+    "evaluation_runs_allowed": true,
+    "first_install_hash_mismatch": "Not reproduced on the persistent retry; original failing distribution could not be identified from truncated output. No hash/TLS verification was bypassed."
+  },
+  "limitations": [
+    "No human relevance judgments or relevance metrics are included in this manifest; pool generation did execute retrieval queries.",
+    "The model revision is observed from the local cache; production configuration does not pin a revision.",
+    "This manifest does not include personal resume data or connect to the application database."
+  ]
+}

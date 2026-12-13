@@ -1,0 +1,1959 @@
+{
+  "benchmark_id": "talentsync-phase2b-retrieval-ranking-v1",
+  "corpus_sha256": "cf186f2f1dc7c920b201af17dae43de1d5ce15f3d6bcae94934a71775f5f1630",
+  "query_profiles_sha256": "4463c4c9bf1c49d888d92af80c7ef007bc5d379bdf9de087f44d309d1951b152",
+  "query_count": 15,
+  "unique_query_description_judgments": 198,
+  "independent_title_anchor_candidates": [
+    {
+      "query_id": "Q01",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0034",
+      "selected_title": "Backend Developer",
+      "description_group_id": "3487eea0ad689d653d638e7429bdb1dc4e8878b4c693f20168d5a82e89ceba74",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q01",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0010",
+      "selected_title": "Database Administrator",
+      "description_group_id": "138cdcd16b6ae7b7e567425250dfb13eab481870c50bfdf0bdaf52e3312eef8d",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q02",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0007",
+      "selected_title": "JavaScript Developer",
+      "description_group_id": "a1d0f53081e4a694800c293423c1cbb71e5528a6f5b19e6777bdd378bea337c6",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q02",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0016",
+      "selected_title": "Wordpress Developer",
+      "description_group_id": "86cf4fdd13172a46d91cc2029a372000507f8370d5fed8bd9cee59a14e355011",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q03",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0004",
+      "selected_title": "Full Stack Developer",
+      "description_group_id": "feb92c0432214d9f9f6e6663659999be633474d91084cd62b76854995c709be6",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q03",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0007",
+      "selected_title": "JavaScript Developer",
+      "description_group_id": "a1d0f53081e4a694800c293423c1cbb71e5528a6f5b19e6777bdd378bea337c6",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q04",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0005",
+      "selected_title": "Java Developer",
+      "description_group_id": "54da7ae17469ad0105eb1b51441a0275c1ffea80cd17fd32495a9abc89688bda",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q04",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0024",
+      "selected_title": "PHP Developer",
+      "description_group_id": "c3a0c375412e852d3b16d0c9d569adb5372d82c73cf6aede03ea77a3283ecd52",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q05",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0001",
+      "selected_title": "Django Developer",
+      "description_group_id": "82ac795ac44d08fb041fe2a02b77cfff874fd29a012a5d13705ab2afc5969f32",
+      "already_present_in_ranked_union": true
+    },
+    {
+      "query_id": "Q05",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0044",
+      "selected_title": "Node js developer",
+      "description_group_id": "0c9bcebfec131695da790d717fee10058ac1026b37019c049f677169051fa7cf",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q06",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0044",
+      "selected_title": "Node js developer",
+      "description_group_id": "0c9bcebfec131695da790d717fee10058ac1026b37019c049f677169051fa7cf",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q06",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0001",
+      "selected_title": "Django Developer",
+      "description_group_id": "82ac795ac44d08fb041fe2a02b77cfff874fd29a012a5d13705ab2afc5969f32",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q07",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0008",
+      "selected_title": "DevOps Engineer",
+      "description_group_id": "7ee96c3acabb22a63b6a33ab1a351e3a87215253d2261ef122cad78efa293836",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q07",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0010",
+      "selected_title": "Database Administrator",
+      "description_group_id": "138cdcd16b6ae7b7e567425250dfb13eab481870c50bfdf0bdaf52e3312eef8d",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q08",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0010",
+      "selected_title": "Database Administrator",
+      "description_group_id": "138cdcd16b6ae7b7e567425250dfb13eab481870c50bfdf0bdaf52e3312eef8d",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q08",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0036",
+      "selected_title": "Network Administrator",
+      "description_group_id": "36ac7b3f3a8a60b3e81b51ba623a112c8518dcb88f2184919cd59c66923297b1",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q09",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0002",
+      "selected_title": "Machine Learning",
+      "description_group_id": "40ebca3903bab3d0fd2df85f8b68bf302cd2d9c87c75fd1d41faec5d269eba49",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q09",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0005",
+      "selected_title": "Java Developer",
+      "description_group_id": "54da7ae17469ad0105eb1b51441a0275c1ffea80cd17fd32495a9abc89688bda",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q10",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0000",
+      "selected_title": "Flutter Developer",
+      "description_group_id": "1c099453dad1cd97cf981e8468d4bd3c2a67d18388f8cb6d624871ea04f16126",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q10",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0016",
+      "selected_title": "Wordpress Developer",
+      "description_group_id": "86cf4fdd13172a46d91cc2029a372000507f8370d5fed8bd9cee59a14e355011",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q11",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0009",
+      "selected_title": "Software Engineer",
+      "description_group_id": "6909b3492e676d7cea6babf60904c8558b6c77293a151c83ee29a30a071b2be6",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q11",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0036",
+      "selected_title": "Network Administrator",
+      "description_group_id": "36ac7b3f3a8a60b3e81b51ba623a112c8518dcb88f2184919cd59c66923297b1",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q12",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0009",
+      "selected_title": "Software Engineer",
+      "description_group_id": "6909b3492e676d7cea6babf60904c8558b6c77293a151c83ee29a30a071b2be6",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q12",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0003",
+      "selected_title": "iOS Developer",
+      "description_group_id": "d086d713c779510d76d232cf228dee090090cce6f858c28ca5b2fc1f199e02e9",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q13",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0008",
+      "selected_title": "DevOps Engineer",
+      "description_group_id": "7ee96c3acabb22a63b6a33ab1a351e3a87215253d2261ef122cad78efa293836",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q13",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0010",
+      "selected_title": "Database Administrator",
+      "description_group_id": "138cdcd16b6ae7b7e567425250dfb13eab481870c50bfdf0bdaf52e3312eef8d",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q14",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0010",
+      "selected_title": "Database Administrator",
+      "description_group_id": "138cdcd16b6ae7b7e567425250dfb13eab481870c50bfdf0bdaf52e3312eef8d",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q14",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0036",
+      "selected_title": "Network Administrator",
+      "description_group_id": "36ac7b3f3a8a60b3e81b51ba623a112c8518dcb88f2184919cd59c66923297b1",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q15",
+      "selection_kind": "plausible_title_candidate",
+      "selected_job_id": "job-0036",
+      "selected_title": "Network Administrator",
+      "description_group_id": "36ac7b3f3a8a60b3e81b51ba623a112c8518dcb88f2184919cd59c66923297b1",
+      "already_present_in_ranked_union": false
+    },
+    {
+      "query_id": "Q15",
+      "selection_kind": "contrast_title_candidate",
+      "selected_job_id": "job-0000",
+      "selected_title": "Flutter Developer",
+      "description_group_id": "1c099453dad1cd97cf981e8468d4bd3c2a67d18388f8cb6d624871ea04f16126",
+      "already_present_in_ranked_union": false
+    }
+  ],
+  "independent_title_anchor_count": 30,
+  "distinct_system_top5_groups_all_in_worksheet": true,
+  "pool_target": 180,
+  "system_outputs_are_for_evaluation_only": true,
+  "systems": {
+    "Q01": {
+      "role": "Backend development",
+      "experience_level": "entry",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-0086",
+          "score": 12.56
+        },
+        {
+          "job_id": "job-1063",
+          "score": 11.77
+        },
+        {
+          "job_id": "job-2106",
+          "score": 11.38
+        },
+        {
+          "job_id": "job-1965",
+          "score": 10.72
+        },
+        {
+          "job_id": "job-0284",
+          "score": 9.98
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-1536",
+          "score": 71.49
+        },
+        {
+          "job_id": "job-1347",
+          "score": 71.42
+        },
+        {
+          "job_id": "job-0347",
+          "score": 70.9
+        },
+        {
+          "job_id": "job-1381",
+          "score": 70.64
+        },
+        {
+          "job_id": "job-0333",
+          "score": 69.82
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-1063",
+          "score": 13.281492451598496
+        },
+        {
+          "job_id": "job-2106",
+          "score": 12.824049805688349
+        },
+        {
+          "job_id": "job-1827",
+          "score": 12.313234759587056
+        },
+        {
+          "job_id": "job-1965",
+          "score": 11.687246032502834
+        },
+        {
+          "job_id": "job-1555",
+          "score": 11.132012044394779
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-1536",
+          "score": 71.48535251617432
+        },
+        {
+          "job_id": "job-1347",
+          "score": 71.42345905303955
+        },
+        {
+          "job_id": "job-0347",
+          "score": 70.8968997001648
+        },
+        {
+          "job_id": "job-1381",
+          "score": 70.63910961151123
+        },
+        {
+          "job_id": "job-0333",
+          "score": 69.8186457157135
+        }
+      ]
+    },
+    "Q02": {
+      "role": "Frontend and JavaScript development",
+      "experience_level": "entry",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-1489",
+          "score": 18.43
+        },
+        {
+          "job_id": "job-1888",
+          "score": 15.13
+        },
+        {
+          "job_id": "job-1288",
+          "score": 14.67
+        },
+        {
+          "job_id": "job-1518",
+          "score": 14.42
+        },
+        {
+          "job_id": "job-0109",
+          "score": 14.08
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-1891",
+          "score": 69.19
+        },
+        {
+          "job_id": "job-0815",
+          "score": 67.1
+        },
+        {
+          "job_id": "job-1546",
+          "score": 67.01
+        },
+        {
+          "job_id": "job-0558",
+          "score": 66.84
+        },
+        {
+          "job_id": "job-1522",
+          "score": 66.52
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-1288",
+          "score": 19.099859247919238
+        },
+        {
+          "job_id": "job-1725",
+          "score": 17.441021572036703
+        },
+        {
+          "job_id": "job-0109",
+          "score": 17.212714725048198
+        },
+        {
+          "job_id": "job-1137",
+          "score": 17.089018775810555
+        },
+        {
+          "job_id": "job-1489",
+          "score": 17.07474191000812
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-1891",
+          "score": 69.19183731079102
+        },
+        {
+          "job_id": "job-0815",
+          "score": 67.10441708564758
+        },
+        {
+          "job_id": "job-1546",
+          "score": 67.00524091720581
+        },
+        {
+          "job_id": "job-0558",
+          "score": 66.84000492095947
+        },
+        {
+          "job_id": "job-1522",
+          "score": 66.51589870452881
+        }
+      ]
+    },
+    "Q03": {
+      "role": "Full-stack development",
+      "experience_level": "experienced",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-2228",
+          "score": 15.28
+        },
+        {
+          "job_id": "job-1164",
+          "score": 13.8
+        },
+        {
+          "job_id": "job-1846",
+          "score": 13.36
+        },
+        {
+          "job_id": "job-0716",
+          "score": 12.89
+        },
+        {
+          "job_id": "job-1236",
+          "score": 12.35
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-2086",
+          "score": 68.72
+        },
+        {
+          "job_id": "job-0386",
+          "score": 66.18
+        },
+        {
+          "job_id": "job-0956",
+          "score": 66.16
+        },
+        {
+          "job_id": "job-0726",
+          "score": 65.02
+        },
+        {
+          "job_id": "job-1735",
+          "score": 64.33
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-2193",
+          "score": 14.34868623696213
+        },
+        {
+          "job_id": "job-1164",
+          "score": 14.059599698146897
+        },
+        {
+          "job_id": "job-0495",
+          "score": 14.023800765887472
+        },
+        {
+          "job_id": "job-0687",
+          "score": 13.956948926208995
+        },
+        {
+          "job_id": "job-0386",
+          "score": 13.886023546168616
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-2086",
+          "score": 68.71802806854248
+        },
+        {
+          "job_id": "job-0386",
+          "score": 66.18090867996216
+        },
+        {
+          "job_id": "job-0956",
+          "score": 66.16466045379639
+        },
+        {
+          "job_id": "job-0726",
+          "score": 65.02346992492676
+        },
+        {
+          "job_id": "job-1735",
+          "score": 64.33453559875488
+        }
+      ]
+    },
+    "Q04": {
+      "role": "Java development",
+      "experience_level": "experienced",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-0718",
+          "score": 15.16
+        },
+        {
+          "job_id": "job-1541",
+          "score": 14.83
+        },
+        {
+          "job_id": "job-1612",
+          "score": 14.22
+        },
+        {
+          "job_id": "job-1107",
+          "score": 13.59
+        },
+        {
+          "job_id": "job-0087",
+          "score": 13.43
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-0623",
+          "score": 62.36
+        },
+        {
+          "job_id": "job-0803",
+          "score": 60.4
+        },
+        {
+          "job_id": "job-1344",
+          "score": 59.47
+        },
+        {
+          "job_id": "job-1313",
+          "score": 58.81
+        },
+        {
+          "job_id": "job-2008",
+          "score": 57.83
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-1541",
+          "score": 16.8006143001751
+        },
+        {
+          "job_id": "job-0087",
+          "score": 15.99455511712434
+        },
+        {
+          "job_id": "job-0718",
+          "score": 15.048773954692093
+        },
+        {
+          "job_id": "job-1612",
+          "score": 14.969770825739804
+        },
+        {
+          "job_id": "job-1316",
+          "score": 14.836786653442461
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-0623",
+          "score": 62.36293315887451
+        },
+        {
+          "job_id": "job-0803",
+          "score": 60.404640436172485
+        },
+        {
+          "job_id": "job-1344",
+          "score": 59.47064757347107
+        },
+        {
+          "job_id": "job-1313",
+          "score": 58.8081955909729
+        },
+        {
+          "job_id": "job-2008",
+          "score": 57.82701373100281
+        }
+      ]
+    },
+    "Q05": {
+      "role": "Django development",
+      "experience_level": "mid",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-1426",
+          "score": 30.04
+        },
+        {
+          "job_id": "job-0901",
+          "score": 29.4
+        },
+        {
+          "job_id": "job-1823",
+          "score": 28.23
+        },
+        {
+          "job_id": "job-1977",
+          "score": 28.07
+        },
+        {
+          "job_id": "job-1381",
+          "score": 27.89
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-0243",
+          "score": 71.18
+        },
+        {
+          "job_id": "job-1720",
+          "score": 70.78
+        },
+        {
+          "job_id": "job-0001",
+          "score": 70.77
+        },
+        {
+          "job_id": "job-1237",
+          "score": 70.18
+        },
+        {
+          "job_id": "job-2001",
+          "score": 69.69
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-1426",
+          "score": 32.3573485468586
+        },
+        {
+          "job_id": "job-1823",
+          "score": 31.32815950512194
+        },
+        {
+          "job_id": "job-0901",
+          "score": 30.366161678924797
+        },
+        {
+          "job_id": "job-1977",
+          "score": 29.86823163890065
+        },
+        {
+          "job_id": "job-0206",
+          "score": 28.917972152604488
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-0243",
+          "score": 71.18432521820068
+        },
+        {
+          "job_id": "job-1720",
+          "score": 70.78049182891846
+        },
+        {
+          "job_id": "job-0001",
+          "score": 70.77100872993469
+        },
+        {
+          "job_id": "job-1237",
+          "score": 70.18101215362549
+        },
+        {
+          "job_id": "job-2001",
+          "score": 69.69273090362549
+        }
+      ]
+    },
+    "Q06": {
+      "role": "Node.js development",
+      "experience_level": "mid",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-1715",
+          "score": 18.96
+        },
+        {
+          "job_id": "job-1023",
+          "score": 17.65
+        },
+        {
+          "job_id": "job-1617",
+          "score": 16.03
+        },
+        {
+          "job_id": "job-2193",
+          "score": 15.85
+        },
+        {
+          "job_id": "job-0308",
+          "score": 15.81
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-1810",
+          "score": 60.88
+        },
+        {
+          "job_id": "job-0386",
+          "score": 59.82
+        },
+        {
+          "job_id": "job-0956",
+          "score": 59.25
+        },
+        {
+          "job_id": "job-2086",
+          "score": 57.63
+        },
+        {
+          "job_id": "job-2254",
+          "score": 56.6
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-1715",
+          "score": 22.29965139572611
+        },
+        {
+          "job_id": "job-1023",
+          "score": 21.717251305282666
+        },
+        {
+          "job_id": "job-0956",
+          "score": 20.4675015588195
+        },
+        {
+          "job_id": "job-0687",
+          "score": 18.844427178375287
+        },
+        {
+          "job_id": "job-1810",
+          "score": 18.77765548834671
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-1810",
+          "score": 60.876452922821045
+        },
+        {
+          "job_id": "job-0386",
+          "score": 59.816110134124756
+        },
+        {
+          "job_id": "job-0956",
+          "score": 59.25391912460327
+        },
+        {
+          "job_id": "job-2086",
+          "score": 57.63058662414551
+        },
+        {
+          "job_id": "job-2254",
+          "score": 56.598490476608276
+        }
+      ]
+    },
+    "Q07": {
+      "role": "DevOps and cloud",
+      "experience_level": "experienced",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-0283",
+          "score": 32.01
+        },
+        {
+          "job_id": "job-1046",
+          "score": 25.03
+        },
+        {
+          "job_id": "job-2013",
+          "score": 21.47
+        },
+        {
+          "job_id": "job-0616",
+          "score": 21.34
+        },
+        {
+          "job_id": "job-0593",
+          "score": 21.33
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-0283",
+          "score": 79.69
+        },
+        {
+          "job_id": "job-2081",
+          "score": 78.26
+        },
+        {
+          "job_id": "job-0880",
+          "score": 76.0
+        },
+        {
+          "job_id": "job-1046",
+          "score": 75.83
+        },
+        {
+          "job_id": "job-1331",
+          "score": 74.78
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-0283",
+          "score": 35.53624881637481
+        },
+        {
+          "job_id": "job-1046",
+          "score": 27.31203596113033
+        },
+        {
+          "job_id": "job-0850",
+          "score": 23.856223327644734
+        },
+        {
+          "job_id": "job-0593",
+          "score": 23.699430608012147
+        },
+        {
+          "job_id": "job-1405",
+          "score": 23.640632292551434
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-0283",
+          "score": 79.69286441802979
+        },
+        {
+          "job_id": "job-2081",
+          "score": 78.2604992389679
+        },
+        {
+          "job_id": "job-0880",
+          "score": 76.0010838508606
+        },
+        {
+          "job_id": "job-1046",
+          "score": 75.8318305015564
+        },
+        {
+          "job_id": "job-1331",
+          "score": 74.77849125862122
+        }
+      ]
+    },
+    "Q08": {
+      "role": "Database administration",
+      "experience_level": "experienced",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-1201",
+          "score": 23.68
+        },
+        {
+          "job_id": "job-1867",
+          "score": 23.35
+        },
+        {
+          "job_id": "job-1016",
+          "score": 22.53
+        },
+        {
+          "job_id": "job-2205",
+          "score": 22.51
+        },
+        {
+          "job_id": "job-0018",
+          "score": 20.57
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-2051",
+          "score": 61.61
+        },
+        {
+          "job_id": "job-0318",
+          "score": 55.8
+        },
+        {
+          "job_id": "job-1963",
+          "score": 53.31
+        },
+        {
+          "job_id": "job-1730",
+          "score": 49.3
+        },
+        {
+          "job_id": "job-1795",
+          "score": 49.16
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-1201",
+          "score": 24.047429324157186
+        },
+        {
+          "job_id": "job-1867",
+          "score": 21.162455894479347
+        },
+        {
+          "job_id": "job-2205",
+          "score": 21.129171909982396
+        },
+        {
+          "job_id": "job-1016",
+          "score": 20.387262642192265
+        },
+        {
+          "job_id": "job-0018",
+          "score": 18.82810814456365
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-2051",
+          "score": 61.61386966705322
+        },
+        {
+          "job_id": "job-0318",
+          "score": 55.7996392250061
+        },
+        {
+          "job_id": "job-1963",
+          "score": 53.30578088760376
+        },
+        {
+          "job_id": "job-1730",
+          "score": 49.29817318916321
+        },
+        {
+          "job_id": "job-1795",
+          "score": 49.15810823440552
+        }
+      ]
+    },
+    "Q09": {
+      "role": "Machine learning",
+      "experience_level": "mid",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-0090",
+          "score": 22.57
+        },
+        {
+          "job_id": "job-0527",
+          "score": 20.71
+        },
+        {
+          "job_id": "job-1760",
+          "score": 19.03
+        },
+        {
+          "job_id": "job-1676",
+          "score": 17.94
+        },
+        {
+          "job_id": "job-0046",
+          "score": 16.47
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-0319",
+          "score": 61.5
+        },
+        {
+          "job_id": "job-0329",
+          "score": 61.32
+        },
+        {
+          "job_id": "job-1760",
+          "score": 59.51
+        },
+        {
+          "job_id": "job-2129",
+          "score": 59.48
+        },
+        {
+          "job_id": "job-0523",
+          "score": 59.32
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-0090",
+          "score": 24.964075229979418
+        },
+        {
+          "job_id": "job-0527",
+          "score": 21.757091598372305
+        },
+        {
+          "job_id": "job-1760",
+          "score": 20.320704065742458
+        },
+        {
+          "job_id": "job-1676",
+          "score": 19.353132255364006
+        },
+        {
+          "job_id": "job-1019",
+          "score": 18.50083183201546
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-0319",
+          "score": 61.49526238441467
+        },
+        {
+          "job_id": "job-0329",
+          "score": 61.320960521698
+        },
+        {
+          "job_id": "job-1760",
+          "score": 59.51406955718994
+        },
+        {
+          "job_id": "job-2129",
+          "score": 59.47728157043457
+        },
+        {
+          "job_id": "job-0523",
+          "score": 59.3233585357666
+        }
+      ]
+    },
+    "Q10": {
+      "role": "Mobile development",
+      "experience_level": "entry",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-1048",
+          "score": 28.46
+        },
+        {
+          "job_id": "job-0602",
+          "score": 25.67
+        },
+        {
+          "job_id": "job-0692",
+          "score": 25.59
+        },
+        {
+          "job_id": "job-0531",
+          "score": 25.57
+        },
+        {
+          "job_id": "job-0873",
+          "score": 24.93
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-0294",
+          "score": 75.25
+        },
+        {
+          "job_id": "job-1041",
+          "score": 74.96
+        },
+        {
+          "job_id": "job-1959",
+          "score": 74.81
+        },
+        {
+          "job_id": "job-1048",
+          "score": 74.71
+        },
+        {
+          "job_id": "job-0664",
+          "score": 74.7
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-0602",
+          "score": 33.42819978368941
+        },
+        {
+          "job_id": "job-1048",
+          "score": 33.103017316935734
+        },
+        {
+          "job_id": "job-0692",
+          "score": 28.600403098131572
+        },
+        {
+          "job_id": "job-0655",
+          "score": 28.28918479524451
+        },
+        {
+          "job_id": "job-1959",
+          "score": 27.877937080792115
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-0294",
+          "score": 75.25423765182495
+        },
+        {
+          "job_id": "job-1041",
+          "score": 74.95956420898438
+        },
+        {
+          "job_id": "job-1959",
+          "score": 74.81002807617188
+        },
+        {
+          "job_id": "job-1048",
+          "score": 74.70500469207764
+        },
+        {
+          "job_id": "job-0664",
+          "score": 74.69712495803833
+        }
+      ]
+    },
+    "Q11": {
+      "role": "Entry-level software engineering",
+      "experience_level": "entry",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-1853",
+          "score": 12.42
+        },
+        {
+          "job_id": "job-1016",
+          "score": 12.17
+        },
+        {
+          "job_id": "job-0704",
+          "score": 11.55
+        },
+        {
+          "job_id": "job-0290",
+          "score": 11.5
+        },
+        {
+          "job_id": "job-1856",
+          "score": 11.27
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-1536",
+          "score": 71.61
+        },
+        {
+          "job_id": "job-0027",
+          "score": 71.58
+        },
+        {
+          "job_id": "job-1337",
+          "score": 70.39
+        },
+        {
+          "job_id": "job-1363",
+          "score": 70.22
+        },
+        {
+          "job_id": "job-1663",
+          "score": 69.4
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-1853",
+          "score": 14.578545718812425
+        },
+        {
+          "job_id": "job-0343",
+          "score": 12.530025504802003
+        },
+        {
+          "job_id": "job-1991",
+          "score": 12.153724340705327
+        },
+        {
+          "job_id": "job-2229",
+          "score": 11.898531562516402
+        },
+        {
+          "job_id": "job-1465",
+          "score": 11.671941759621657
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-1536",
+          "score": 71.61228656768799
+        },
+        {
+          "job_id": "job-0027",
+          "score": 71.57607078552246
+        },
+        {
+          "job_id": "job-1337",
+          "score": 70.38809657096863
+        },
+        {
+          "job_id": "job-1363",
+          "score": 70.2230453491211
+        },
+        {
+          "job_id": "job-1663",
+          "score": 69.39787864685059
+        }
+      ]
+    },
+    "Q12": {
+      "role": "Experienced software engineering",
+      "experience_level": "senior",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-2228",
+          "score": 17.21
+        },
+        {
+          "job_id": "job-1063",
+          "score": 15.68
+        },
+        {
+          "job_id": "job-2260",
+          "score": 12.67
+        },
+        {
+          "job_id": "job-1846",
+          "score": 12.65
+        },
+        {
+          "job_id": "job-1271",
+          "score": 12.61
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-2260",
+          "score": 68.38
+        },
+        {
+          "job_id": "job-1536",
+          "score": 65.99
+        },
+        {
+          "job_id": "job-1063",
+          "score": 65.77
+        },
+        {
+          "job_id": "job-1588",
+          "score": 64.0
+        },
+        {
+          "job_id": "job-0484",
+          "score": 63.58
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-1063",
+          "score": 18.60498425173574
+        },
+        {
+          "job_id": "job-2228",
+          "score": 15.852897404356147
+        },
+        {
+          "job_id": "job-0343",
+          "score": 13.209037295142215
+        },
+        {
+          "job_id": "job-2260",
+          "score": 13.124093356249327
+        },
+        {
+          "job_id": "job-1603",
+          "score": 13.112700511745908
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-2260",
+          "score": 68.38335990905762
+        },
+        {
+          "job_id": "job-1536",
+          "score": 65.9856915473938
+        },
+        {
+          "job_id": "job-1063",
+          "score": 65.77457189559937
+        },
+        {
+          "job_id": "job-1588",
+          "score": 63.9988899230957
+        },
+        {
+          "job_id": "job-0484",
+          "score": 63.58499526977539
+        }
+      ]
+    },
+    "Q13": {
+      "role": "Network operations moving toward cloud",
+      "experience_level": "mid",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-1110",
+          "score": 20.24
+        },
+        {
+          "job_id": "job-1323",
+          "score": 20.06
+        },
+        {
+          "job_id": "job-0036",
+          "score": 17.7
+        },
+        {
+          "job_id": "job-0858",
+          "score": 17.65
+        },
+        {
+          "job_id": "job-0725",
+          "score": 17.02
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-0283",
+          "score": 54.87
+        },
+        {
+          "job_id": "job-2081",
+          "score": 54.8
+        },
+        {
+          "job_id": "job-0725",
+          "score": 52.24
+        },
+        {
+          "job_id": "job-1512",
+          "score": 50.16
+        },
+        {
+          "job_id": "job-1582",
+          "score": 48.74
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-1110",
+          "score": 24.886861278349866
+        },
+        {
+          "job_id": "job-1323",
+          "score": 22.16256716706741
+        },
+        {
+          "job_id": "job-0725",
+          "score": 21.12145628491349
+        },
+        {
+          "job_id": "job-0858",
+          "score": 19.98489824727468
+        },
+        {
+          "job_id": "job-1934",
+          "score": 18.913372562183145
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-0283",
+          "score": 54.87395524978638
+        },
+        {
+          "job_id": "job-2081",
+          "score": 54.80002164840698
+        },
+        {
+          "job_id": "job-0725",
+          "score": 52.23677158355713
+        },
+        {
+          "job_id": "job-1512",
+          "score": 50.160109996795654
+        },
+        {
+          "job_id": "job-1582",
+          "score": 48.73710870742798
+        }
+      ]
+    },
+    "Q14": {
+      "role": "Data engineering",
+      "experience_level": "mid",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-2242",
+          "score": 13.22
+        },
+        {
+          "job_id": "job-2015",
+          "score": 13.02
+        },
+        {
+          "job_id": "job-1348",
+          "score": 12.16
+        },
+        {
+          "job_id": "job-2051",
+          "score": 11.96
+        },
+        {
+          "job_id": "job-0323",
+          "score": 11.88
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-1676",
+          "score": 59.54
+        },
+        {
+          "job_id": "job-0430",
+          "score": 57.23
+        },
+        {
+          "job_id": "job-0438",
+          "score": 56.7
+        },
+        {
+          "job_id": "job-0263",
+          "score": 56.01
+        },
+        {
+          "job_id": "job-1568",
+          "score": 54.94
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-2242",
+          "score": 14.559594836531522
+        },
+        {
+          "job_id": "job-0520",
+          "score": 13.58047900632843
+        },
+        {
+          "job_id": "job-2015",
+          "score": 13.105795272098819
+        },
+        {
+          "job_id": "job-0620",
+          "score": 13.091401367759378
+        },
+        {
+          "job_id": "job-1361",
+          "score": 13.081910683649035
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-1676",
+          "score": 59.53964591026306
+        },
+        {
+          "job_id": "job-0430",
+          "score": 57.22564458847046
+        },
+        {
+          "job_id": "job-0438",
+          "score": 56.69741630554199
+        },
+        {
+          "job_id": "job-0263",
+          "score": 56.0075581073761
+        },
+        {
+          "job_id": "job-1568",
+          "score": 54.944562911987305
+        }
+      ]
+    },
+    "Q15": {
+      "role": "Cybersecurity",
+      "experience_level": "experienced",
+      "A_production_tfidf": [
+        {
+          "job_id": "job-2142",
+          "score": 21.07
+        },
+        {
+          "job_id": "job-1076",
+          "score": 14.55
+        },
+        {
+          "job_id": "job-1802",
+          "score": 14.09
+        },
+        {
+          "job_id": "job-1346",
+          "score": 13.13
+        },
+        {
+          "job_id": "job-1385",
+          "score": 12.93
+        }
+      ],
+      "B_production_faiss": [
+        {
+          "job_id": "job-1777",
+          "score": 65.51
+        },
+        {
+          "job_id": "job-0677",
+          "score": 62.09
+        },
+        {
+          "job_id": "job-0364",
+          "score": 60.78
+        },
+        {
+          "job_id": "job-2215",
+          "score": 60.77
+        },
+        {
+          "job_id": "job-0805",
+          "score": 60.7
+        }
+      ],
+      "C_shared_clean_input_tfidf": [
+        {
+          "job_id": "job-2142",
+          "score": 22.54995760560778
+        },
+        {
+          "job_id": "job-1628",
+          "score": 19.522823396112926
+        },
+        {
+          "job_id": "job-1076",
+          "score": 16.123250359090136
+        },
+        {
+          "job_id": "job-1802",
+          "score": 14.018500560316124
+        },
+        {
+          "job_id": "job-1533",
+          "score": 13.947530108836698
+        }
+      ],
+      "D_exact_cosine_oracle": [
+        {
+          "job_id": "job-1777",
+          "score": 65.51117300987244
+        },
+        {
+          "job_id": "job-0677",
+          "score": 62.08534240722656
+        },
+        {
+          "job_id": "job-0364",
+          "score": 60.778820514678955
+        },
+        {
+          "job_id": "job-2215",
+          "score": 60.77065467834473
+        },
+        {
+          "job_id": "job-0805",
+          "score": 60.69591045379639
+        }
+      ]
+    }
+  },
+  "exact_cosine_index_correctness": [
+    {
+      "query_id": "Q01",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-1536",
+        "job-1347",
+        "job-0347",
+        "job-1381",
+        "job-0333"
+      ],
+      "exact_cosine_top5": [
+        "job-1536",
+        "job-1347",
+        "job-0347",
+        "job-1381",
+        "job-0333"
+      ]
+    },
+    {
+      "query_id": "Q02",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-1891",
+        "job-0815",
+        "job-1546",
+        "job-0558",
+        "job-1522"
+      ],
+      "exact_cosine_top5": [
+        "job-1891",
+        "job-0815",
+        "job-1546",
+        "job-0558",
+        "job-1522"
+      ]
+    },
+    {
+      "query_id": "Q03",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-2086",
+        "job-0386",
+        "job-0956",
+        "job-0726",
+        "job-1735"
+      ],
+      "exact_cosine_top5": [
+        "job-2086",
+        "job-0386",
+        "job-0956",
+        "job-0726",
+        "job-1735"
+      ]
+    },
+    {
+      "query_id": "Q04",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-0623",
+        "job-0803",
+        "job-1344",
+        "job-1313",
+        "job-2008"
+      ],
+      "exact_cosine_top5": [
+        "job-0623",
+        "job-0803",
+        "job-1344",
+        "job-1313",
+        "job-2008"
+      ]
+    },
+    {
+      "query_id": "Q05",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-0243",
+        "job-1720",
+        "job-0001",
+        "job-1237",
+        "job-2001"
+      ],
+      "exact_cosine_top5": [
+        "job-0243",
+        "job-1720",
+        "job-0001",
+        "job-1237",
+        "job-2001"
+      ]
+    },
+    {
+      "query_id": "Q06",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-1810",
+        "job-0386",
+        "job-0956",
+        "job-2086",
+        "job-2254"
+      ],
+      "exact_cosine_top5": [
+        "job-1810",
+        "job-0386",
+        "job-0956",
+        "job-2086",
+        "job-2254"
+      ]
+    },
+    {
+      "query_id": "Q07",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-0283",
+        "job-2081",
+        "job-0880",
+        "job-1046",
+        "job-1331"
+      ],
+      "exact_cosine_top5": [
+        "job-0283",
+        "job-2081",
+        "job-0880",
+        "job-1046",
+        "job-1331"
+      ]
+    },
+    {
+      "query_id": "Q08",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-2051",
+        "job-0318",
+        "job-1963",
+        "job-1730",
+        "job-1795"
+      ],
+      "exact_cosine_top5": [
+        "job-2051",
+        "job-0318",
+        "job-1963",
+        "job-1730",
+        "job-1795"
+      ]
+    },
+    {
+      "query_id": "Q09",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-0319",
+        "job-0329",
+        "job-1760",
+        "job-2129",
+        "job-0523"
+      ],
+      "exact_cosine_top5": [
+        "job-0319",
+        "job-0329",
+        "job-1760",
+        "job-2129",
+        "job-0523"
+      ]
+    },
+    {
+      "query_id": "Q10",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-0294",
+        "job-1041",
+        "job-1959",
+        "job-1048",
+        "job-0664"
+      ],
+      "exact_cosine_top5": [
+        "job-0294",
+        "job-1041",
+        "job-1959",
+        "job-1048",
+        "job-0664"
+      ]
+    },
+    {
+      "query_id": "Q11",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-1536",
+        "job-0027",
+        "job-1337",
+        "job-1363",
+        "job-1663"
+      ],
+      "exact_cosine_top5": [
+        "job-1536",
+        "job-0027",
+        "job-1337",
+        "job-1363",
+        "job-1663"
+      ]
+    },
+    {
+      "query_id": "Q12",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-2260",
+        "job-1536",
+        "job-1063",
+        "job-1588",
+        "job-0484"
+      ],
+      "exact_cosine_top5": [
+        "job-2260",
+        "job-1536",
+        "job-1063",
+        "job-1588",
+        "job-0484"
+      ]
+    },
+    {
+      "query_id": "Q13",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-0283",
+        "job-2081",
+        "job-0725",
+        "job-1512",
+        "job-1582"
+      ],
+      "exact_cosine_top5": [
+        "job-0283",
+        "job-2081",
+        "job-0725",
+        "job-1512",
+        "job-1582"
+      ]
+    },
+    {
+      "query_id": "Q14",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-1676",
+        "job-0430",
+        "job-0438",
+        "job-0263",
+        "job-1568"
+      ],
+      "exact_cosine_top5": [
+        "job-1676",
+        "job-0430",
+        "job-0438",
+        "job-0263",
+        "job-1568"
+      ]
+    },
+    {
+      "query_id": "Q15",
+      "top5_set_equal": true,
+      "top5_order_equal": true,
+      "faiss_top5": [
+        "job-1777",
+        "job-0677",
+        "job-0364",
+        "job-2215",
+        "job-0805"
+      ],
+      "exact_cosine_top5": [
+        "job-1777",
+        "job-0677",
+        "job-0364",
+        "job-2215",
+        "job-0805"
+      ]
+    }
+  ],
+  "oracle_queries_with_equal_top5_sets": 15,
+  "oracle_queries_with_equal_top5_order": 15,
+  "latency": {
+    "A": {
+      "warm_search_p50_ms": 670.9581500035711,
+      "warm_search_p95_ms": 796.1266549653374,
+      "warm_calls": 300
+    },
+    "B": {
+      "warm_search_p50_ms": 21.297750005032867,
+      "warm_search_p95_ms": 32.99709998245819,
+      "warm_calls": 300
+    },
+    "C": {
+      "warm_search_p50_ms": 337.4873500142712,
+      "warm_search_p95_ms": 458.1371500127716,
+      "warm_calls": 300
+    }
+  },
+  "cold_initialization_ms": {
+    "faiss_probe_and_index_metadata_load": 20909.132100001443,
+    "cached_model_load_no_download": 441.86449999688193
+  },
+  "rss_bytes": {
+    "before_index": 529272832,
+    "after_index": 546426880,
+    "after_model": 570179584
+  },
+  "index_bytes": 3497517,
+  "metadata_bytes": 8362079,
+  "limits": [
+    "This is an unjudged pool; no relevance metrics are calculated here.",
+    "Exact cosine is an index-correctness oracle, not an independent relevance system.",
+    "Cold process startup is not measured by this in-process timer."
+  ],
+  "independent_title_anchor_rows_added": 29,
+  "recommendation_review_sha256": "bdb655ded801869084418f979bc32d3569ffd3754494604fa527e19c7610b554"
+}

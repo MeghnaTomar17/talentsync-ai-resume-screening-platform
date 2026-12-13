@@ -1,0 +1,84 @@
+{
+  "analysis": "exploratory_unstratified_paired_bootstrap_sensitivity",
+  "source_metrics_file": "evaluation_results/phase2b/retrieval_metrics.json",
+  "source_query_count": 15,
+  "resampling_unit": "paired recommendation query profiles sampled with replacement",
+  "stratified": false,
+  "query_id_order": "lexicographically sorted before seeded sampling for reproducibility",
+  "resamples": 2000,
+  "seed": 20261212,
+  "confidence": 0.95,
+  "difference_direction": "system_a_minus_system_b",
+  "metrics": [
+    "P@5",
+    "NDCG@5"
+  ],
+  "comparisons": {
+    "A_production_tfidf_minus_B_production_faiss": {
+      "P@5": {
+        "paired_queries": 15,
+        "mean_difference": -0.16,
+        "ci_low": -0.3333333333333333,
+        "ci_high": 0.026666666666666675,
+        "confidence": 0.95,
+        "resamples": 2000,
+        "seed": 20261212
+      },
+      "NDCG@5": {
+        "paired_queries": 15,
+        "mean_difference": -0.0850949202829091,
+        "ci_low": -0.23935127193385164,
+        "ci_high": 0.07790709704330591,
+        "confidence": 0.95,
+        "resamples": 2000,
+        "seed": 20261212
+      }
+    },
+    "A_production_tfidf_minus_C_shared_clean_input_tfidf": {
+      "P@5": {
+        "paired_queries": 15,
+        "mean_difference": -0.12,
+        "ci_low": -0.2,
+        "ci_high": -0.026666666666666658,
+        "confidence": 0.95,
+        "resamples": 2000,
+        "seed": 20261212
+      },
+      "NDCG@5": {
+        "paired_queries": 15,
+        "mean_difference": -0.0907224376436395,
+        "ci_low": -0.16439430067693844,
+        "ci_high": -0.020711817896720244,
+        "confidence": 0.95,
+        "resamples": 2000,
+        "seed": 20261212
+      }
+    },
+    "B_production_faiss_minus_C_shared_clean_input_tfidf": {
+      "P@5": {
+        "paired_queries": 15,
+        "mean_difference": 0.04,
+        "ci_low": -0.10666666666666667,
+        "ci_high": 0.18666666666666668,
+        "confidence": 0.95,
+        "resamples": 2000,
+        "seed": 20261212
+      },
+      "NDCG@5": {
+        "paired_queries": 15,
+        "mean_difference": -0.005627517360730398,
+        "ci_low": -0.13406265311543356,
+        "ci_high": 0.13164823422699218,
+        "confidence": 0.95,
+        "resamples": 2000,
+        "seed": 20261212
+      }
+    }
+  },
+  "limitations": [
+    "Exploratory sensitivity analysis; it does not replace the preregistered role-stratified results.",
+    "Only 15 synthetic profiles and pooled owner-reviewed judgments are represented.",
+    "Intervals do not establish real-world statistical significance or generalization."
+  ],
+  "source_metrics_sha256": "b5f375bfc451a84fdfef15e0bfa150beff07e021ff224ae5e2f5c9555a3b31c1"
+}

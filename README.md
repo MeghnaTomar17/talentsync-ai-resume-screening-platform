@@ -280,6 +280,22 @@ Reproduce the frozen evaluation from the repository root with the existing virtu
 .\.venv\Scripts\python.exe tests\evaluate_skill_extraction_benchmark.py --confirm-frozen --markdown
 ```
 
+### Semantic retrieval benchmark (Phase 2B)
+
+The frozen synthetic benchmark uses 15 hand-authored candidate profiles, 198 owner-approved pooled recommendation judgments, and a complete five-job × ten-candidate recruiter matrix (50 judgments). Labels were AI-assisted and owner-reviewed; there was no independent second reviewer. The judgments are now visible and must not be treated as a fresh blind set after tuning.
+
+| Recommendation ranker | P@5 | NDCG@5 |
+|---|---:|---:|
+| Production TF-IDF fallback | 46.67% | 53.57% |
+| Sentence Transformer + FAISS | 62.67% | 62.08% |
+| Shared-clean-input TF-IDF | 58.67% | 62.64% |
+
+FAISS improved P@5 by 16.00 percentage points (34.29% relative) over the production TF-IDF baseline, but shared-clean-input TF-IDF was 0.56 points higher on NDCG@5. FAISS HitRate@5 was 93.33%; Judged Recall@5 was 46.65% over the reviewed pool, **not** all 2,277 indexed jobs. The recruiter combined ATS ranker had P@1 100%, NDCG@5 97.19%, and MAP 95.83%; semantic-only ranked higher on NDCG@5 (97.44%) and MAP (98.67%). Each synthetic recruiter job has a particularly strong specialist candidate, and only five jobs were evaluated.
+
+On the local Windows 11 / CPython 3.12 retrieval microbenchmark (300 warm timed calls per system), FAISS warm P95 was 33.00 ms versus 796.13 ms for production TF-IDF: about 24.13× lower latency (95.86% reduction). This is retrieval-only timing, not end-to-end latency, throughput, or production capacity. The TF-IDF paths fit their vectorizers during retrieval; precomputed implementations may perform differently. FAISS and exact cosine agreed on top-five set and order for 15/15 profiles, which validates index consistency, not relevance.
+
+The recommendation bootstrap intervals are degenerate because 15 profiles occupy 15 distinct role strata. A separate exploratory unstratified sensitivity analysis is reported alongside them; neither analysis establishes real-world statistical significance. The evaluated model revision is recorded but not pinned by production. See the [full results](evaluation_results/phase2b/PHASE2B_FULL_RESULTS.md), [compact metrics](evaluation_results/phase2b/PHASE2B_METRICS_SUMMARY.md), and [methodology and reproduction guide](docs/PHASE2B_RETRIEVAL_EVALUATION.md).
+
 ## Security, privacy, and limitations
 
 - Passwords use Argon2id. Sessions use opaque HttpOnly cookies; the database stores a hash of the session token.

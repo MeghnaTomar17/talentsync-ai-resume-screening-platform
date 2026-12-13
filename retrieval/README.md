@@ -4,7 +4,7 @@
 
 ## Overview
 
-This module provides efficient vector-based semantic retrieval using FAISS (Facebook AI Similarity Search) for the TalentSync AI platform. It replaces the brute-force cosine similarity search with a scalable, production-ready solution.
+This module provides exact vector-based semantic retrieval using FAISS (Facebook AI Similarity Search). The shipped evaluation index contains 2,277 normalized job-description vectors. The index is exact; it does not use approximate nearest-neighbor search.
 
 ## Architecture
 
@@ -22,7 +22,7 @@ This module provides efficient vector-based semantic retrieval using FAISS (Face
 1. **Index Type**: `IndexFlatIP` (Inner Product)
    - Uses normalized embeddings for cosine similarity
    - Exact search (no approximation)
-   - Suitable for medium-sized datasets
+   - Used for the shipped sample-job corpus; suitability for another corpus must be measured on its size and target hardware
 
 2. **Embedding Reuse**: Leverages existing `semantic_matcher.py` functions
    - No duplication of embedding logic
@@ -64,18 +64,13 @@ top_jobs = retrieve_top_jobs(
 )
 ```
 
-## Performance Benefits
+## Complexity and measured observations
 
-### Before (Brute-Force)
-- O(n) complexity per query
-- Must compute similarity against every job
-- Slow for large job datasets
+`IndexFlatIP` computes an exact inner-product score against the stored vectors. For `N` vectors of dimension `d`, query work scales as O(Nd), or O(N) when the dimension is fixed; it is not O(log N). Storing the vectors takes O(Nd) space. No million-job capacity or production-scale throughput test has been performed.
 
-### After (FAISS)
-- O(log n) complexity with IndexFlatIP
-- Pre-computed embeddings
-- Sub-millisecond search times
-- Scales to millions of jobs
+The Phase 2B frozen benchmark used 2,277 jobs and 384-dimensional vectors. On the recorded local Windows 11 / CPython 3.12 microbenchmark, FAISS warm P50/P95 retrieval was 21.298/32.997 ms (300 timed calls after five warmups per profile). These are retrieval-only observations, not end-to-end request latency or a service-level guarantee. The benchmark's production TF-IDF fallback measured 670.958/796.127 ms P50/P95; that implementation fits a TF-IDF vectorizer during retrieval, so an optimized precomputed TF-IDF implementation may have different timings.
+
+FAISS and exact cosine agreed on the top-five result set and order for all 15 synthetic profiles. This is an index consistency check, not evidence of relevance accuracy. On the synthetic owner-reviewed relevance benchmark, FAISS P@5 was 62.67%, versus 46.67% for production TF-IDF; shared-clean-input TF-IDF reached 58.67% P@5 and slightly exceeded FAISS on NDCG@5 (62.64% vs 62.08%). The 15-profile pooled benchmark does not establish real-world accuracy. See the [full results](../evaluation_results/phase2b/PHASE2B_FULL_RESULTS.md) and [methodology](../docs/PHASE2B_RETRIEVAL_EVALUATION.md).
 
 ## API Reference
 
@@ -157,7 +152,7 @@ Added to `requirements.txt`:
 
 - The index must be built before running the Streamlit app
 - Rebuild the index if the jobs dataset changes
-- For very large datasets (>1M jobs), consider using `IndexIVFFlat` or `IndexHNSW`
+- For larger corpora, benchmark memory and latency with representative data before choosing an approximate index such as `IndexIVFFlat` or `IndexHNSW`.
 - GPU acceleration is available with `faiss-gpu` if needed
 
 ## Future Enhancements

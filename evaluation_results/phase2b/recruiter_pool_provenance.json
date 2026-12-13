@@ -1,0 +1,1400 @@
+{
+  "benchmark_id": "talentsync-phase2b-retrieval-ranking-v1",
+  "query_profiles_sha256": "4463c4c9bf1c49d888d92af80c7ef007bc5d379bdf9de087f44d309d1951b152",
+  "judgment_pairs": 50,
+  "recruiter_review_sha256": "ca43adf0f694b713ee865b9ff6757a84f8fa461a08b137b1b165151a05c5abda",
+  "system_outputs_are_for_evaluation_only": true,
+  "systems": {
+    "RJ01": {
+      "semantic_only": [
+        {
+          "candidate_id": "C01",
+          "semantic_score": 68.68,
+          "semantic_method": "embedding",
+          "tfidf_score": 14.97,
+          "ats_score": 58.97,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 64.66,
+          "semantic_method": "embedding",
+          "tfidf_score": 22.12,
+          "ats_score": 57.36,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 61.99,
+          "semantic_method": "embedding",
+          "tfidf_score": 19.46,
+          "ats_score": 48.8,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 57.37,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.97,
+          "ats_score": 46.95,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 57.24,
+          "semantic_method": "embedding",
+          "tfidf_score": 12.25,
+          "ats_score": 46.9,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 54.93,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.97,
+          "ats_score": 45.97,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 48.43,
+          "semantic_method": "embedding",
+          "tfidf_score": 3.55,
+          "ats_score": 35.87,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 47.81,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.72,
+          "ats_score": 43.12,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 42.15,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.03,
+          "ats_score": 33.36,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 37.34,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.24,
+          "ats_score": 38.94,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        }
+      ],
+      "tfidf_only": [
+        {
+          "candidate_id": "C05",
+          "semantic_score": 64.66,
+          "semantic_method": "embedding",
+          "tfidf_score": 22.12,
+          "ats_score": 57.36,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 61.99,
+          "semantic_method": "embedding",
+          "tfidf_score": 19.46,
+          "ats_score": 48.8,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 68.68,
+          "semantic_method": "embedding",
+          "tfidf_score": 14.97,
+          "ats_score": 58.97,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 57.24,
+          "semantic_method": "embedding",
+          "tfidf_score": 12.25,
+          "ats_score": 46.9,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 57.37,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.97,
+          "ats_score": 46.95,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 54.93,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.97,
+          "ats_score": 45.97,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 37.34,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.24,
+          "ats_score": 38.94,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 42.15,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.03,
+          "ats_score": 33.36,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 47.81,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.72,
+          "ats_score": 43.12,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 48.43,
+          "semantic_method": "embedding",
+          "tfidf_score": 3.55,
+          "ats_score": 35.87,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ],
+      "production_combined_ats": [
+        {
+          "candidate_id": "C01",
+          "semantic_score": 68.68,
+          "semantic_method": "embedding",
+          "tfidf_score": 14.97,
+          "ats_score": 58.97,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 64.66,
+          "semantic_method": "embedding",
+          "tfidf_score": 22.12,
+          "ats_score": 57.36,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 61.99,
+          "semantic_method": "embedding",
+          "tfidf_score": 19.46,
+          "ats_score": 48.8,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 57.37,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.97,
+          "ats_score": 46.95,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 57.24,
+          "semantic_method": "embedding",
+          "tfidf_score": 12.25,
+          "ats_score": 46.9,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 54.93,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.97,
+          "ats_score": 45.97,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 47.81,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.72,
+          "ats_score": 43.12,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 37.34,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.24,
+          "ats_score": 38.94,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 48.43,
+          "semantic_method": "embedding",
+          "tfidf_score": 3.55,
+          "ats_score": 35.87,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 42.15,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.03,
+          "ats_score": 33.36,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ]
+    },
+    "RJ02": {
+      "semantic_only": [
+        {
+          "candidate_id": "C02",
+          "semantic_score": 78.07,
+          "semantic_method": "embedding",
+          "tfidf_score": 23.45,
+          "ats_score": 70.23,
+          "skill_overlap_score": 75.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 67.66,
+          "semantic_method": "embedding",
+          "tfidf_score": 14.0,
+          "ats_score": 58.56,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 57.03,
+          "semantic_method": "embedding",
+          "tfidf_score": 16.46,
+          "ats_score": 61.81,
+          "skill_overlap_score": 75.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 52.87,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.51,
+          "ats_score": 37.65,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 51.54,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.41,
+          "ats_score": 37.12,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 50.1,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.83,
+          "ats_score": 36.54,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 41.92,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.95,
+          "ats_score": 33.27,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 29.62,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.77,
+          "ats_score": 28.35,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 27.75,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.95,
+          "ats_score": 27.6,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 23.8,
+          "semantic_method": "embedding",
+          "tfidf_score": 1.83,
+          "ats_score": 26.02,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ],
+      "tfidf_only": [
+        {
+          "candidate_id": "C02",
+          "semantic_score": 78.07,
+          "semantic_method": "embedding",
+          "tfidf_score": 23.45,
+          "ats_score": 70.23,
+          "skill_overlap_score": 75.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 57.03,
+          "semantic_method": "embedding",
+          "tfidf_score": 16.46,
+          "ats_score": 61.81,
+          "skill_overlap_score": 75.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 67.66,
+          "semantic_method": "embedding",
+          "tfidf_score": 14.0,
+          "ats_score": 58.56,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 41.92,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.95,
+          "ats_score": 33.27,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 50.1,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.83,
+          "ats_score": 36.54,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 51.54,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.41,
+          "ats_score": 37.12,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 52.87,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.51,
+          "ats_score": 37.65,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 29.62,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.77,
+          "ats_score": 28.35,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 27.75,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.95,
+          "ats_score": 27.6,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 23.8,
+          "semantic_method": "embedding",
+          "tfidf_score": 1.83,
+          "ats_score": 26.02,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ],
+      "production_combined_ats": [
+        {
+          "candidate_id": "C02",
+          "semantic_score": 78.07,
+          "semantic_method": "embedding",
+          "tfidf_score": 23.45,
+          "ats_score": 70.23,
+          "skill_overlap_score": 75.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 57.03,
+          "semantic_method": "embedding",
+          "tfidf_score": 16.46,
+          "ats_score": 61.81,
+          "skill_overlap_score": 75.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 67.66,
+          "semantic_method": "embedding",
+          "tfidf_score": 14.0,
+          "ats_score": 58.56,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 52.87,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.51,
+          "ats_score": 37.65,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 51.54,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.41,
+          "ats_score": 37.12,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 50.1,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.83,
+          "ats_score": 36.54,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 41.92,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.95,
+          "ats_score": 33.27,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 29.62,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.77,
+          "ats_score": 28.35,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 27.75,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.95,
+          "ats_score": 27.6,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 23.8,
+          "semantic_method": "embedding",
+          "tfidf_score": 1.83,
+          "ats_score": 26.02,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ]
+    },
+    "RJ03": {
+      "semantic_only": [
+        {
+          "candidate_id": "C07",
+          "semantic_score": 88.35,
+          "semantic_method": "embedding",
+          "tfidf_score": 38.79,
+          "ats_score": 81.84,
+          "skill_overlap_score": 100.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 43.91,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.3,
+          "ats_score": 34.06,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 42.53,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.7,
+          "ats_score": 33.51,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 42.52,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.36,
+          "ats_score": 39.51,
+          "skill_overlap_score": 20.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 40.43,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.72,
+          "ats_score": 32.67,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 38.29,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.64,
+          "ats_score": 31.82,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 33.09,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.58,
+          "ats_score": 35.74,
+          "skill_overlap_score": 20.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 32.22,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.6,
+          "ats_score": 29.39,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 28.84,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.87,
+          "ats_score": 28.04,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 26.98,
+          "semantic_method": "embedding",
+          "tfidf_score": 1.89,
+          "ats_score": 27.29,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ],
+      "tfidf_only": [
+        {
+          "candidate_id": "C07",
+          "semantic_score": 88.35,
+          "semantic_method": "embedding",
+          "tfidf_score": 38.79,
+          "ats_score": 81.84,
+          "skill_overlap_score": 100.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 42.53,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.7,
+          "ats_score": 33.51,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 43.91,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.3,
+          "ats_score": 34.06,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 33.09,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.58,
+          "ats_score": 35.74,
+          "skill_overlap_score": 20.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 42.52,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.36,
+          "ats_score": 39.51,
+          "skill_overlap_score": 20.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 38.29,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.64,
+          "ats_score": 31.82,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 28.84,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.87,
+          "ats_score": 28.04,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 40.43,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.72,
+          "ats_score": 32.67,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 32.22,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.6,
+          "ats_score": 29.39,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 26.98,
+          "semantic_method": "embedding",
+          "tfidf_score": 1.89,
+          "ats_score": 27.29,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ],
+      "production_combined_ats": [
+        {
+          "candidate_id": "C07",
+          "semantic_score": 88.35,
+          "semantic_method": "embedding",
+          "tfidf_score": 38.79,
+          "ats_score": 81.84,
+          "skill_overlap_score": 100.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 42.52,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.36,
+          "ats_score": 39.51,
+          "skill_overlap_score": 20.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 33.09,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.58,
+          "ats_score": 35.74,
+          "skill_overlap_score": 20.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 43.91,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.3,
+          "ats_score": 34.06,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 42.53,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.7,
+          "ats_score": 33.51,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 40.43,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.72,
+          "ats_score": 32.67,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 38.29,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.64,
+          "ats_score": 31.82,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 32.22,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.6,
+          "ats_score": 29.39,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 28.84,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.87,
+          "ats_score": 28.04,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 26.98,
+          "semantic_method": "embedding",
+          "tfidf_score": 1.89,
+          "ats_score": 27.29,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ]
+    },
+    "RJ04": {
+      "semantic_only": [
+        {
+          "candidate_id": "C08",
+          "semantic_score": 68.13,
+          "semantic_method": "embedding",
+          "tfidf_score": 30.22,
+          "ats_score": 58.75,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 57.05,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.42,
+          "ats_score": 54.32,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 50.5,
+          "semantic_method": "embedding",
+          "tfidf_score": 11.07,
+          "ats_score": 44.2,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 44.44,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.47,
+          "ats_score": 41.78,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 40.3,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.85,
+          "ats_score": 40.12,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 33.88,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.13,
+          "ats_score": 37.55,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 30.37,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.4,
+          "ats_score": 28.65,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 29.68,
+          "semantic_method": "embedding",
+          "tfidf_score": 0.81,
+          "ats_score": 28.37,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 23.1,
+          "semantic_method": "embedding",
+          "tfidf_score": 0.89,
+          "ats_score": 25.74,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 22.64,
+          "semantic_method": "embedding",
+          "tfidf_score": 3.72,
+          "ats_score": 33.06,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        }
+      ],
+      "tfidf_only": [
+        {
+          "candidate_id": "C08",
+          "semantic_score": 68.13,
+          "semantic_method": "embedding",
+          "tfidf_score": 30.22,
+          "ats_score": 58.75,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 50.5,
+          "semantic_method": "embedding",
+          "tfidf_score": 11.07,
+          "ats_score": 44.2,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 57.05,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.42,
+          "ats_score": 54.32,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 40.3,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.85,
+          "ats_score": 40.12,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 33.88,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.13,
+          "ats_score": 37.55,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 30.37,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.4,
+          "ats_score": 28.65,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 44.44,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.47,
+          "ats_score": 41.78,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 22.64,
+          "semantic_method": "embedding",
+          "tfidf_score": 3.72,
+          "ats_score": 33.06,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 23.1,
+          "semantic_method": "embedding",
+          "tfidf_score": 0.89,
+          "ats_score": 25.74,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 29.68,
+          "semantic_method": "embedding",
+          "tfidf_score": 0.81,
+          "ats_score": 28.37,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ],
+      "production_combined_ats": [
+        {
+          "candidate_id": "C08",
+          "semantic_score": 68.13,
+          "semantic_method": "embedding",
+          "tfidf_score": 30.22,
+          "ats_score": 58.75,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 57.05,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.42,
+          "ats_score": 54.32,
+          "skill_overlap_score": 50.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 50.5,
+          "semantic_method": "embedding",
+          "tfidf_score": 11.07,
+          "ats_score": 44.2,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 44.44,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.47,
+          "ats_score": 41.78,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 40.3,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.85,
+          "ats_score": 40.12,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 33.88,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.13,
+          "ats_score": 37.55,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C09",
+          "semantic_score": 22.64,
+          "semantic_method": "embedding",
+          "tfidf_score": 3.72,
+          "ats_score": 33.06,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 30.37,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.4,
+          "ats_score": 28.65,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 29.68,
+          "semantic_method": "embedding",
+          "tfidf_score": 0.81,
+          "ats_score": 28.37,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 23.1,
+          "semantic_method": "embedding",
+          "tfidf_score": 0.89,
+          "ats_score": 25.74,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ]
+    },
+    "RJ05": {
+      "semantic_only": [
+        {
+          "candidate_id": "C09",
+          "semantic_score": 71.15,
+          "semantic_method": "embedding",
+          "tfidf_score": 26.39,
+          "ats_score": 67.46,
+          "skill_overlap_score": 75.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 51.53,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.84,
+          "ats_score": 44.61,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 37.62,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.39,
+          "ats_score": 31.55,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 37.56,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.04,
+          "ats_score": 39.02,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 35.56,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.1,
+          "ats_score": 38.22,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 33.99,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.66,
+          "ats_score": 30.1,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 32.11,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.09,
+          "ats_score": 29.34,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 28.43,
+          "semantic_method": "embedding",
+          "tfidf_score": 6.98,
+          "ats_score": 35.37,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 27.8,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.3,
+          "ats_score": 27.62,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 22.19,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.79,
+          "ats_score": 25.38,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ],
+      "tfidf_only": [
+        {
+          "candidate_id": "C09",
+          "semantic_score": 71.15,
+          "semantic_method": "embedding",
+          "tfidf_score": 26.39,
+          "ats_score": 67.46,
+          "skill_overlap_score": 75.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 37.62,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.39,
+          "ats_score": 31.55,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 35.56,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.1,
+          "ats_score": 38.22,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 22.19,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.79,
+          "ats_score": 25.38,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 37.56,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.04,
+          "ats_score": 39.02,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 28.43,
+          "semantic_method": "embedding",
+          "tfidf_score": 6.98,
+          "ats_score": 35.37,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 51.53,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.84,
+          "ats_score": 44.61,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 27.8,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.3,
+          "ats_score": 27.62,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 32.11,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.09,
+          "ats_score": 29.34,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 33.99,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.66,
+          "ats_score": 30.1,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ],
+      "production_combined_ats": [
+        {
+          "candidate_id": "C09",
+          "semantic_score": 71.15,
+          "semantic_method": "embedding",
+          "tfidf_score": 26.39,
+          "ats_score": 67.46,
+          "skill_overlap_score": 75.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C01",
+          "semantic_score": 51.53,
+          "semantic_method": "embedding",
+          "tfidf_score": 5.84,
+          "ats_score": 44.61,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C05",
+          "semantic_score": 37.56,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.04,
+          "ats_score": 39.02,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C07",
+          "semantic_score": 35.56,
+          "semantic_method": "embedding",
+          "tfidf_score": 8.1,
+          "ats_score": 38.22,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C08",
+          "semantic_score": 28.43,
+          "semantic_method": "embedding",
+          "tfidf_score": 6.98,
+          "ats_score": 35.37,
+          "skill_overlap_score": 25.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C03",
+          "semantic_score": 37.62,
+          "semantic_method": "embedding",
+          "tfidf_score": 9.39,
+          "ats_score": 31.55,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C02",
+          "semantic_score": 33.99,
+          "semantic_method": "embedding",
+          "tfidf_score": 2.66,
+          "ats_score": 30.1,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C10",
+          "semantic_score": 32.11,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.09,
+          "ats_score": 29.34,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C04",
+          "semantic_score": 27.8,
+          "semantic_method": "embedding",
+          "tfidf_score": 4.3,
+          "ats_score": 27.62,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        },
+        {
+          "candidate_id": "C06",
+          "semantic_score": 22.19,
+          "semantic_method": "embedding",
+          "tfidf_score": 7.79,
+          "ats_score": 25.38,
+          "skill_overlap_score": 0.0,
+          "quality_score": 55
+        }
+      ]
+    }
+  },
+  "note": "Complete 5-job x 10-candidate matrix; no relevance metrics calculated before reviewed labels are frozen."
+}
