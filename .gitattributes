@@ -6,3 +6,4 @@ tests/data/skill_extraction_benchmark_review_final.csv -text whitespace=cr-at-eo
 tests/data/phase2b/*.csv -text whitespace=cr-at-eol
 tests/data/phase2b/*.json -text whitespace=cr-at-eol
 evaluation_results/phase2b/*.json -text whitespace=cr-at-eol
+datasets/jobs.csv -text -diff whitespace=cr-at-eol
