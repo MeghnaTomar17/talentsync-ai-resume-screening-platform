@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "dataset_id": "talentsync-phase2b-synthetic-candidate-profiles-v1",
+  "authoring_note": "Hand-authored synthetic profiles. Profiles were written before retrieval results were generated and were not copied from the job corpus or optimized against rankings. No real resume content or personal identifiers are present.",
+  "profiles": [
+    {
+      "query_id": "Q01",
+      "target_role": "Backend development",
+      "experience_level": "entry",
+      "experience_years": 1,
+      "preferred_titles": ["Backend Developer", "Software Engineer"],
+      "profile_text": "Early-career software developer with a year of internship and project experience building Python APIs. Implemented a small FastAPI service for tracking equipment loans, wrote request validation and pytest coverage, and stored records in PostgreSQL. Comfortable with Git, Linux command-line tools, and reviewing logs. Seeking an entry-level backend or general software engineering role with code review and mentoring."
+    },
+    {
+      "query_id": "Q02",
+      "target_role": "Frontend and JavaScript development",
+      "experience_level": "entry",
+      "experience_years": 1,
+      "preferred_titles": ["JavaScript Developer", "Frontend Developer", "Software Engineer"],
+      "profile_text": "Junior web developer with internship experience building responsive interfaces in React and TypeScript. Added keyboard navigation, form validation, and component tests to a student advising portal. Uses JavaScript, CSS, HTML, Git, and REST APIs; has only introductory backend experience. Looking for a frontend-focused role where accessibility and maintainable UI code matter."
+    },
+    {
+      "query_id": "Q03",
+      "target_role": "Full-stack development",
+      "experience_level": "experienced",
+      "experience_years": 6,
+      "preferred_titles": ["Full Stack Developer", "Software Engineer"],
+      "profile_text": "Full-stack engineer with six years delivering internal business applications. Built React and TypeScript workflows backed by Node.js services, PostgreSQL, and Redis; introduced API contract tests and reduced repeated support work through automated data checks. Has operated containerized services and participates in production incident reviews. Prefers product teams that share ownership across the web client and service layer."
+    },
+    {
+      "query_id": "Q04",
+      "target_role": "Java development",
+      "experience_level": "experienced",
+      "experience_years": 5,
+      "preferred_titles": ["Java Developer", "Backend Developer", "Software Engineer"],
+      "profile_text": "Software engineer with five years maintaining Java services for billing and account management. Uses Java, Spring, SQL, PostgreSQL, Maven, JUnit, and Git. Reworked a batch reconciliation task to make retries safe and added integration tests for transaction boundaries. Has collaborated with frontend and operations teams but wants a role centered on backend Java systems."
+    },
+    {
+      "query_id": "Q05",
+      "target_role": "Django development",
+      "experience_level": "mid",
+      "experience_years": 3,
+      "preferred_titles": ["Django Developer", "Backend Developer", "Python Developer"],
+      "profile_text": "Python developer with three years building and supporting Django applications. Delivered a case-management portal with Django REST Framework, PostgreSQL, role-based permissions, and automated tests. Familiar with Celery, Docker, Git, and production debugging. Wants a mid-level role improving a Python web product rather than a research or data-science position."
+    },
+    {
+      "query_id": "Q06",
+      "target_role": "Node.js development",
+      "experience_level": "mid",
+      "experience_years": 4,
+      "preferred_titles": ["Node.js Developer", "JavaScript Developer", "Backend Developer"],
+      "profile_text": "Backend-focused JavaScript engineer with four years building Node.js and Express APIs. Uses TypeScript, PostgreSQL, Redis, Jest, Docker, and Git. Recently added idempotency keys and queue monitoring to a notification service. Comfortable collaborating on React clients, but most experience is in service design, API reliability, and operational troubleshooting."
+    },
+    {
+      "query_id": "Q07",
+      "target_role": "DevOps and cloud",
+      "experience_level": "experienced",
+      "experience_years": 7,
+      "preferred_titles": ["DevOps Engineer", "Cloud Engineer", "Network Administrator"],
+      "profile_text": "Cloud and platform engineer with seven years supporting Linux services and deployment pipelines. Built AWS infrastructure with Terraform, packaged applications with Docker, operated Kubernetes workloads, and added CI/CD checks for configuration changes. Uses Python and shell scripting for operations automation and has handled on-call incidents. Interested in platform reliability and cloud engineering roles."
+    },
+    {
+      "query_id": "Q08",
+      "target_role": "Database administration",
+      "experience_level": "experienced",
+      "experience_years": 8,
+      "preferred_titles": ["Database Administrator", "Database Engineer"],
+      "profile_text": "Database administrator with eight years operating PostgreSQL and Oracle environments. Plans backup and restore exercises, investigates slow queries, manages indexes and access controls, and coordinates schema changes with application teams. Uses SQL, Linux, shell scripts, monitoring dashboards, and change records. Seeking a hands-on database role; has little front-end or machine-learning experience."
+    },
+    {
+      "query_id": "Q09",
+      "target_role": "Machine learning",
+      "experience_level": "mid",
+      "experience_years": 3,
+      "preferred_titles": ["Machine Learning Engineer", "Software Engineer"],
+      "profile_text": "Machine-learning engineer with three years preparing text data and deploying classification services. Uses Python, scikit-learn, PyTorch, pandas, and SQL; tracks evaluation splits and error examples before release. Built an NLP triage prototype with a FastAPI inference endpoint and documented its limits. Interested in applied ML engineering, not a purely academic research position."
+    },
+    {
+      "query_id": "Q10",
+      "target_role": "Mobile development",
+      "experience_level": "entry",
+      "experience_years": 1,
+      "preferred_titles": ["Flutter Developer", "iOS Developer", "Mobile Developer"],
+      "profile_text": "Early-career mobile developer with one year of project experience using Flutter and Dart. Built a field checklist app with offline form entry, local persistence, and synchronization tests; has introductory Firebase and Android deployment experience. Understands basic REST integration and Git workflows. Seeking a junior mobile role and open to learning native iOS or Android tooling."
+    },
+    {
+      "query_id": "Q11",
+      "target_role": "Entry-level software engineering",
+      "experience_level": "entry",
+      "experience_years": 0,
+      "preferred_titles": ["Software Engineer", "Java Developer", "Backend Developer"],
+      "profile_text": "Recent computing graduate seeking a first software engineering position. Completed team projects in Java and Python, implemented data structures, wrote unit tests, and used GitHub pull requests. A capstone scheduling tool used a relational database and a small web interface. Has not yet owned a production service and is looking for an entry-level team with structured feedback."
+    },
+    {
+      "query_id": "Q12",
+      "target_role": "Experienced software engineering",
+      "experience_level": "senior",
+      "experience_years": 10,
+      "preferred_titles": ["Software Engineer", "Backend Developer", "Full Stack Developer"],
+      "profile_text": "Senior software engineer with ten years designing and maintaining multi-service applications. Leads technical planning, reviews changes, and has delivered Java and Python services, SQL-backed workflows, automated tests, and production observability. Recent work focused on decomposing a tightly coupled application and improving release safety. Prefers senior individual-contributor roles with architecture and mentoring responsibilities."
+    },
+    {
+      "query_id": "Q13",
+      "target_role": "Network operations moving toward cloud",
+      "experience_level": "mid",
+      "experience_years": 5,
+      "preferred_titles": ["Network Administrator", "DevOps Engineer", "Cloud Engineer"],
+      "profile_text": "Network administrator with five years managing routing, DNS, firewalls, Linux hosts, and incident response. Automated configuration checks with Python and shell scripts and recently completed a small Docker deployment exercise. Has not operated Kubernetes or managed production cloud infrastructure. Seeking a transition toward cloud operations while bringing strong networking and troubleshooting experience."
+    },
+    {
+      "query_id": "Q14",
+      "target_role": "Data engineering",
+      "experience_level": "mid",
+      "experience_years": 4,
+      "preferred_titles": ["Data Engineer", "Database Administrator", "Software Engineer"],
+      "profile_text": "Data engineer with four years building batch and streaming pipelines. Uses Python, SQL, Apache Spark, Airflow, Kafka, and cloud object storage to validate, transform, and publish analytics datasets. Added schema checks and replayable ingestion for late-arriving events. Comfortable with database administration basics but seeks a role focused on reliable data platforms and pipeline operations."
+    },
+    {
+      "query_id": "Q15",
+      "target_role": "Cybersecurity",
+      "experience_level": "experienced",
+      "experience_years": 6,
+      "preferred_titles": ["Cybersecurity Analyst", "Network Administrator", "Security Engineer"],
+      "profile_text": "Security analyst with six years investigating endpoint and network alerts, triaging incidents, and documenting remediation. Uses SIEM searches, Linux, network protocols, vulnerability scanning, and Python scripts for evidence handling. Has partnered with infrastructure teams on access reviews and response playbooks. Seeking a security-focused role; does not claim software development or database administration as a primary specialty."
+    }
+  ]
+}

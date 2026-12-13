@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "dataset_id": "talentsync-phase2b-synthetic-recruiter-jobs-v1",
+  "authoring_note": "Five fictional job descriptions authored independently of the sample job corpus. Requirements are explicit synthetic benchmark inputs, not real vacancies.",
+  "jobs": [
+    {
+      "job_id": "RJ01",
+      "title": "Backend API Engineer",
+      "description": "Build and maintain Python services used by a small logistics product. Implement versioned REST endpoints, validate incoming data, persist transactions in PostgreSQL, and add automated tests for failure and retry behavior. Work with product and operations partners to investigate production issues and document service changes. This is a mid-level individual-contributor role with shared code review and on-call rotation.",
+      "required_skills": ["Python", "REST APIs", "PostgreSQL", "Automated Testing"],
+      "preferred_skills": ["FastAPI", "Docker", "Linux"],
+      "min_experience_years": 3,
+      "max_experience_years": 6,
+      "role_level": "mid"
+    },
+    {
+      "job_id": "RJ02",
+      "title": "Frontend Product Engineer",
+      "description": "Develop accessible browser workflows for a subscription management application. Use React and TypeScript to build reusable components, connect them to REST services, and test keyboard and form behavior. Collaborate with design and backend colleagues to ship incremental improvements and diagnose client-side failures. The role is suitable for an early-career engineer who can demonstrate sound JavaScript fundamentals and careful UI implementation.",
+      "required_skills": ["JavaScript", "React", "TypeScript", "Accessibility"],
+      "preferred_skills": ["CSS", "Frontend Testing", "REST APIs"],
+      "min_experience_years": 1,
+      "max_experience_years": 4,
+      "role_level": "entry_to_mid"
+    },
+    {
+      "job_id": "RJ03",
+      "title": "Cloud Platform Engineer",
+      "description": "Improve deployment and reliability for containerized internal services. Maintain Linux hosts and AWS resources, define infrastructure changes with Terraform, and support Kubernetes workloads. Extend CI/CD checks, automate recurring operational tasks, and participate in incident reviews. Candidates should show practical cloud operations experience and an understanding of safe changes, monitoring, and rollback procedures.",
+      "required_skills": ["AWS", "Linux", "Terraform", "Kubernetes", "CI/CD"],
+      "preferred_skills": ["Docker", "Python", "Monitoring"],
+      "min_experience_years": 4,
+      "max_experience_years": 8,
+      "role_level": "mid_to_senior"
+    },
+    {
+      "job_id": "RJ04",
+      "title": "PostgreSQL Database Administrator",
+      "description": "Operate PostgreSQL databases for customer-facing services. Own backup and restore procedures, investigate query performance, maintain indexes and replication health, and coordinate schema changes with service teams. Use SQL and Linux tools to diagnose problems and document operational controls. This experienced role values reliable administration practice more than general software feature development.",
+      "required_skills": ["PostgreSQL", "SQL", "Backup and Recovery", "Database Performance"],
+      "preferred_skills": ["Oracle", "Linux", "Replication"],
+      "min_experience_years": 5,
+      "max_experience_years": 10,
+      "role_level": "experienced"
+    },
+    {
+      "job_id": "RJ05",
+      "title": "Applied NLP Engineer",
+      "description": "Prototype and deploy text-processing services for an internal knowledge product. Prepare datasets with clear train and evaluation partitions, compare model behavior with error analysis, and expose supported inference through a Python service. Collaborate with platform engineers on monitoring and reproducible releases. The role needs hands-on applied machine learning experience and the ability to explain model limitations to product partners.",
+      "required_skills": ["Python", "Natural Language Processing", "Machine Learning", "Model Evaluation"],
+      "preferred_skills": ["PyTorch", "scikit-learn", "FastAPI"],
+      "min_experience_years": 2,
+      "max_experience_years": 6,
+      "role_level": "mid"
+    }
+  ]
+}

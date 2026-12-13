@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "talentsync-phase2b-retrieval-ranking-v1",
+  "status": "blinded_pools_generated_no_relevance_labels_or_metrics",
+  "random_seed": 20261212,
+  "bootstrap": {
+    "method": "paired_query_level_percentile",
+    "resamples": 2000,
+    "seed": 20261212,
+    "role_stratified": true,
+    "difference_direction": "system_a_minus_system_b"
+  },
+  "recommendation": {
+    "query_profile_file": "tests/data/phase2b/query_profiles.json",
+    "corpus_file": "datasets/jobs.csv",
+    "top_k_pool_per_system": 5,
+    "systems": ["A_production_tfidf", "B_production_sentence_transformer_faiss", "C_shared_clean_input_tfidf"],
+    "exact_cosine_role": "index_correctness_oracle_only_not_an_independent_relevance_system",
+    "job_id_rule": "job-<zero-based-csv-row-ordinal>; meaningful only with the frozen jobs.csv SHA-256 in corpus_manifest.json",
+    "duplicate_rule": "Keep all original corpus rows and retrieval ranks in evaluation provenance. In the blinded worksheet, group exact-identical UTF-8 job-description strings per query so the same description receives only one relevance judgment and cannot earn duplicate relevance credit.",
+    "independent_title_anchors": {
+      "selection_rule": "Before looking at retrieval rankings, select the earliest corpus-row example for each listed exact title. These are unlabelled review candidates: title match is only a sampling heuristic, not a relevance judgment. Include both a plausible title and an intentionally adjacent or contrasting title where listed; final relevance remains for owner review.",
+      "by_query": {
+        "Q01": {"plausible_title": "Backend Developer", "contrast_title": "Database Administrator"},
+        "Q02": {"plausible_title": "JavaScript Developer", "contrast_title": "Wordpress Developer"},
+        "Q03": {"plausible_title": "Full Stack Developer", "contrast_title": "JavaScript Developer"},
+        "Q04": {"plausible_title": "Java Developer", "contrast_title": "PHP Developer"},
+        "Q05": {"plausible_title": "Django Developer", "contrast_title": "Node js developer"},
+        "Q06": {"plausible_title": "Node js developer", "contrast_title": "Django Developer"},
+        "Q07": {"plausible_title": "DevOps Engineer", "contrast_title": "Database Administrator"},
+        "Q08": {"plausible_title": "Database Administrator", "contrast_title": "Network Administrator"},
+        "Q09": {"plausible_title": "Machine Learning", "contrast_title": "Java Developer"},
+        "Q10": {"plausible_title": "Flutter Developer", "contrast_title": "Wordpress Developer"},
+        "Q11": {"plausible_title": "Software Engineer", "contrast_title": "Network Administrator"},
+        "Q12": {"plausible_title": "Software Engineer", "contrast_title": "iOS Developer"},
+        "Q13": {"plausible_title": "DevOps Engineer", "contrast_title": "Database Administrator"},
+        "Q14": {"plausible_title": "Database Administrator", "contrast_title": "Network Administrator"},
+        "Q15": {"plausible_title": "Network Administrator", "contrast_title": "Flutter Developer"}
+      }
+    },
+    "pool_target_unique_query_description_judgments": 180,
+    "pool_target_is_soft": true,
+    "unjudged_policy": "Treat any still-unjudged retrieved item as grade 0 for conservative P@K/NDCG and report judged coverage. Pools must include the top five from every evaluated system before scoring. Judged Recall@5 uses only the complete frozen judgment pool denominator, not full-corpus relevance."
+  },
+  "recruiter": {
+    "job_file": "tests/data/phase2b/recruiter_jobs.json",
+    "candidate_file": "tests/data/phase2b/recruiter_candidates.json",
+    "complete_pairwise_judgments": true,
+    "expected_pairs": 50,
+    "systems": ["semantic_only_pairwise", "tfidf_only_pairwise", "production_combined_ats"],
+    "production_weights": {"semantic": 0.4, "required_skill_overlap": 0.3, "heuristic_quality": 0.3},
+    "preferred_skills_affect_score": false
+  },
+  "relevance": {
+    "binary_threshold": 2,
+    "grades": {"0": "Irrelevant", "1": "Weakly relevant", "2": "Relevant", "3": "Highly relevant"},
+    "ndcg_gain": "2^grade - 1",
+    "no_relevant_query_policy": "Binary relevance for P@K, Hit Rate, judged Recall, MRR, and MAP uses grade >= 2. Judged Recall, MRR, and MAP are excluded when there are no grade-2-or-3 judgments. NDCG uses graded gain 2^grade - 1, so grade 1 contributes weak relevance; NDCG is excluded only when every judged grade is 0. Report exclusions per metric.",
+    "tie_policy": "Order exact score ties by stable document ordinal for deterministic display; also record tie groups. Do not break ties using relevance labels.",
+    "map_policy": "Compute MAP only for fully judged recruiter rankings. Do not calculate MAP over the pooled, incompletely judged 2,277-job corpus."
+  },
+  "latency": {
+    "warmup_calls_per_query": 5,
+    "timed_calls_per_query": 20,
+    "percentiles": [50, 95],
+    "cold_components": ["new-process startup", "FAISS probe and index/metadata load", "model load from existing cache"],
+    "model_download_in_latency_run": false,
+    "memory_measurement": "RSS before index load, after index load, after cached model load; report reliability/measurement limitations"
+  },
+  "annotation": {
+    "workflow": "AI-assisted draft annotation followed by explicit project-owner review; not independent double annotation",
+    "blind_columns_excluded": ["system_id", "retrieval_rank", "similarity_score", "ats_score", "pool_provenance"],
+    "order_seed": 20261212,
+    "final_metrics_gate": "Reviewed judgments must be marked frozen and match their SHA-256 sidecar before metric scoring is allowed."
+  }
+}

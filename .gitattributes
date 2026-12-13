@@ -1,0 +1,9 @@
+# These frozen evaluation inputs are verified by byte-level SHA-256 digests.
+# Keep their reviewed bytes identical in every checkout platform.
+tests/data/skill_extraction_benchmark_proposal.json -text whitespace=cr-at-eol
+tests/data/skill_extraction_benchmark_review.csv -text whitespace=cr-at-eol
+tests/data/skill_extraction_benchmark_review_final.csv -text whitespace=cr-at-eol
+tests/data/phase2b/*.csv -text whitespace=cr-at-eol
+tests/data/phase2b/*.json -text whitespace=cr-at-eol
+evaluation_results/phase2b/*.json -text whitespace=cr-at-eol
+datasets/jobs.csv -text -diff whitespace=cr-at-eol
