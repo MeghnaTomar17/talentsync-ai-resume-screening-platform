@@ -57,14 +57,14 @@ The AI features are optional. Resume Coach and Career Roadmap run only after a c
 | **Candidate** | Private PDF uploads and versions; extraction-quality feedback; saved, immutable analyses; skill evidence and gaps; explainable ATS components; sample-job matches; analysis comparison and history; profile and account-data controls. |
 | **Recruiter** | Job creation and lifecycle; editable rule-based job requirement suggestions; bounded batch resume screening; per-file status and retry; explainable ranking and re-scoring; candidate comparison; job analytics; formula-safe CSV export. |
 | **Career intelligence** | Consent-gated Gemini Resume Coach and Career Roadmap; schema-constrained JSON; server-side Pydantic validation; saved generations; persisted recommendation, milestone, and checklist progress. |
-| **Reliability and privacy** | Role and owner checks; Argon2id password hashing; opaque cookie sessions; CSRF header and explicit CORS checks; bounded PDF/OCR processing; structured errors; health and readiness endpoints; database migrations; automated backend and frontend tests. |
+| **Reliability and privacy** | Role and owner checks; Argon2id password hashing; opaque cookie sessions; optional Google OIDC authorization-code sign-in with state, nonce, and S256 PKCE; CSRF header and explicit CORS checks; bounded PDF/OCR processing; structured errors; health and readiness endpoints; database migrations; automated backend and frontend tests. |
 
 ## Engineering achievements at a glance
 
 | Area | Verified result | Evidence and scope |
 |---|---:|---|
-| API surface | **53 business operations; 56 active operations total** | Generated OpenAPI operation count; total includes `/`, `/health`, `/ready` and excludes five compatibility routes. See [API reference](docs/API.md). |
-| Persistent model | **12 tables · 4 Alembic migrations** | SQLAlchemy model metadata and migrations `0001`–`0004`. See [database design](docs/DATABASE.md). |
+| API surface | **58 business operations; 61 active operations total** | Generated OpenAPI operation count; total includes `/`, `/health`, `/ready` and excludes five compatibility routes. See [API reference](docs/API.md). |
+| Persistent model | **14 tables · 5 Alembic migrations** | SQLAlchemy model metadata and migrations `0001`–`0005`. See [database design](docs/DATABASE.md). |
 | Skill vocabulary | **243 canonical skills · 316 normalization mappings** | Current controlled vocabulary; mappings include canonical spellings and aliases. See [NLP architecture](docs/ARCHITECTURE.md#skill-extraction-and-normalization). |
 | Job retrieval corpus | **2,277 jobs · 384-dimensional embeddings** | Shipped sample corpus and aligned exact FAISS index. Jobs are sample records, not live vacancies. |
 | Skill benchmark | **94.53% held-out micro F1** | 80 of 100 owner-reviewed synthetic, taxonomy-aware examples; not real-applicant accuracy. |

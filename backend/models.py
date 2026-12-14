@@ -5,7 +5,7 @@ Request and response models for all API endpoints.
 """
 
 from datetime import datetime
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Literal, Optional
 from pydantic import BaseModel, Field
 
 from backend.core.config import settings
@@ -302,13 +302,37 @@ class RegisterRequest(BaseModel):
         return value
 
 
+class GoogleOnboardingRequest(BaseModel):
+    role: Literal["candidate", "recruiter"]
+    display_name: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    organization: Optional[str] = Field(default=None, max_length=200)
+
+    @field_validator("display_name")
+    @classmethod
+    def strip_name(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return value
+        value = value.strip()
+        if len(value) < 2:
+            raise ValueError("Enter your name")
+        return value
+
+
+class GoogleLinkRequest(BaseModel):
+    current_password: str = Field(..., max_length=128)
+
+
+class GoogleAuthStatus(BaseModel):
+    enabled: bool
+
+
 class LoginRequest(BaseModel):
     email: str = Field(..., max_length=320)
     password: str = Field(..., max_length=128)
 
 
 class AccountDeleteRequest(BaseModel):
-    password: str = Field(..., max_length=128, description="Current password, to confirm deletion")
+    password: Optional[str] = Field(default=None, max_length=128, description="Current password for password accounts")
 
 
 class UserOut(BaseModel):
@@ -318,6 +342,8 @@ class UserOut(BaseModel):
     role: str
     organization: Optional[str] = None
     target_role: Optional[str] = None
+    has_password: bool = True
+    google_linked: bool = False
     created_at: datetime
 
 

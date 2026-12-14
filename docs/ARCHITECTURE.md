@@ -228,9 +228,10 @@ erDiagram
     USERS ||--o{ SCREENING_CANDIDATES : owns
     USERS ||--o{ SAVED_AI_ARTIFACTS : owns
     ANALYSES ||--o{ SAVED_AI_ARTIFACTS : source
+    USERS ||--o| GOOGLE_IDENTITIES : links
 ```
 
-There are 12 application tables across four migrations (`0001`–`0004`). Ownership columns and cascade rules support per-account isolation/deletion. Analysis and parsed screening results retain scoring, extractor, vocabulary and retrieval provenance; AI generations retain structured payloads and progress. See [database details](DATABASE.md) for columns, retention and deletion semantics.
+There are 14 application tables across five migrations (`0001`–`0005`). `google_oauth_pending` is short-lived first-registration state keyed by a hashed one-time token; it is intentionally not linked to a user until role selection completes. Ownership columns and cascade rules support per-account isolation/deletion. Analysis and parsed screening results retain scoring, extractor, vocabulary and retrieval provenance; AI generations retain structured payloads and progress. See [database details](DATABASE.md) for columns, retention and deletion semantics.
 
 ## Authentication and authorization flow
 
@@ -254,6 +255,44 @@ sequenceDiagram
         API-->>Browser: 401, 403, or non-enumerating 404
     end
 ```
+
+## Google OpenID Connect flow (optional)
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Browser
+    participant API as FastAPI
+    participant Google
+    participant DB as PostgreSQL
+    User->>Browser: Select Continue with Google
+    Browser->>API: GET /auth/google/start
+    API->>API: Authlib creates state, nonce, S256 PKCE
+    API-->>Browser: 302 with short-lived signed HttpOnly state cookie
+    Browser->>Google: HTTPS authorization-code request (openid email profile)
+    Google-->>Browser: Redirect with code and state
+    Browser->>API: GET /auth/google/callback
+    API->>API: Validate state; exchange code server-side; verify signature, iss, aud, exp, nonce
+    API->>API: Require email_verified and stable sub
+    API->>DB: Resolve existing Google subject
+    alt Returning identity
+        DB-->>API: Existing account and role
+        API->>DB: Create ordinary hashed-token TalentSync session
+        API-->>Browser: Redirect to frontend callback
+    else New identity and email is unused
+        API->>DB: Save short-lived pending identity and token hash
+        API-->>Browser: Set HttpOnly one-time onboarding cookie
+        User->>Browser: Select Candidate or Recruiter
+        Browser->>API: POST /auth/google/complete + CSRF header
+        API->>DB: Create account with null password hash and unique subject mapping
+        API->>DB: Create ordinary TalentSync session
+        API-->>Browser: User record (never provider tokens)
+    else Email belongs to a password account
+        API-->>Browser: Return safe error; require password sign-in and explicit link action
+    end
+```
+
+The provider tokens are held only during callback processing and are not retained. Authlib handles the OAuth state, PKCE verifier, OIDC nonce, ID-token signature and standard claim checks. TalentSync additionally requires Google `email_verified=true`, maps by stable `sub`, rejects email-only linking, and checks the fixed frontend redirect origin. Explicit linking begins only from an authenticated password account after current-password verification; the callback must return to that account's same active session. Google-only account deletion requires a newly created Google session (five-minute window); those accounts have no fabricated password hash.
 
 The server—not hidden frontend controls—enforces candidate/recruiter roles and object ownership. Other users' object IDs are returned as 404 to reduce ID probing. CSRF uses a required custom header plus explicit credentialed CORS origins and SameSite cookies. In-process rate limits are not shared between workers, so the configured deployment uses one Uvicorn worker. Request logs use request IDs and omit resume content, tokens, prompts and provider responses.
 

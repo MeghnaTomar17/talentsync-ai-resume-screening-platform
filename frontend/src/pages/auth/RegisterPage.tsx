@@ -7,6 +7,7 @@ import { PasswordInput } from '@/components/ui/PasswordInput';
 import { useAuth } from '@/hooks/useAuth';
 import { register } from '@/services/authService';
 import type { Role } from '@/types/api';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 
 type Errors = Record<string, string>;
 
@@ -83,6 +84,7 @@ export function RegisterPage() {
       </label>
       {errors.form && <p className="field-error" role="alert">{errors.form}</p>}
       <Button disabled={pending} type="submit">{pending ? 'Creating account…' : 'Create account'}</Button>
+      <GoogleSignInButton />
       <p className="auth-switch">
         Already have an account? <Link to="/auth/login">Sign in</Link>
       </p>

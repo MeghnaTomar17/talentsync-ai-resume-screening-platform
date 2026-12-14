@@ -29,8 +29,8 @@ This page is a reusable, evidence-bounded presentation brief. The [root README](
 
 | Measure | Result | Qualification |
 |---|---:|---|
-| Active HTTP operations | 53 business; 56 including `/`, `/health`, `/ready` | Generated OpenAPI count; five compatibility paths excluded |
-| Persistent data | 12 application tables; 4 migrations | SQLAlchemy metadata and migrations `0001`–`0004` |
+| Active HTTP operations | 58 business; 61 including `/`, `/health`, `/ready` | Generated OpenAPI count after Google OIDC routes; five compatibility paths excluded |
+| Persistent data | 14 application tables; 5 migrations | SQLAlchemy metadata and migrations `0001`–`0005` |
 | Skill vocabulary | 243 canonical entries; 316 normalization mappings | Current code vocabulary |
 | Job corpus/index | 2,277 sample jobs; 384-dimension embeddings | Not live vacancies; rights/provenance need resolution |
 | Extraction benchmark | Held-out micro F1 94.53%; 65/80 exact-set matches | Synthetic, owner-reviewed, taxonomy-aware, visible benchmark; not real-world accuracy |

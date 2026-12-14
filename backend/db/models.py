@@ -35,7 +35,8 @@ class User(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)  # stored normalised (lower-case)
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    # Null only for accounts created with a verified external identity.
+    password_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     role: Mapped[str] = mapped_column(String(20), nullable=False)
     display_name: Mapped[str] = mapped_column(String(120), nullable=False)
     organization: Mapped[Optional[str]] = mapped_column(String(200))  # recruiters (optional)
@@ -44,6 +45,9 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
     last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    google_identity: Mapped[Optional["GoogleIdentity"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", uselist=False,
+    )
 
 
 class UserSession(Base):
@@ -56,6 +60,34 @@ class UserSession(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    auth_method: Mapped[str] = mapped_column(String(20), nullable=False, default="password")
+
+
+class GoogleIdentity(Base):
+    """Google OIDC identity linked explicitly to one TalentSync account."""
+    __tablename__ = "google_identities"
+    __table_args__ = (
+        UniqueConstraint("subject", name="uq_google_identities_subject"),
+        UniqueConstraint("user_id", name="uq_google_identities_user"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    subject: Mapped[str] = mapped_column(String(255), nullable=False)
+    linked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    user: Mapped[User] = relationship(back_populates="google_identity")
+
+
+class GoogleOAuthPending(Base):
+    """Short-lived, one-time onboarding state; tokens are stored hashed."""
+    __tablename__ = "google_oauth_pending"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    subject: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)
+    display_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
 class Resume(Base):

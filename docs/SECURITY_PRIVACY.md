@@ -12,6 +12,16 @@ Implementation controls in this guide are based on the current source tree. The 
 - Sessions: a random 256-bit token in an **HttpOnly, SameSite=Lax** cookie (`ts_session`); `Secure` when `SESSION_COOKIE_SECURE=true` (required in production over HTTPS). Only the SHA-256 of the token is stored. Sessions expire after `SESSION_TTL_HOURS` (default 12) and are revoked on sign-out; "Sign out everywhere" revokes all of a user's sessions. Tokens are never placed in `localStorage`.
 - Password reset: **not implemented** (no email service). The page says so.
 
+### Optional Google OIDC
+
+- Disabled unless `GOOGLE_OAUTH_ENABLED=true` and all client/callback/state-signing configuration is present; without credentials the existing password flow remains available.
+- Uses Authlib's server-side authorization-code flow with transaction state, OIDC nonce, and S256 PKCE. The callback uses the configured exact redirect URI, code exchange occurs on the API, and the ID token is checked for signature, issuer, audience, expiry (zero leeway), and nonce. The handler also requires a non-empty stable `sub`, a normalized email, and `email_verified is true`.
+- Requests only `openid email profile`. Provider access and refresh tokens are not persisted or returned to the browser. A short-lived signed HttpOnly cookie holds OAuth transaction state; a separate one-time HttpOnly onboarding cookie contains a random token whose hash is stored in the database for five minutes.
+- New Google accounts are created only after role selection. A matching email never silently links an identity. Linking requires an active TalentSync session and current-password verification; the callback must return to the same unrevoked session, and a Google email owned by another account is rejected.
+- Provider identity is keyed by Google's stable subject, not email. Database constraints prevent a subject from being mapped to two users or multiple Google identities from mapping to one user.
+- Passwordless accounts use a null password hash, never a fabricated password. Account deletion requires a Google-authenticated session created within five minutes. Migration downgrade refuses while passwordless accounts remain.
+- OAuth redirect destinations are fixed to `GOOGLE_FRONTEND_URL`; production settings restrict that URL and callback to the TalentSync production origins and require the frontend origin in `CORS_ORIGINS`.
+
 ## Authorization
 
 - Enforced on the server (FastAPI dependencies in `backend/auth.py`); the React route guards are only for navigation.
@@ -30,7 +40,7 @@ Implementation controls in this guide are based on the current source tree. The 
 
 ## Production configuration
 
-`APP_ENV=production` makes the API refuse to start unless `SESSION_COOKIE_SECURE=true`, every CORS origin is `https://`, and `DATABASE_URL` is PostgreSQL without a placeholder/default password; `/docs`, `/redoc` and `/openapi.json` are not served.
+`APP_ENV=production` makes the API refuse to start unless `SESSION_COOKIE_SECURE=true`, every CORS origin is `https://`, and `DATABASE_URL` is PostgreSQL without a placeholder/default password; `/docs`, `/redoc` and `/openapi.json` are not served. If Google OAuth is enabled, client ID/secret, exact HTTPS callback, production frontend origin, and a random state-cookie signing secret of at least 32 characters are also required.
 
 ## Uploads and files
 

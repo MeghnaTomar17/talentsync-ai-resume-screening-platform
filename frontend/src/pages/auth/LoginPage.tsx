@@ -7,6 +7,7 @@ import { PasswordInput } from '@/components/ui/PasswordInput';
 import { useAuth } from '@/hooks/useAuth';
 import { login } from '@/services/authService';
 import { safeNext } from '@/utils/redirect';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 
 export function LoginPage() {
   const [params] = useSearchParams();
@@ -53,6 +54,7 @@ export function LoginPage() {
       </label>
       {error && <p className="field-error" role="alert">{error}</p>}
       <Button disabled={pending} type="submit">{pending ? 'Signing in…' : 'Sign in'}</Button>
+      <GoogleSignInButton />
       <div className="auth-links">
         <Link to="/auth/forgot-password">Forgot password?</Link>
         <Link to="/auth/register">Create account</Link>

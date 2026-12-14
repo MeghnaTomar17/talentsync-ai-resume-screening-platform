@@ -1,5 +1,5 @@
-import { ApiError, apiClient, unwrapResponse } from '@/api/client';
-import type { ProfileUpdate, RegisterRequest, User } from '@/types/api';
+import { API_BASE_URL, ApiError, apiClient, unwrapResponse } from '@/api/client';
+import type { ProfileUpdate, RegisterRequest, Role, User } from '@/types/api';
 import { saveBlob } from '@/utils/download';
 
 /** The signed-in user, or null when there is no valid session. */
@@ -40,6 +40,28 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
   return unwrapResponse<null>(
     apiClient.post('/auth/password', { current_password: currentPassword, new_password: newPassword })
   );
+}
+
+export async function googleAuthEnabled(): Promise<boolean> {
+  const result = await unwrapResponse<{ enabled: boolean }>(apiClient.get('/auth/google/status'));
+  return result.enabled;
+}
+
+export function beginGoogleSignIn(): void {
+  window.location.assign(`${API_BASE_URL.replace(/\/$/, '')}/auth/google/start`);
+}
+
+export function completeGoogleOnboarding(payload: {
+  role: Role; display_name?: string; organization?: string;
+}): Promise<User> {
+  return unwrapResponse<User>(apiClient.post('/auth/google/complete', payload));
+}
+
+export async function beginGoogleLink(currentPassword: string): Promise<void> {
+  const result = await unwrapResponse<{ authorization_url: string }>(
+    apiClient.post('/auth/google/link/start', { current_password: currentPassword })
+  );
+  window.location.assign(result.authorization_url);
 }
 
 /** Download a JSON copy of the account's data. */

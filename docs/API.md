@@ -2,7 +2,7 @@
 
 Base URL (local): `http://localhost:8000`. Interactive schema: `/docs` (OpenAPI, generated from the code; not served when `APP_ENV=production`).
 
-At the documented deployment commit, the generated OpenAPI schema contains **61 distinct method/path operations**: **56 active operations** after excluding five retained compatibility routes, of which **53 are business operations** and three are `/`, `/health`, and `/ready`. This count deduplicates by HTTP method and path. Compatibility routes are listed below for integration context and are not counted as current product operations. Recompute the count from `backend.main:app` when routes change.
+At the current source revision, the generated OpenAPI schema contains **66 distinct method/path operations**: **61 active operations** after excluding five retained compatibility routes, of which **58 are business operations** and three are `/`, `/health`, and `/ready`. This count deduplicates by HTTP method and path. Compatibility routes are listed below for integration context and are not counted as current product operations. Recompute the count from `backend.main:app` when routes change.
 
 ## Conventions
 
@@ -11,7 +11,7 @@ At the documented deployment commit, the generated OpenAPI schema contains **61 
 - Failures carry a stable `error_code` (below) and a plain-language `message`; no tracebacks.
 - Authentication: HttpOnly session cookie set by `/auth/register` or `/auth/login`. Browsers send it automatically (`withCredentials`).
 - POST/PUT/PATCH/DELETE must send `X-Requested-With: XMLHttpRequest` (else 403 `csrf_header_missing`).
-- Another user's resource → 404. Wrong role → 403 `wrong_role`. Not signed in → 401 `not_authenticated` (`session_expired`, `session_revoked`, `account_inactive`). Every route except those under *Operations*, `/auth/register`, `/auth/login` and `/auth/logout` requires sign-in (checked for all routes by `tests/test_hardening.py`).
+- Another user's resource → 404. Wrong role → 403 `wrong_role`. Not signed in → 401 `not_authenticated` (`session_expired`, `session_revoked`, `account_inactive`). Every route except those under *Operations*, password register/login/logout, and the Google status/start/callback/onboarding-completion routes is protected; `/auth/google/link/start` requires an authenticated password account and current-password proof. The route sweep is checked by `tests/test_hardening.py`.
 - Request size: JSON bodies over `MAX_JSON_BODY_BYTES` (1 MB) and multipart bodies over one full batch → 413 `request_too_large` before parsing. Resume text fields are limited to `MAX_RESUME_TEXT_CHARS` (100,000), job descriptions to 20,000 characters (422 `validation_error`).
 - Every response has `X-Request-ID` (also in the request log line) and security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`, `Content-Security-Policy`; `Strict-Transport-Security` when `SESSION_COOKIE_SECURE=true`).
 
@@ -30,9 +30,16 @@ At the documented deployment commit, the generated OpenAPI schema contains **61 
 | POST | `/auth/register` | `email, password (10–128), display_name, role (candidate\|recruiter), organization?` | 201 + session cookie. 409 `email_taken`, 400 `weak_password`, 422 validation |
 | POST | `/auth/login` | `email, password` | 401 `invalid_credentials` (same for unknown email); 429 `rate_limited` (10/min per address, 20 per 15 min per account) |
 | POST | `/auth/logout` | — | Revokes the current session |
+| GET | `/auth/google/status` | — | Indicates whether Google sign-in is fully configured; false by default |
+| GET | `/auth/google/start` | — | Starts server-side OIDC authorization-code flow with state, nonce, S256 PKCE |
+| GET | `/auth/google/callback` | Google authorization response | Exact callback URL; exchanges code server-side and validates ID-token claims |
+| POST | `/auth/google/complete` | `role, display_name?, organization?` | Completes first-time Google account creation using a short-lived HttpOnly onboarding cookie |
+| POST | `/auth/google/link/start` | `current_password` | Requires an authenticated password account and current-password proof; responds with the Google authorization URL |
 | POST | `/auth/logout_all` | — | Revokes all sessions of the user |
 | GET | `/auth/me` | — | Current user |
-| DELETE | `/auth/me` | `password` | Deletes account and all data |
+| DELETE | `/auth/me` | `password?` | Password accounts require the current password; passwordless Google accounts require a Google-authenticated session created within the last five minutes |
+
+Google sign-in creates a new account only after the user selects a role. Existing accounts are never linked by email match alone. Google access/refresh tokens are discarded after callback processing. OAuth is disabled unless the feature flag, client credentials, callback, and session-signing secret are configured. See [Google OAuth deployment runbook](DEPLOYMENT.md#google-oauth-rollout-runbook).
 
 ## Candidate: resumes (role candidate)
 
