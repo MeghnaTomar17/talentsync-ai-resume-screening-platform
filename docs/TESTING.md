@@ -12,7 +12,7 @@ python -m pytest tests -q -rs --basetemp=./.pytest_tmp
 
 - Uses a temporary SQLite database built **from the Alembic migrations**, a temporary storage folder and temporary logs (`tests/conftest.py`). Every test starts with empty tables.
 - PostgreSQL run: set `TEST_DATABASE_URL` to an empty, dedicated database (all its data is deleted), e.g. `postgresql+psycopg://talentsync:PASSWORD@localhost:5432/talentsync_test`.
-- Gemini is always mocked through the `fake_gemini` fixture (`tests/conftest.py`); no network calls to Google are made by the suite. The two tests in `tests/manual` are skipped unless explicitly enabled.
+- Gemini is always mocked through the `fake_gemini` fixture (`tests/conftest.py`); no network calls to Google are made by the suite. Four opt-in live test cases across the two modules in `tests/manual` are skipped unless explicitly enabled.
 - `test_api.py::test_integration_real_faiss_retrieval` uses the real FAISS index and downloads the embedding model on first run (needs internet once).
 
 | File | Covers |
@@ -71,3 +71,11 @@ cd frontend; npm audit
 ## Recorded results
 
 The latest verified results are recorded in `docs/ENGINEERING_LOG.md`. Historical entries list the command, environment, and pass/skip counts for their dated run; they are not a promise that an unrun environment currently passes.
+
+### Verified baselines and deployment-branch workflow
+
+The strongest retained **exact-count and coverage baseline** is Linux CI run [48962789130](https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/runs/48962789130): backend 272 passed / 4 skipped / 0 failed / 0 errored (276 collected), line coverage 90.51%, branch coverage 76.67% in the preceding unchanged-backend coverage run; frontend 44 passed / 0 failed / 0 skipped, 46.94% line and 43.22% branch coverage. The four skips were explicitly opt-in real Gemini checks. This is a historical result, not a claim about the later deployment commit.
+
+On 2026-12-14, deployment-branch standard CI [run 49123547697](https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/runs/49123547697) completed successfully in 4m46s, and browser E2E/accessibility [run 49123547698](https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/runs/49123547698) completed successfully in 4m51s. Their backend/frontend/browser report artifacts were present on the GitHub run pages. Exact counts and refreshed coverage values were not available in the local checkout or unauthenticated artifact view during the documentation update, so they are intentionally not inferred from the earlier run. The final workflow status is verified; those exact report figures remain to be copied from the artifacts while they are retained.
+
+The owner separately ran all four live Gemini integration checks with synthetic content: 4 passed, 0 failed, 141.16 seconds, with five non-blocking SWIG deprecation warnings. This is a manual live-provider result; it is not part of normal CI and the provider was not invoked by this documentation work.

@@ -2,6 +2,8 @@
 
 > **Repository context:** This guide describes the retrieval implementation used by the backend, including the configured TF-IDF fallback. The React + FastAPI application is canonical; any Streamlit examples refer to the legacy local demo.
 
+> **Current product path:** candidate analysis calls `backend.services.retrieval_service.RetrievalService`, which returns up to the configured five sample-job recommendations by default and records whether FAISS or TF-IDF ran. The index is the 2,277-job, 384-dimensional sample corpus. Do not treat the old Streamlit call below as the authenticated product integration. See [retrieval flow and benchmark limitations](../docs/ARCHITECTURE.md#semantic-retrieval-and-ats-scoring).
+
 ## Overview
 
 This module provides exact vector-based semantic retrieval using FAISS (Facebook AI Similarity Search). The shipped evaluation index contains 2,277 normalized job-description vectors. The index is exact; it does not use approximate nearest-neighbor search.
@@ -50,17 +52,17 @@ This will:
 3. Generate embeddings using Sentence Transformers
 4. Build and save FAISS index to `faiss_index/`
 
-### Integration in Streamlit App
+### Legacy Streamlit example (not the current product path)
 
 The Streamlit app (`app/streamlit_app.py`) now uses FAISS retrieval:
 
 ```python
 from retrieval.faiss_retriever import retrieve_top_jobs
 
-# Retrieve top jobs using FAISS
+# Low-level helper example; the React product calls RetrievalService instead.
 top_jobs = retrieve_top_jobs(
     cleaned_resume,
-    k=1000  # Number of jobs to retrieve
+    k=5
 )
 ```
 

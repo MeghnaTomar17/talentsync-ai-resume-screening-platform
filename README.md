@@ -32,7 +32,13 @@
   <img alt="Pytest" src="https://img.shields.io/badge/Tests-pytest%20%7C%20Vitest-6B4FBB" />
 </p>
 
-<p align="center"><em>CI badges report the latest workflow status on <code>main</code>. No hosted demo or verified public deployment is available.</em></p>
+<p align="center">
+  <a href="https://talentsync.meghnatomar.live"><strong>Open TalentSync</strong></a> ·
+  <a href="https://api.talentsync.meghnatomar.live/health">API health</a> ·
+  <a href="docs/README.md">Technical documentation</a> ·
+  <a href="https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform">Source repository</a>
+</p>
+<p align="center"><em>Deployed and manually smoke-tested on 2026-12-14. Availability is owner-controlled; this does not claim unrestricted public launch clearance.</em></p>
 
 ---
 
@@ -52,6 +58,22 @@ The AI features are optional. Resume Coach and Career Roadmap run only after a c
 | **Recruiter** | Job creation and lifecycle; editable rule-based job requirement suggestions; bounded batch resume screening; per-file status and retry; explainable ranking and re-scoring; candidate comparison; job analytics; formula-safe CSV export. |
 | **Career intelligence** | Consent-gated Gemini Resume Coach and Career Roadmap; schema-constrained JSON; server-side Pydantic validation; saved generations; persisted recommendation, milestone, and checklist progress. |
 | **Reliability and privacy** | Role and owner checks; Argon2id password hashing; opaque cookie sessions; CSRF header and explicit CORS checks; bounded PDF/OCR processing; structured errors; health and readiness endpoints; database migrations; automated backend and frontend tests. |
+
+## Engineering achievements at a glance
+
+| Area | Verified result | Evidence and scope |
+|---|---:|---|
+| API surface | **53 business operations; 56 active operations total** | Generated OpenAPI operation count; total includes `/`, `/health`, `/ready` and excludes five compatibility routes. See [API reference](docs/API.md). |
+| Persistent model | **12 tables · 4 Alembic migrations** | SQLAlchemy model metadata and migrations `0001`–`0004`. See [database design](docs/DATABASE.md). |
+| Skill vocabulary | **243 canonical skills · 316 normalization mappings** | Current controlled vocabulary; mappings include canonical spellings and aliases. See [NLP architecture](docs/ARCHITECTURE.md#skill-extraction-and-normalization). |
+| Job retrieval corpus | **2,277 jobs · 384-dimensional embeddings** | Shipped sample corpus and aligned exact FAISS index. Jobs are sample records, not live vacancies. |
+| Skill benchmark | **94.53% held-out micro F1** | 80 of 100 owner-reviewed synthetic, taxonomy-aware examples; not real-applicant accuracy. |
+| Retrieval benchmark | **62.67% Precision@5 with FAISS** | 15 synthetic profiles and 248 owner-reviewed relevance judgments; production TF-IDF baseline was 46.67%. |
+| Warm retrieval timing | **32.997 ms P95** | Controlled local retrieval-only benchmark; not full API or cloud latency. |
+| Validation | **272 backend + 44 frontend tests passed** | Verified historical Linux CI baseline; four opt-in Gemini cases skipped. Latest deployment-branch CI also passed, but its exact counts are not available in the retained local report. |
+| Browser and accessibility | **46 journey checkpoints; 68 checks; zero axe violations** | Historical Linux browser baseline across 28 page views; not manual screen-reader certification. |
+
+Read [the evaluation reports](docs/README.md#evaluation-and-quality) for methodology, known limitations, and reproducibility details. Automated test pass rates are not model-quality metrics.
 
 ### How a candidate analysis works
 
@@ -135,11 +157,12 @@ The React application in `frontend/` is the canonical product interface. `app/st
 | Resume/NLP | pdfplumber, PyMuPDF, pypdf, optional EasyOCR, NLTK, project skill vocabulary | Bounded extraction, text normalization, and evidence-bearing skill details |
 | Matching | Sentence Transformers, FAISS, scikit-learn TF-IDF | Semantic similarity and a labelled retrieval fallback |
 | Optional generation | Google Gemini through `google-genai` | Consent-gated feedback and learning-roadmap generation |
+| Deployment | Docker Compose, Caddy, Vercel, Azure VM, Neon PostgreSQL | Owner-reported deployed topology; see [deployment record](docs/DEPLOYMENT.md) |
 | Quality | pytest, Vitest, Testing Library, Oxlint, TypeScript | Backend, frontend, and static quality checks |
 
 ## Get started
 
-This is a local development setup. It requires a PostgreSQL database and does not ship Docker or a deployment definition.
+The steps below are for local development. Production deployment uses the repository's Docker Compose/Caddy configuration and the owner-reported Vercel/Azure/Neon topology documented in [Deployment](docs/DEPLOYMENT.md).
 
 ### Prerequisites
 
@@ -226,7 +249,7 @@ Open `http://localhost:5173`. The frontend API base defaults to `http://localhos
 4. Reopen saved generations and update recommendation or checklist progress.
 5. Register as a recruiter in a separate session, create a job, screen candidate PDFs, compare results, and inspect export/analytics.
 
-The [workflow testing handbook](docs/WORKFLOW_TESTING_HANDBOOK.md) contains the detailed manual walkthrough. No public demo is currently deployed.
+The [workflow testing handbook](docs/WORKFLOW_TESTING_HANDBOOK.md) contains the detailed manual walkthrough. For the owner-reported deployed environment and its manual acceptance results, see [deployment and smoke-test record](docs/DEPLOYMENT.md#deployed-environment-owner-reported).
 
 ## API at a glance
 
@@ -284,11 +307,11 @@ Reproduce the frozen evaluation from the repository root with the existing virtu
 
 The frozen synthetic benchmark uses 15 hand-authored candidate profiles, 198 owner-approved pooled recommendation judgments, and a complete five-job × ten-candidate recruiter matrix (50 judgments). Labels were AI-assisted and owner-reviewed; there was no independent second reviewer. The judgments are now visible and must not be treated as a fresh blind set after tuning.
 
-| Recommendation ranker | P@5 | NDCG@5 |
-|---|---:|---:|
-| Production TF-IDF fallback | 46.67% | 53.57% |
-| Sentence Transformer + FAISS | 62.67% | 62.08% |
-| Shared-clean-input TF-IDF | 58.67% | 62.64% |
+| Recommendation ranker | P@5 | MRR@5 | NDCG@5 |
+|---|---:|---:|---:|
+| Production TF-IDF fallback | 46.67% | 59.33% | 53.57% |
+| Sentence Transformer + FAISS | 62.67% | 78.33% | 62.08% |
+| Shared-clean-input TF-IDF | 58.67% | — | 62.64% |
 
 FAISS improved P@5 by 16.00 percentage points (34.29% relative) over the production TF-IDF baseline, but shared-clean-input TF-IDF was 0.56 points higher on NDCG@5. FAISS HitRate@5 was 93.33%; Judged Recall@5 was 46.65% over the reviewed pool, **not** all 2,277 indexed jobs. The recruiter combined ATS ranker had P@1 100%, NDCG@5 97.19%, and MAP 95.83%; semantic-only ranked higher on NDCG@5 (97.44%) and MAP (98.67%). Each synthetic recruiter job has a particularly strong specialist candidate, and only five jobs were evaluated.
 
@@ -308,11 +331,19 @@ The recommendation bootstrap intervals are degenerate because 15 profiles occupy
 - A removed resume file may remain in older Git history; ordinary file removal does not erase history. History rewriting requires a separate owner decision.
 - There is no `LICENSE` file. No reuse or redistribution permission should be assumed until the project owner selects a license.
 
-These are implemented controls and known limitations, not a security certification or compliance claim. Review [Security and privacy](docs/SECURITY_PRIVACY.md), [Threat model](docs/THREAT_MODEL.md), and [Deployment guidance](docs/DEPLOYMENT.md) before deployment.
+These are implemented controls and known limitations, not a security certification or compliance claim. Review [Security and privacy](docs/SECURITY_PRIVACY.md), [Threat model](docs/THREAT_MODEL.md), and [deployment operations](docs/DEPLOYMENT.md).
 
 ## Deployment status
 
-No hosted application environment or public demo is configured in this repository. GitHub Actions provides automated CI and browser validation; it is not a deployed application environment. [Deployment guidance](docs/DEPLOYMENT.md) describes production requirements and an example topology; it is not evidence of a verified deployment.
+TalentSync was deployed and manually smoke-tested on **2026-12-14**. The owner-reported URLs are [talentsync.meghnatomar.live](https://talentsync.meghnatomar.live) and [api.talentsync.meghnatomar.live](https://api.talentsync.meghnatomar.live/health). The owner observed eight candidate/recruiter workflows, persistence across an API-container restart, a synthetic OCR path, and a live Gemini request. These observations are not load testing, a service-level guarantee, or proof of unrestricted public-launch approval. Resume/job dataset provenance and public-use rights remain unresolved; consult the [deployment record and release limitations](docs/DEPLOYMENT.md#deployed-environment-owner-reported).
+
+### Measured evaluation, not marketing claims
+
+- **Skill extraction:** 94.53% held-out micro F1 and 65/80 exact matches on synthetic, owner-reviewed, taxonomy-aware examples. The results are visible and no longer constitute a blind holdout; no independent second annotator or real-world applicant sample was used.
+- **Semantic retrieval:** FAISS Precision@5 was 62.67% versus 46.67% for the production TF-IDF fallback, a 16 percentage-point absolute and 34.29% relative increase on the reviewed synthetic pool. Shared-clean-input TF-IDF reached 58.67% Precision@5 and 62.64% NDCG@5, slightly above FAISS's 62.08% NDCG@5.
+- **Retrieval timing:** FAISS warm P95 was 32.997 ms versus 796.127 ms for the production TF-IDF implementation in a 300-call-per-system local benchmark (95.86% lower, approximately 24.13×). This excludes API, network, cloud, cold-start, and concurrency costs.
+
+See [Phase 2A methodology and results](evaluation_results/phase2a/skill_extraction_benchmark.md), [Phase 2B full report](evaluation_results/phase2b/PHASE2B_FULL_RESULTS.md), and the [technical architecture](docs/ARCHITECTURE.md). The historical engineering log records the environment and verification run for each result.
 
 ## Repository map
 
@@ -343,6 +374,7 @@ Start at the [documentation index](docs/README.md). Useful paths:
 - [Windows local setup](docs/LOCAL_SETUP.md) · [Configuration reference](docs/CONFIGURATION.md) · [Database](docs/DATABASE.md)
 - [API reference](docs/API.md) · [Testing](docs/TESTING.md) · [Workflow testing handbook](docs/WORKFLOW_TESTING_HANDBOOK.md)
 - [Operations](docs/OPERATIONS.md) · [Security and privacy](docs/SECURITY_PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Deployment](docs/DEPLOYMENT.md)
+- [System architecture and diagrams](docs/ARCHITECTURE.md) · [Portfolio showcase brief](docs/PORTFOLIO_SHOWCASE.md)
 - [Skill extraction evaluation](docs/SKILL_EXTRACTION_EVALUATION.md) · [Engineering log](docs/ENGINEERING_LOG.md) · [Historical baseline audit](docs/BASELINE_AUDIT.md)
 - [PDF parser guide](pdf_parser/README.md) · [Preprocessing guide](preprocessing/README.md) · [Retrieval guide](retrieval/README.md) · [Backend guide](backend/README.md)
 

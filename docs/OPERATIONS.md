@@ -2,6 +2,8 @@
 
 All commands run from the repository root with the virtual environment active and `.env` configured. They use the same `DATABASE_URL` and `STORAGE_DIR` as the API.
 
+TalentSync is owner-reported as deployed on Azure/Vercel with Neon PostgreSQL; see the [deployment and manual smoke-test record](DEPLOYMENT.md). The restart persistence observation validates container restart only. It does not prove a scheduled backup, off-host retention, or disaster-recovery readiness. A deployment operator should verify a current encrypted off-host backup and conduct restore drills only against a disposable database and isolated storage directory. Never use the production database for a restore test.
+
 ## 1. Backup
 
 ```powershell

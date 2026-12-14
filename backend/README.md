@@ -1,5 +1,7 @@
 > **Note (2026-11-12):** parts of this file describe the API before authentication and persistence were added. The current reference is [`docs/API.md`](../docs/API.md) and the generated schema at `/docs`.
 
+> The current product architecture and owner-reported deployment are documented in [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) and [`docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md). The historical route examples and pre-React integration notes below are learning context, not the current API contract.
+
 # TalentSync Backend API
 
 Production-ready FastAPI backend for the TalentSync AI resume screening platform.

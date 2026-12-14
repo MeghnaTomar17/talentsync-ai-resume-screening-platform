@@ -2,6 +2,8 @@
 
 > **Repository context:** This is the current backend PDF extraction module. The React + FastAPI application is the canonical product; references elsewhere in this guide to Streamlit integration are for the legacy local demo.
 
+> **Current behavior:** the service validates upload bytes/page limits, runs PyMuPDF, pdfplumber, and pypdf text extraction, then chooses the best output with heuristic quality rules. EasyOCR is invoked only when the best text-parser score is below 50 and OCR is enabled. The returned 0–100 `quality_indicator` is not a calibrated probability or accuracy score. See [resume pipeline architecture](../docs/ARCHITECTURE.md#candidate-resume-processing).
+
 ## Overview
 
 This module provides a production-ready, multi-layer PDF extraction pipeline that automatically selects the best parser for resume text extraction. It replaces the single-parser approach (pdfplumber) with a robust fallback strategy that handles various PDF types including Canva resumes, multi-column layouts, scanned documents, and image-heavy PDFs.
@@ -188,20 +190,16 @@ Added to `requirements.txt`:
 
 ## Performance Considerations
 
-### Speed
-- PyMuPDF: Fastest (milliseconds)
-- pdfplumber: Fast (tens of milliseconds)
-- pypdf: Fast (tens of milliseconds)
-- EasyOCR: Slow (seconds per page)
+No parser-specific benchmark is recorded here. Text parsing avoids OCR when its outputs pass the quality threshold; EasyOCR uses more compute and is capped by configured page and time limits. The owner observed a 7.4505-second warm OCR extraction and about 8.098-second end-to-end upload for one synthetic image-only PDF on the deployed VM; this single observation is not a parser comparison or extraction-accuracy metric.
 
 ### Memory
 - Traditional parsers: Low memory usage
 - EasyOCR: Higher memory usage (image processing)
 
 ### Recommendations
-- Enable OCR for maximum compatibility
-- Disable OCR for faster processing if you know PDFs are text-based
-- The pipeline automatically skips OCR if earlier parsers succeed
+- Enable OCR when scanned PDFs must be supported, with the configured page/time bounds
+- Disable OCR for known text PDFs when avoiding OCR work is preferred
+- The pipeline skips OCR when a text parser output meets the current threshold
 
 ## Error Handling
 

@@ -2,6 +2,8 @@
 
 The `frontend/` directory contains the canonical TalentSync product interface: a React 19 and TypeScript single-page application built with Vite. Candidate, recruiter, authentication, analysis, and career-guidance workflows use the FastAPI backend. The old Streamlit UI is outside this package and is a legacy local demo.
 
+Owner-reported deployment (2026-12-14): [TalentSync frontend](https://talentsync.meghnatomar.live), backed by [FastAPI health endpoint](https://api.talentsync.meghnatomar.live/health). Deployment details and availability limitations are documented in [`../docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md).
+
 ## Run locally
 
 Use Node.js 22 LTS and npm. From this directory:
