@@ -1,6 +1,6 @@
 # Security and Privacy
 
-Status as of Phase 7 (2026-11-29). Threats, mitigations and the security checklist: `docs/THREAT_MODEL.md`. Production settings: `docs/DEPLOYMENT.md`. Backups and retention: `docs/OPERATIONS.md`.
+Implementation controls in this guide are based on the current source tree. The owner reports a deployed environment and synthetic manual acceptance on 2026-12-14; see [deployment evidence and limitations](DEPLOYMENT.md#deployed-environment-owner-reported). This is not a penetration test, compliance review, or independent cloud configuration audit. Threats and open risks: `docs/THREAT_MODEL.md`; operations and recovery: `docs/OPERATIONS.md`.
 
 ## Authentication
 
@@ -58,7 +58,7 @@ Status as of Phase 7 (2026-11-29). Threats, mitigations and the security checkli
 - Consent is checked before any resume data is read for sending; a per-user daily limit (`AI_DAILY_LIMIT_PER_USER`, default 20) and the per-minute AI rate limit apply.
 - One client (`backend/services/gemini_client.py`): key from the backend environment only, configurable model, timeout (`GEMINI_TIMEOUT_SECONDS`), one retry for transient errors and none for quota errors, JSON output validated with Pydantic (malformed output is discarded: `ai_output_invalid`), metadata-only logs (no prompt, response or key).
 - Coach prompts forbid invented achievements/metrics and protected-trait inference; quoted evidence is checked against the resume and unverified quotes are flagged in the UI. Roadmap output has links removed and effort labelled as an estimate.
-- The backend uses the supported `google-genai` SDK through a lazy, backend-only client. Both opt-in live provider tests passed on 2026-11-29 using synthetic test inputs.
+- The backend uses the supported `google-genai` SDK through a lazy, backend-only client. The owner separately reported all four opt-in live Gemini tests passing on 2026-12-12 with synthetic content; live-provider calls are not part of normal CI.
 
 ## Recruiter data
 

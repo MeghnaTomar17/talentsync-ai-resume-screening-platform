@@ -2,6 +2,8 @@
 
 Base URL (local): `http://localhost:8000`. Interactive schema: `/docs` (OpenAPI, generated from the code; not served when `APP_ENV=production`).
 
+At the documented deployment commit, the generated OpenAPI schema contains **61 distinct method/path operations**: **56 active operations** after excluding five retained compatibility routes, of which **53 are business operations** and three are `/`, `/health`, and `/ready`. This count deduplicates by HTTP method and path. Compatibility routes are listed below for integration context and are not counted as current product operations. Recompute the count from `backend.main:app` when routes change.
+
 ## Conventions
 
 - Every response uses one envelope:

@@ -2,6 +2,18 @@
 
 Format used for historical implementation entries: Problem · Cause · Investigation · Solution · Why this solution · Files changed · Tests · Result.
 
+## 2026-12-14 — Owner-reported cloud deployment and manual acceptance
+
+The owner reports that TalentSync was deployed and manually tested on this date. The reported frontend/API domains, Azure VM, Vercel, Neon, Caddy/Let's Encrypt, Cloudflare DNS, CPU Sentence Transformers, FAISS, persistent Docker volumes, and configured `gemini-2.5-flash` are recorded in [DEPLOYMENT.md](DEPLOYMENT.md#deployed-environment-owner-reported). These are owner-provided deployment observations, not independent cloud-console verification. The reported Azure region text (“India South Central”) is preserved as supplied and needs confirmation against the canonical Azure portal region name.
+
+**Owner-observed smoke checks (not benchmarks):** authenticated analysis measured 8.413 s cold and 0.579 s warm with identical scores; a synthetic image-only PDF used EasyOCR, extracted 80 words, took 7.4505 s for warm OCR and about 8.098 s end-to-end, and surfaced partial-quality warnings; an API container restart preserved the session and resume database/file record, and original/downloaded PDF SHA-256 values matched; a live synthetic Gemini SDK response took 1.34 s. The container was observed at about 1.4 GiB RAM after OCR, with about 2.1 GiB host memory available and 8.5 GiB disk remaining. These are individual/point-in-time observations, not peak resource, latency-distribution, uptime, or capacity evidence.
+
+All eight owner-reported manual browser workflows passed: candidate registration/login; resume upload and ATS analysis; recommendations and skill gaps; Resume Coach; Career Roadmap; saved AI result after refresh; recruiter job creation and batch screening; candidate comparison and CSV export. The owner reports synthetic accounts and temporary credentials were removed. Manual acceptance checks are not automated test cases or evidence of real-user adoption.
+
+**Workflow status for deployment commit `8d33ec381b01e196b68c001fffe5acb451356993`:** [standard CI run 49123547697](https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/runs/49123547697) passed in 4m46s; [browser E2E/accessibility run 49123547698](https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/runs/49123547698) passed in 4m51s. Reports were uploaded, but exact test and refreshed coverage counts were not available in the local checkout/unauthenticated artifact view during this documentation update. Do not infer them. The last exact-count Linux baseline is [run 48962789130](https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/runs/48962789130): 272 backend passed, 4 opt-in Gemini skips, 44 frontend passed; 90.51% backend line / 76.67% branch (unchanged backend), 46.94% frontend line / 43.22% branch; NLTK, PostgreSQL backup/restore, lint and production build passed. The last exact browser baseline [run 48962789145](https://github.com/MeghnaTomar17/talentsync-ai-resume-screening-platform/actions/runs/48962789145) recorded 46 journey checkpoints and 68 checks across 28 views with zero axe violations.
+
+No live deployment was contacted, no account or database was accessed, no Gemini request was issued, and no tests or benchmark were run during this documentation update. No deployment was performed as part of the documentation work.
+
 ## 2026-12-11 — Linux CI validation baseline
 
 **Evidence retained**

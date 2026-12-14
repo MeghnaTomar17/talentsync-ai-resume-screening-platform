@@ -2,9 +2,11 @@
 
 > **Repository context:** This module is used by the FastAPI analysis pipeline. The React + FastAPI application is the canonical product; any Streamlit examples refer to the legacy local demo.
 
+> **Current product behavior:** the API uses deterministic vocabulary/rule extraction and returns evidence/version metadata. The internal pipeline has an optional Gemini extraction branch for compatibility, but `AnalysisService` rejects `enable_llm=true`; product analysis does not send a full resume to Gemini for skill extraction. The separate Career Coach and Roadmap features have consent checks and data minimization. See [system architecture](../docs/ARCHITECTURE.md#skill-extraction-and-normalization).
+
 ## Overview
 
-This module provides a production-ready, multi-method skill extraction pipeline that primarily uses regex-based pattern matching with normalization and categorization. LLM-powered extraction is available as an optional enhancement for improved accuracy when needed.
+This module provides deterministic rule extraction, normalization, categorization, and evidence metadata. Its optional low-level Gemini branch is not available through the candidate analysis endpoint and has not been established as more accurate.
 
 ## Architecture
 
@@ -45,7 +47,7 @@ This module provides a production-ready, multi-method skill extraction pipeline 
 
 ### Primary Method: Regex-Based Extraction (Default)
 
-1. **Regex Extraction** (Fast, ~10ms)
+1. **Regex/rule extraction** (deterministic; no latency claim)
    - Pattern matching for common skill formats
    - Direct keyword matching from alias list
    - Tech stack section parsing
@@ -60,7 +62,7 @@ This module provides a production-ready, multi-method skill extraction pipeline 
    - Rule-based category assignment
    - 14 predefined categories
 
-### Optional Enhancement: LLM-Based Extraction
+### Internal optional LLM branch (not enabled by product analysis)
 
 4. **LLM Extraction** (Intelligent, ~2-5s) - Optional
    - Context-aware skill identification
@@ -68,7 +70,7 @@ This module provides a production-ready, multi-method skill extraction pipeline 
    - Can catch skills missed by patterns
    - Optional categorization via LLM
    
-   **Note:** LLM extraction is disabled by default. Enable explicitly for enhanced accuracy.
+   **Note:** This low-level module can be constructed with `enable_llm=True`, but the product analysis service rejects that option because it would send resume text to a provider without a dedicated extraction consent flow. Do not describe it as an active candidate-facing feature or an accuracy improvement.
 
 ### Skill Categories
 
@@ -120,10 +122,10 @@ method = result["extraction_method"]  # "regex" by default
 count = result["skill_count"]
 ```
 
-### Enable LLM for Enhanced Accuracy
+### Low-level LLM option (not used by the product analysis route)
 
 ```python
-# Enable LLM extraction for improved accuracy (slower)
+# Internal module example only; backend AnalysisService rejects LLM extraction.
 result = extract_skills(resume_text, enable_llm=True)
 # method will be "regex+llm"
 ```
@@ -133,7 +135,7 @@ result = extract_skills(resume_text, enable_llm=True)
 ```python
 from preprocessing.skill_extraction_pipeline import SkillExtractionPipeline
 
-# Enable LLM for both extraction and categorization
+# Internal module example only; not part of the candidate product workflow.
 pipeline = SkillExtractionPipeline(enable_llm=True, use_llm_categorization=True)
 result = pipeline.extract(resume_text)
 # Categorization will be done by LLM instead of rules
@@ -186,27 +188,18 @@ The Streamlit app now displays:
 - Missed variations and synonyms
 - No confidence scoring
 
-### After (Multi-Method Pipeline)
-- 200+ skill aliases mapped
-- Regex + LLM extraction
+### Current product path
+- 243 canonical skills and 316 normalization surface mappings
+- Deterministic rule extraction; optional low-level LLM path is rejected by the product analysis service
 - Automatic normalization
 - 14 skill categories
-- Confidence scoring
-- Context-aware extraction
-- Production-ready error handling
+- Heuristic skill-confidence metadata and evidence-bearing details
+- Context-aware guards for ambiguous aliases
+- Structured extraction errors and version metadata
 
-## Performance
+## Performance and evaluation
 
-### Speed
-- Regex-only (default): ~10ms
-- Regex + LLM: ~2-5s (depends on text length)
-- LLM categorization: ~3-6s
-
-### Recommendations
-- Use regex-only (default) for fast, local processing
-- Enable LLM for enhanced accuracy when needed
-- Disable LLM for batch processing or speed-critical applications
-- The pipeline automatically merges results when LLM is enabled
+No standalone latency benchmark for the skill extractor is recorded in the current evaluation reports. Do not reuse the older millisecond/second estimates from early module notes as measured performance. The deterministic extractor's quality baseline is documented in [the Phase 2A report](../evaluation_results/phase2a/skill_extraction_benchmark.md): 94.53% held-out micro F1 and 65/80 exact-set matches on owner-reviewed synthetic examples. These are challenge-set measurements, not real-world applicant accuracy; the examples are visible and not a fresh blind set.
 
 ## Extensibility
 
