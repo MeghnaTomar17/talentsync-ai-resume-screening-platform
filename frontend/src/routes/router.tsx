@@ -9,6 +9,8 @@ import { PrivacyNoticePage } from '@/pages/PrivacyNoticePage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
+import { GoogleOAuthCallbackPage } from '@/pages/auth/GoogleOAuthCallbackPage';
+import { GoogleOnboardingPage } from '@/pages/auth/GoogleOnboardingPage';
 import {
   AccountPage,
   AnalysisHistoryPage,
@@ -48,6 +50,8 @@ export const router = createBrowserRouter([
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
+      { path: 'google/callback', element: <GoogleOAuthCallbackPage /> },
+      { path: 'google/onboarding', element: <GoogleOnboardingPage /> },
     ],
   },
   {

@@ -149,6 +149,10 @@ body { background: var(--bg); }
 .auth-card { width: min(100%, 460px); padding: clamp(24px, 4vw, 38px); gap: 20px; border-radius: 18px; border-color: var(--border); background: linear-gradient(145deg, #ffffff07, transparent 45%), #0e0e16; box-shadow: 0 30px 90px #0005; }
 .auth-card h1 { font-size: 30px; font-weight: 640; letter-spacing: -.045em; }
 .auth-card p { line-height: 1.6; }
+.auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+.auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: var(--border); }
+.auth-card .google-auth-button { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.google-g { color: #4285f4; font-size: 17px; font-weight: 800; font-family: Arial, sans-serif; }
 .role-option { border-radius: 11px; border-color: var(--border); background: #ffffff03; }
 .role-option.selected { border-color: #a78bfa85; background: #8b5cf612; }
 .auth-links, .auth-switch { font-size: 12px; }

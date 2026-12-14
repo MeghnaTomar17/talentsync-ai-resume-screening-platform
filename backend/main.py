@@ -5,6 +5,7 @@ REST API for resume analysis, job matching, and career intelligence.
 """
 
 import uuid
+import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -12,6 +13,7 @@ from time import perf_counter
 from fastapi import Depends, FastAPI, File, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -40,6 +42,7 @@ from backend.routers import analyses as analyses_router
 from backend.routers import auth as auth_router
 from backend.routers import consents as consents_router
 from backend.routers import jobs as jobs_router
+from backend.routers import google_auth as google_auth_router
 from backend.routers import resumes as resumes_router
 from backend.services.analysis_service import reject_llm_extraction
 
@@ -62,6 +65,7 @@ app = FastAPI(
 register_exception_handlers(app)
 
 app.include_router(auth_router.router)
+app.include_router(google_auth_router.router)
 app.include_router(resumes_router.router)
 app.include_router(analyses_router.router)
 app.include_router(consents_router.router)
@@ -166,6 +170,14 @@ async def security_headers(request: Request, call_next):
 # for the session cookie, so a wildcard origin must never be used.
 if "*" in settings.cors_origins:
     raise RuntimeError("CORS_ORIGINS must list explicit origins; '*' is not allowed with credentials")
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=settings.google_oauth_session_secret or secrets.token_urlsafe(48),
+    session_cookie="ts_google_oauth",
+    max_age=600,
+    same_site="lax",
+    https_only=settings.session_cookie_secure,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,

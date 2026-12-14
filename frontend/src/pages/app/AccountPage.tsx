@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { ConsentPanel } from '@/components/privacy/ConsentPanel';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
-import { changePassword, deleteAccount, exportMyData, logoutEverywhere, updateProfile } from '@/services/authService';
+import { beginGoogleLink, changePassword, deleteAccount, exportMyData, logoutEverywhere, updateProfile } from '@/services/authService';
 import { ME_KEY } from '@/hooks/useAuth';
 import type { User } from '@/types/api';
 import { listConsentHistory, listConsents } from '@/services/resumeService';
@@ -129,6 +129,41 @@ function PasswordCard() {
   );
 }
 
+function GoogleIdentityCard({ user }: { user: User }) {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const mutation = useMutation({
+    mutationFn: () => beginGoogleLink(password),
+    onError: (failure) => setError(failure instanceof Error ? failure.message : 'Could not start Google linking.'),
+  });
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Google sign-in</CardTitle>
+        <CardDescription>
+          {user.google_linked
+            ? 'A Google identity is linked to this account.'
+            : user.has_password === false
+              ? 'This account uses Google sign-in.'
+              : 'Linking Google requires your current password and an authenticated TalentSync session.'}
+        </CardDescription>
+      </CardHeader>
+      {!user.google_linked && user.has_password !== false && (
+        <CardContent className="form-stack">
+          <label className="field-label">
+            Confirm current password to link Google
+            <Input autoComplete="current-password" onChange={(event) => setPassword(event.target.value)} type="password" value={password} />
+          </label>
+          {error && <p className="field-error" role="alert">{error}</p>}
+          <Button disabled={!password || mutation.isPending} onClick={() => mutation.mutate()} type="button" variant="outline">
+            {mutation.isPending ? 'Continuing…' : 'Link Google account'}
+          </Button>
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
 export function AccountPage() {
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
@@ -171,7 +206,8 @@ export function AccountPage() {
       </section>
 
       <ProfileCard key={user.id} user={user} />
-      <PasswordCard />
+      <GoogleIdentityCard user={user} />
+      {user.has_password !== false && <PasswordCard />}
 
       <Card>
         <CardHeader>
@@ -254,11 +290,15 @@ export function AccountPage() {
           ) : (
             <>
               <label className="field-label">
-                Confirm with your password
-                <Input autoComplete="current-password" onChange={(e) => setPassword(e.target.value)} type="password" value={password} />
+                {user.has_password === false
+                  ? 'For Google accounts, sign in again and complete deletion within five minutes.'
+                  : 'Confirm with your password'}
+                {user.has_password !== false && (
+                  <Input autoComplete="current-password" onChange={(e) => setPassword(e.target.value)} type="password" value={password} />
+                )}
               </label>
               <div className="form-actions">
-                <Button disabled={!password || remove.isPending} onClick={() => remove.mutate()} variant="danger">
+                <Button disabled={(user.has_password !== false && !password) || remove.isPending} onClick={() => remove.mutate()} variant="danger">
                   {remove.isPending ? 'Deleting…' : 'Delete permanently'}
                 </Button>
                 <Button onClick={() => { setConfirmDelete(false); setPassword(''); }} variant="ghost">Cancel</Button>

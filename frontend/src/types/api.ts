@@ -300,6 +300,8 @@ export interface User {
   organization?: string | null;
   target_role?: string | null;
   created_at: string;
+  has_password?: boolean;
+  google_linked?: boolean;
 }
 
 export interface ProfileUpdate {

@@ -10,7 +10,9 @@ import pytest
 from tests.conftest import CSRF, PASSWORD, ROOT, _client, register
 
 PUBLIC = {("GET", "/"), ("GET", "/health"), ("GET", "/ready"), ("POST", "/auth/register"),
-          ("POST", "/auth/login"), ("POST", "/auth/logout")}
+          ("POST", "/auth/login"), ("POST", "/auth/logout"),
+          ("GET", "/auth/google/status"), ("GET", "/auth/google/start"),
+          ("GET", "/auth/google/callback"), ("POST", "/auth/google/complete")}
 
 
 def _routes():

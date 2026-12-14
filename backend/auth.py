@@ -29,10 +29,10 @@ def _aware(value: datetime) -> datetime:
     return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
-def create_session(db: Session, user: User, response: Response) -> None:
+def create_session(db: Session, user: User, response: Response, auth_method: str = "password") -> None:
     token = new_session_token()
     now = datetime.now(timezone.utc)
-    db.add(UserSession(token_hash=hash_token(token), user_id=user.id,
+    db.add(UserSession(token_hash=hash_token(token), user_id=user.id, auth_method=auth_method,
                        expires_at=now + timedelta(hours=settings.session_ttl_hours)))
     response.set_cookie(
         settings.session_cookie_name, token,

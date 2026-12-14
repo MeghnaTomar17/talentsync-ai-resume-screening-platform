@@ -7,6 +7,7 @@ defaults in local environments that do not yet have pydantic-settings installed.
 
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 try:
     from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -77,6 +78,16 @@ class Settings(BaseSettings):
     session_cookie_secure: bool = False
     password_min_length: int = 10
 
+    # Google OpenID Connect is opt-in. The transient Authlib session cookie is
+    # separate from the application login cookie and is used only for state,
+    # nonce, and PKCE data during the authorization-code flow.
+    google_oauth_enabled: bool = False
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+    google_redirect_uri: str | None = None
+    google_frontend_url: str = "http://localhost:5173"
+    google_oauth_session_secret: str | None = None
+
     # Version of the Gemini data-use notice shown in the consent dialog
     # (changing it asks every user to review the notice and agree again)
     consent_policy_version: str = "2026-11-13"
@@ -144,6 +155,33 @@ class Settings(BaseSettings):
             problems.append("DATABASE_URL must point to PostgreSQL")
         if any(weak in lowered for weak in (":change_me@", ":talentsync@", ":password@", ":postgres@")):
             problems.append("DATABASE_URL uses a placeholder or default password")
+        if self.google_oauth_enabled:
+            required = {
+                "GOOGLE_CLIENT_ID": self.google_client_id,
+                "GOOGLE_CLIENT_SECRET": self.google_client_secret,
+                "GOOGLE_REDIRECT_URI": self.google_redirect_uri,
+                "GOOGLE_OAUTH_SESSION_SECRET": self.google_oauth_session_secret,
+            }
+            problems.extend(f"{name} is required when GOOGLE_OAUTH_ENABLED=true"
+                            for name, value in required.items() if not value)
+            if self.google_oauth_session_secret and len(self.google_oauth_session_secret) < 32:
+                problems.append("GOOGLE_OAUTH_SESSION_SECRET must contain at least 32 characters")
+            if self.google_redirect_uri and not self.google_redirect_uri.startswith("https://"):
+                if self.is_production:
+                    problems.append("GOOGLE_REDIRECT_URI must use https:// in production")
+            if self.google_redirect_uri:
+                callback = urlsplit(self.google_redirect_uri)
+                if callback.path != "/auth/google/callback" or callback.query or callback.fragment:
+                    problems.append("GOOGLE_REDIRECT_URI must be the exact /auth/google/callback URL without query or fragment")
+            frontend = urlsplit(self.google_frontend_url)
+            if not frontend.scheme or not frontend.netloc or frontend.path not in ("", "/") or frontend.query or frontend.fragment:
+                problems.append("GOOGLE_FRONTEND_URL must be an origin URL without a path, query, or fragment")
+            if self.is_production and self.google_frontend_url not in self.cors_origins:
+                problems.append("GOOGLE_FRONTEND_URL must be listed exactly in CORS_ORIGINS")
+            if self.is_production and self.google_frontend_url != "https://talentsync.meghnatomar.live":
+                problems.append("GOOGLE_FRONTEND_URL must match the configured TalentSync production frontend")
+            if self.is_production and self.google_redirect_uri != "https://api.talentsync.meghnatomar.live/auth/google/callback":
+                problems.append("GOOGLE_REDIRECT_URI must match the configured TalentSync production callback")
         return problems
 
     @property

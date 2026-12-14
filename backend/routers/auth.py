@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.auth import (
-    _session_from_request, audit, clear_session_cookie, create_session, get_current_user, rate_limit,
+    _aware, _session_from_request, audit, clear_session_cookie, create_session, get_current_user, rate_limit,
     revoke_current_session,
 )
 from backend.core.config import settings
@@ -35,7 +35,8 @@ def normalize_email(email: str) -> str:
 
 def user_out(user: User) -> UserOut:
     return UserOut(id=user.id, email=user.email, display_name=user.display_name, role=user.role,
-                   organization=user.organization, target_role=user.target_role, created_at=user.created_at)
+                   organization=user.organization, target_role=user.target_role, created_at=user.created_at,
+                   has_password=bool(user.password_hash), google_linked=bool(user.google_identity))
 
 
 def check_password_strength(email: str, password: str) -> None:
@@ -92,13 +93,13 @@ def login(body: LoginRequest, response: Response, db: Session = Depends(get_db))
     if user is None:
         burn_password_check(body.password)
         raise AuthenticationError(INVALID_LOGIN, code="invalid_credentials")
-    if not verify_password(user.password_hash, body.password):
+    if not user.password_hash or not verify_password(user.password_hash, body.password):
         audit(db, user, "login_failed", "user", user.id)
         db.commit()
         raise AuthenticationError(INVALID_LOGIN, code="invalid_credentials")
     if user.status != "active":
         raise AuthenticationError("This account is not active.", code="account_inactive")
-    if needs_rehash(user.password_hash):
+    if user.password_hash and needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
     user.last_login_at = datetime.now(timezone.utc)
     create_session(db, user, response)
@@ -156,10 +157,10 @@ def change_password(body: PasswordChange, request: Request, user: User = Depends
                     db: Session = Depends(get_db)):
     """Change the password. Every other session of the account is signed out; this one stays."""
     start_time = start_timer()
-    if not verify_password(user.password_hash, body.current_password):
+    if not user.password_hash or not verify_password(user.password_hash, body.current_password):
         audit(db, user, "password_change_failed", "user", user.id)
         db.commit()
-        raise AuthenticationError("The current password is not correct.", code="invalid_credentials")
+        raise AuthenticationError("This account does not have a password sign-in.", code="password_auth_unavailable")
     check_password_strength(user.email, body.new_password)
     user.password_hash = hash_password(body.new_password)
     current = _session_from_request(request, db)
@@ -244,7 +245,7 @@ def logout_all(response: Response, user: User = Depends(get_current_user), db: S
 
 
 @router.delete("/me", response_model=APIResponse[None])
-def delete_account(body: AccountDeleteRequest, response: Response,
+def delete_account(body: AccountDeleteRequest, request: Request, response: Response,
                    user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """
     Permanently delete the account and all of its data: resumes, stored
@@ -253,8 +254,17 @@ def delete_account(body: AccountDeleteRequest, response: Response,
     the action with the actor removed.
     """
     start_time = start_timer()
-    if not verify_password(user.password_hash, body.password):
-        raise AuthenticationError("The password is not correct.", code="invalid_credentials")
+    if user.password_hash:
+        if not body.password or not verify_password(user.password_hash, body.password):
+            raise AuthenticationError("The password is not correct.", code="invalid_credentials")
+    else:
+        session = _session_from_request(request, db)
+        if (session is None or session.auth_method != "google"
+                or datetime.now(timezone.utc) - _aware(session.created_at) > timedelta(minutes=5)):
+            raise AuthenticationError(
+                "Sign in with Google again, then retry account deletion within five minutes.",
+                code="recent_google_signin_required",
+            )
     storage = get_storage()
     keys = list(db.scalars(
         select(ResumeVersion.storage_key).join(Resume).where(Resume.owner_id == user.id)))
