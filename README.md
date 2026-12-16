@@ -67,8 +67,8 @@ The AI features are optional. Resume Coach and Career Roadmap run only after a c
 | Persistent model | **14 tables · 5 Alembic migrations** | SQLAlchemy model metadata and migrations `0001`–`0005`. See [database design](docs/DATABASE.md). |
 | Skill vocabulary | **243 canonical skills · 316 normalization mappings** | Current controlled vocabulary; mappings include canonical spellings and aliases. See [NLP architecture](docs/ARCHITECTURE.md#skill-extraction-and-normalization). |
 | Job retrieval corpus | **2,277 jobs · 384-dimensional embeddings** | Shipped sample corpus and aligned exact FAISS index. Jobs are sample records, not live vacancies. |
-| Skill benchmark | **94.53% held-out micro F1** | 80 of 100 owner-reviewed synthetic, taxonomy-aware examples; not real-applicant accuracy. |
-| Retrieval benchmark | **62.67% Precision@5 with FAISS** | 15 synthetic profiles and 248 owner-reviewed relevance judgments; production TF-IDF baseline was 46.67%. |
+| Skill benchmark | **94.53% held-out micro F1** | 80 held-out samples from the owner-reviewed benchmark; not real-applicant accuracy. |
+| Retrieval benchmark | **62.67% Precision@5 with FAISS** | 15 benchmark profiles and 248 owner-reviewed relevance judgments; production TF-IDF baseline was 46.67%. |
 | Warm retrieval timing | **32.997 ms P95** | Controlled local retrieval-only benchmark; not full API or cloud latency. |
 | Validation | **272 backend + 44 frontend tests passed** | Verified historical Linux CI baseline; four opt-in Gemini cases skipped. Latest deployment-branch CI also passed, but its exact counts are not available in the retained local report. |
 | Browser and accessibility | **46 journey checkpoints; 68 checks; zero axe violations** | Historical Linux browser baseline across 28 page views; not manual screen-reader certification. |
@@ -290,11 +290,11 @@ npm test
 npm run build
 ```
 
-GitHub Actions runs the full backend suite against a disposable PostgreSQL service, frontend tests with coverage, lint, and a production build. A separate workflow runs the Playwright candidate/recruiter journeys and axe/keyboard audit against disposable PostgreSQL and synthetic fixtures. The standard suite mocks Gemini; live Gemini checks remain opt-in and may consume provider quota. Current and historical pass/skip counts are recorded in the [engineering log](docs/ENGINEERING_LOG.md). For local browser prerequisites and safe database setup, use the [workflow handbook](docs/WORKFLOW_TESTING_HANDBOOK.md).
+GitHub Actions runs the full backend suite against a disposable PostgreSQL service, frontend tests with coverage, lint, and a production build. A separate workflow runs the Playwright candidate/recruiter journeys and axe/keyboard audit against disposable PostgreSQL and isolated test fixtures. The standard suite mocks Gemini; live Gemini checks remain opt-in and may consume provider quota. Current and historical pass/skip counts are recorded in the [engineering log](docs/ENGINEERING_LOG.md). For local browser prerequisites and safe database setup, use the [workflow handbook](docs/WORKFLOW_TESTING_HANDBOOK.md).
 
 ### Skill extraction benchmark
 
-The Phase 2A deterministic extractor baseline scored **96.08% held-out precision, 93.04% recall, 94.53% micro F1, 88.79% macro F1, and 81.25% exact-set accuracy** on 80 held-out-candidate excerpts from a 100-example synthetic benchmark. The excerpts are taxonomy-aware and owner-reviewed after AI-assisted annotation; extractor predictions were not consulted, but there was no independent second annotator. Because the held-out results and examples are now visible, this is not a fresh blind test, and these figures do not represent real-world accuracy. See the [complete methodology, confidence intervals, category results, and error inventory](evaluation_results/phase2a/skill_extraction_benchmark.md).
+The Phase 2A deterministic extractor baseline scored **96.08% held-out precision, 93.04% recall, 94.53% micro F1, 88.79% macro F1, and 81.25% exact-set accuracy** on 80 held-out evaluation samples from a 100-example benchmark dataset. All excerpts are synthetic, taxonomy-aware, and owner-reviewed after AI-assisted annotation; extractor predictions were not consulted, but there was no independent second annotator. Because the held-out results and examples are now visible, this is not a fresh blind test, and these figures do not represent real-world accuracy. See the [complete methodology, confidence intervals, category results, and error inventory](evaluation_results/phase2a/skill_extraction_benchmark.md).
 
 Reproduce the frozen evaluation from the repository root with the existing virtual environment:
 
@@ -305,7 +305,7 @@ Reproduce the frozen evaluation from the repository root with the existing virtu
 
 ### Semantic retrieval benchmark (Phase 2B)
 
-The frozen synthetic benchmark uses 15 hand-authored candidate profiles, 198 owner-approved pooled recommendation judgments, and a complete five-job × ten-candidate recruiter matrix (50 judgments). Labels were AI-assisted and owner-reviewed; there was no independent second reviewer. The judgments are now visible and must not be treated as a fresh blind set after tuning.
+The frozen controlled offline benchmark uses 15 hand-authored candidate profiles, 198 owner-approved pooled recommendation judgments, and a complete five-job × ten-candidate recruiter matrix (50 judgments). The benchmark profiles are synthetic; labels were AI-assisted and owner-reviewed, with no independent second reviewer. The judgments are now visible and must not be treated as a fresh blind set after tuning.
 
 | Recommendation ranker | P@5 | MRR@5 | NDCG@5 |
 |---|---:|---:|---:|
@@ -313,7 +313,7 @@ The frozen synthetic benchmark uses 15 hand-authored candidate profiles, 198 own
 | Sentence Transformer + FAISS | 62.67% | 78.33% | 62.08% |
 | Shared-clean-input TF-IDF | 58.67% | — | 62.64% |
 
-FAISS improved P@5 by 16.00 percentage points (34.29% relative) over the production TF-IDF baseline, but shared-clean-input TF-IDF was 0.56 points higher on NDCG@5. FAISS HitRate@5 was 93.33%; Judged Recall@5 was 46.65% over the reviewed pool, **not** all 2,277 indexed jobs. The recruiter combined ATS ranker had P@1 100%, NDCG@5 97.19%, and MAP 95.83%; semantic-only ranked higher on NDCG@5 (97.44%) and MAP (98.67%). Each synthetic recruiter job has a particularly strong specialist candidate, and only five jobs were evaluated.
+FAISS improved P@5 by 16.00 percentage points (34.29% relative) over the production TF-IDF baseline, but shared-clean-input TF-IDF was 0.56 points higher on NDCG@5. FAISS HitRate@5 was 93.33%; Judged Recall@5 was 46.65% over the reviewed pool, **not** all 2,277 indexed jobs. The recruiter combined ATS ranker had P@1 100%, NDCG@5 97.19%, and MAP 95.83%; semantic-only ranked higher on NDCG@5 (97.44%) and MAP (98.67%). Each of the five evaluated recruiter jobs has a particularly strong specialist candidate, limiting generalization.
 
 On the local Windows 11 / CPython 3.12 retrieval microbenchmark (300 warm timed calls per system), FAISS warm P95 was 33.00 ms versus 796.13 ms for production TF-IDF: about 24.13× lower latency (95.86% reduction). This is retrieval-only timing, not end-to-end latency, throughput, or production capacity. The TF-IDF paths fit their vectorizers during retrieval; precomputed implementations may perform differently. FAISS and exact cosine agreed on top-five set and order for 15/15 profiles, which validates index consistency, not relevance.
 
@@ -335,12 +335,12 @@ These are implemented controls and known limitations, not a security certificati
 
 ## Deployment status
 
-TalentSync was deployed and manually smoke-tested on **2026-12-14**. The owner-reported URLs are [talentsync.meghnatomar.live](https://talentsync.meghnatomar.live) and [api.talentsync.meghnatomar.live](https://api.talentsync.meghnatomar.live/health). The owner observed eight candidate/recruiter workflows, persistence across an API-container restart, a synthetic OCR path, and a live Gemini request. These observations are not load testing, a service-level guarantee, or proof of unrestricted public-launch approval. Resume/job dataset provenance and public-use rights remain unresolved; consult the [deployment record and release limitations](docs/DEPLOYMENT.md#deployed-environment-owner-reported).
+TalentSync was deployed and manually smoke-tested on **2026-12-14**. The owner-reported URLs are [talentsync.meghnatomar.live](https://talentsync.meghnatomar.live) and [api.talentsync.meghnatomar.live](https://api.talentsync.meghnatomar.live/health). The owner observed eight candidate/recruiter workflows, persistence across an API-container restart, an OCR path using test input, and a live Gemini request. These observations are not load testing, a service-level guarantee, or proof of unrestricted public-launch approval. Resume/job dataset provenance and public-use rights remain unresolved; consult the [deployment record and release limitations](docs/DEPLOYMENT.md#deployed-environment-owner-reported).
 
 ### Measured evaluation, not marketing claims
 
-- **Skill extraction:** 94.53% held-out micro F1 and 65/80 exact matches on synthetic, owner-reviewed, taxonomy-aware examples. The results are visible and no longer constitute a blind holdout; no independent second annotator or real-world applicant sample was used.
-- **Semantic retrieval:** FAISS Precision@5 was 62.67% versus 46.67% for the production TF-IDF fallback, a 16 percentage-point absolute and 34.29% relative increase on the reviewed synthetic pool. Shared-clean-input TF-IDF reached 58.67% Precision@5 and 62.64% NDCG@5, slightly above FAISS's 62.08% NDCG@5.
+- **Skill extraction:** 94.53% held-out micro F1 and 65/80 exact matches on owner-reviewed, taxonomy-aware evaluation samples. The results are visible and no longer constitute a blind holdout; no independent second annotator or real-world applicant sample was used.
+- **Semantic retrieval:** FAISS Precision@5 was 62.67% versus 46.67% for the production TF-IDF fallback, a 16 percentage-point absolute and 34.29% relative increase on the reviewed relevance judgments. Shared-clean-input TF-IDF reached 58.67% Precision@5 and 62.64% NDCG@5, slightly above FAISS's 62.08% NDCG@5.
 - **Retrieval timing:** FAISS warm P95 was 32.997 ms versus 796.127 ms for the production TF-IDF implementation in a 300-call-per-system local benchmark (95.86% lower, approximately 24.13×). This excludes API, network, cloud, cold-start, and concurrency costs.
 
 See [Phase 2A methodology and results](evaluation_results/phase2a/skill_extraction_benchmark.md), [Phase 2B full report](evaluation_results/phase2b/PHASE2B_FULL_RESULTS.md), and the [technical architecture](docs/ARCHITECTURE.md). The historical engineering log records the environment and verification run for each result.
