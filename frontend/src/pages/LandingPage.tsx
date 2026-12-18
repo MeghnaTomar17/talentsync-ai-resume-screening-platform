@@ -24,6 +24,17 @@ import {
   FileText,
   Menu,
   X,
+  PanelsTopLeft,
+  Braces,
+  BrainCircuit,
+  Files,
+  Database,
+  CloudCog,
+  FlaskConical,
+  Globe2,
+  Search,
+  BookOpen,
+  TrendingUp,
 } from 'lucide-react';
 
 import './landing.css';
@@ -35,7 +46,7 @@ import './landing.css';
 const features = [
   {
     title: 'Beyond keywords.',
-    text: 'Semantic search understands the meaning behind experience, not just the words on a page.',
+    text: 'Discover relevant opportunities through semantic intelligence that understands the context of your experience, recognises your capabilities and connects them with suitable job profiles beyond conventional keyword matching.',
     Icon: FileSearch,
     type: 'semantic',
   },
@@ -53,7 +64,7 @@ const features = [
   },
   {
     title: 'Build your future.',
-    text: 'A personalized learning roadmap aligned with your target role.',
+    text: 'Build a personalised learning roadmap aligned with your target role. Develop relevant skills through structured milestones, actionable learning recommendations and interactive progress tracking.',
     Icon: LineChart,
     type: 'roadmap',
   },
@@ -68,11 +79,11 @@ const steps = [
 ];
 
 const stepDescriptions = [
-  'Start with a PDF resume.',
-  'Identify relevant skills and experience.',
-  'Discover roles using semantic similarity.',
-  'Understand alignment through ATS scoring.',
-  'Turn gaps into actionable career guidance.',
+  'Upload your resume and let TalentSync transform unstructured documents into meaningful information. Intelligent PDF parsing and OCR extract your experience, qualifications and professional background, even from scanned documents.',
+  'Identify technical and professional skills through an NLP-powered extraction engine covering 243 canonical skills. Intelligent normalisation recognises skill variations and connects detected capabilities to supporting evidence within your resume.',
+  'Discover relevant roles beyond conventional keyword matching. Semantic embeddings and FAISS-powered vector search connect your experience with relevant job profiles based on contextual similarity and skill alignment.',
+  'Understand how closely your resume aligns with a target role through explainable ATS scoring. Explore individual score components, matched skills, missing requirements and actionable insights to strengthen your application.',
+  'Transform identified skill gaps into a personalised career development plan. Receive AI-powered resume feedback, role-specific learning recommendations and structured career roadmaps with interactive progress tracking.',
 ];
 
 const skills = [
@@ -84,11 +95,131 @@ const skills = [
 
 const stack = [
   'React',
+  'TypeScript',
+  'Vite',
+  'React Router',
+  'TanStack Query',
+  'Axios',
+  'Recharts',
+  'Python',
   'FastAPI',
+  'Pydantic',
+  'PostgreSQL',
+  'SQLAlchemy',
+  'Alembic',
+  'PyTorch',
+  'Sentence Transformers',
   'FAISS',
-  'SentenceTransformers',
-  'Gemini',
-  'PDF parsing',
+  'scikit-learn',
+  'NLTK',
+  'PyMuPDF',
+  'pdfplumber',
+  'pypdf',
+  'EasyOCR',
+  'Google Gemini',
+  'OAuth 2.0',
+  'OpenID Connect',
+  'Authlib',
+  'Docker',
+  'Docker Compose',
+  'Microsoft Azure',
+  'Vercel',
+  'Neon',
+  'Caddy',
+  'Cloudflare',
+  'pytest',
+  'Vitest',
+  'React Testing Library',
+  'Playwright',
+  'axe',
+  'GitHub Actions',
+];
+
+const technologyGroups = [
+  {
+    title: 'Frontend',
+    Icon: PanelsTopLeft,
+    items: [
+      { name: 'React'},
+      { name: 'TypeScript' },
+      { name: 'Vite' },
+      { name: 'React Router' },
+      { name: 'TanStack Query' },
+      { name: 'Axios' },
+      { name: 'Recharts' },
+    ],
+  },
+  {
+    title: 'Backend & APIs',
+    Icon: Braces,
+    items: [
+      { name: 'Python' },
+      { name: 'FastAPI' },
+      { name: 'Pydantic' },
+      { name: 'Authlib' },
+    ],
+  },
+  {
+    title: 'AI & Machine Learning',
+    Icon: BrainCircuit,
+    items: [
+      { name: 'PyTorch' },
+      { name: 'Sentence Transformers' },
+      { name: 'FAISS' },
+      { name: 'scikit-learn' },
+      { name: 'Google Gemini' },
+      { name: 'google-genai SDK' },
+    ],
+  },
+  {
+    title: 'Document Intelligence',
+    Icon: Files,
+    items: [
+      { name: 'NLTK' },
+      { name: 'Skill vocabulary' },
+      { name: 'PyMuPDF' },
+      { name: 'pdfplumber' },
+      { name: 'pypdf' },
+      { name: 'EasyOCR' },
+    ],
+  },
+  {
+    title: 'Database & Security',
+    Icon: Database,
+    items: [
+      { name: 'PostgreSQL' },
+      { name: 'SQLAlchemy' },
+      { name: 'Alembic' },
+      { name: 'OAuth 2.0' },
+      { name: 'OpenID Connect' },
+      { name: 'Private PDF storage' },
+    ],
+  },
+  {
+    title: 'Cloud & DevOps',
+    Icon: CloudCog,
+    items: [
+      { name: 'Docker' },
+      { name: 'Docker Compose' },
+      { name: 'Microsoft Azure' },
+      { name: 'Vercel' },
+      { name: 'Neon' },
+      { name: 'Caddy' },
+      { name: 'Cloudflare' },
+    ],
+  },
+  {
+    title: 'Testing & CI',
+    Icon: FlaskConical,
+    items: [
+      { name: 'pytest' },
+      { name: 'Vitest' },
+      { name: 'React Testing Library' },
+      { name: 'Playwright' },
+      { name: 'axe' },
+      { name: 'GitHub Actions' },
+    ],
+  },
 ];
 
 // ======================================================
@@ -700,17 +831,35 @@ export function LandingPage() {
 
                 <div
                   className="ts-feature-art"
-                  aria-hidden="true"
+                  aria-hidden={type !== 'semantic' && type !== 'roadmap'}
                 >
                   {/* Semantic matching visualization */}
 
                   {type === 'semantic' && (
                     <div className="ts-match">
-                      <span>Experience</span>
-
-                      <i>✦</i>
-
-                      <span>Target role</span>
+                      <svg className="ts-match-connectors" viewBox="0 0 600 156" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M150 25 C205 25 216 78 270 78" />
+                        <path d="M150 78 C205 78 216 78 270 78" />
+                        <path d="M150 131 C205 131 216 78 270 78" />
+                        <path d="M330 78 C384 78 395 25 450 25" />
+                        <path d="M330 78 C384 78 395 78 450 78" />
+                        <path d="M330 78 C384 78 395 131 450 131" />
+                      </svg>
+                      <div className="ts-match-skills" aria-label="Illustrative experience skills">
+                        <span>Python</span>
+                        <span>REST APIs</span>
+                        <span>PostgreSQL</span>
+                      </div>
+                      <div className="ts-match-core">
+                        <span className="ts-match-orb"><Sparkles size={19} aria-hidden="true" /></span>
+                        <span>Semantic matching</span>
+                      </div>
+                      <div className="ts-match-roles" aria-label="Illustrative relevant roles">
+                        <span>Backend Engineer</span>
+                        <span>Python Developer</span>
+                        <span>API Developer</span>
+                      </div>
+                      <span className="ts-match-caption">Illustrative matching example</span>
                     </div>
                   )}
 
@@ -764,21 +913,195 @@ export function LandingPage() {
 
                   {type === 'roadmap' && (
                     <div className="ts-road">
-                      {['Discover', 'Learn', 'Grow'].map(
-                        (stage) => (
-                          <span key={stage}>
-                            <CheckCircle2 size={16} />
-
-                            {stage}
-                          </span>
-                        )
-                      )}
+                      <div className="ts-road-stages">
+                        <div className="ts-road-stage">
+                          <span className="ts-road-icon"><Search size={17} aria-hidden="true" /></span>
+                          <span className="ts-road-number">01</span>
+                          <strong>Discover</strong>
+                          <span className="ts-road-label">Identify skill gaps</span>
+                        </div>
+                        <div className="ts-road-stage">
+                          <span className="ts-road-icon"><BookOpen size={17} aria-hidden="true" /></span>
+                          <span className="ts-road-number">02</span>
+                          <strong>Learn</strong>
+                          <span className="ts-road-label">Follow personalised milestones</span>
+                        </div>
+                        <div className="ts-road-stage">
+                          <span className="ts-road-icon"><TrendingUp size={17} aria-hidden="true" /></span>
+                          <span className="ts-road-number">03</span>
+                          <strong>Grow</strong>
+                          <span className="ts-road-label">Track your development</span>
+                        </div>
+                      </div>
+                      <div className="ts-road-progress">
+                        <div><span>Illustrative progress</span><strong>3 of 5 milestones</strong></div>
+                        <div className="ts-road-progress-track" role="progressbar" aria-label="Illustrative roadmap progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={60}>
+                          <span />
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
               </motion.article>
             )
           )}
+        </div>
+      </motion.section>
+
+      {/* ================================================
+          CANDIDATE AND RECRUITER WORKSPACES
+      ================================================ */}
+
+      <motion.section
+        {...reveal}
+        className="ts-section ts-details"
+        aria-labelledby="ts-workspaces-title"
+      >
+        <span className="ts-kicker">03 / TWO WORKSPACES</span>
+
+        <h2 id="ts-workspaces-title">
+          A clearer view of
+          <br />
+          <em>what comes next.</em>
+        </h2>
+
+        <p className="ts-lead">
+          Purpose-built tools help candidates move forward and help recruiters
+          make each shortlist easier to review.
+        </p>
+
+        <div className="ts-content-grid">
+          <article className="ts-detail-card">
+            <span className="ts-detail-label">CANDIDATE WORKSPACE</span>
+            <h3>Make your experience work harder.</h3>
+            <p>
+              See where you stand, find relevant roles, and turn skill gaps into
+              a practical growth plan.
+            </p>
+            <ul>
+              <li>Keep resume versions and analysis history organized.</li>
+              <li>Understand ATS scores with skill evidence and clear breakdowns.</li>
+              <li>Explore semantic job matches and see which skills to build next.</li>
+              <li>Get personalized coaching and role-based roadmaps when you choose.</li>
+              <li>Return to saved guidance and track your learning progress.</li>
+            </ul>
+          </article>
+
+          <article className="ts-detail-card">
+            <span className="ts-detail-label">RECRUITER WORKSPACE</span>
+            <h3>Find the signal in every application.</h3>
+            <p>
+              Move from job requirements to a reviewable shortlist with clear
+              outcomes at every step.
+            </p>
+            <ul>
+              <li>Turn job descriptions into editable required and preferred skills.</li>
+              <li>Screen resume batches with clear per-file status and retry controls.</li>
+              <li>Prioritize candidates with explainable rankings and skill evidence.</li>
+              <li>Compare candidates, rescore, and review job-level analytics.</li>
+              <li>Export screening results in a spreadsheet-safe CSV.</li>
+            </ul>
+          </article>
+        </div>
+
+        <p className="ts-detail-note">
+          Scores support human review; hiring decisions remain with people.
+        </p>
+      </motion.section>
+
+      {/* ================================================
+          PRIVACY, SECURITY, AND ARCHITECTURE
+      ================================================ */}
+
+      <motion.section
+        {...reveal}
+        className="ts-section ts-details"
+        aria-labelledby="ts-trust-title"
+      >
+        <span className="ts-kicker">04 / TRUST AND TECHNOLOGY</span>
+
+        <h2 id="ts-trust-title">
+          Thoughtful by design,
+          <br />
+          <em>clear about your data.</em>
+        </h2>
+
+        <div className="ts-content-grid">
+          <article className="ts-detail-card">
+            <span className="ts-detail-label">PRIVACY AND CONTROL</span>
+            <h3>Your data, your choices.</h3>
+            <ul>
+              <li>Choose password sign-in or optional Google sign-in.</li>
+              <li>Private resumes and account-owned records are protected by role and ownership checks.</li>
+              <li>Export your account data or delete it and its stored files.</li>
+              <li>AI coaching and roadmaps run only after your separate consent.</li>
+            </ul>
+            <p className="ts-detail-note">
+              Coach requests remove email addresses, phone numbers, and links.
+              Roadmap requests use role and skill-gap inputs, not full resume
+              text. AI guidance never changes screening scores.
+            </p>
+          </article>
+
+          <article className="ts-detail-card">
+            <span className="ts-detail-label">INTELLIGENCE PIPELINE</span>
+            <h3>One connected path from document to insight.</h3>
+            <ol className="ts-pipeline-list">
+              <li><strong>Understand</strong><span>Extract text from PDFs, with optional OCR for scanned pages.</span></li>
+              <li><strong>Identify</strong><span>Find normalized skills and show where they appear.</span></li>
+              <li><strong>Connect</strong><span>Use semantic embeddings to relate experience to roles.</span></li>
+              <li><strong>Discover</strong><span>Search the job index with FAISS and a labelled TF-IDF fallback.</span></li>
+              <li><strong>Explain</strong><span>Break down scores and skill gaps so people can review the evidence.</span></li>
+            </ol>
+          </article>
+        </div>
+
+        <div className="ts-detail-card ts-technology-card">
+          <span className="ts-detail-label">TECHNOLOGY AND DEPLOYMENT</span>
+          <div className="ts-technology-groups">
+            {technologyGroups.map(({ title, Icon, items }) => (
+              <article className="ts-tech-category" key={title}>
+                <h3>
+                  <span className="ts-tech-category-icon"><Icon size={16} aria-hidden="true" /></span>
+                  {title}
+                </h3>
+                <ul className="ts-tech-list">
+                  {items.map((technology) => (
+                    <li className="ts-tech-chip" key={technology.name}>
+                      <span>{technology.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <figure className="ts-architecture" aria-labelledby="ts-architecture-title">
+            <figcaption className="ts-architecture-title" id="ts-architecture-title">Deployment architecture</figcaption>
+            <div className="ts-arch-diagram" role="group" aria-label="Browser connects over HTTPS to Vercel and independently to the Azure API. FastAPI connects to Neon PostgreSQL and Gemini.">
+              <div className="ts-arch-browser">Browser</div>
+              <div className="ts-arch-targets">
+                <article className="ts-arch-target ts-arch-frontend">
+                  <span className="ts-arch-connection">HTTPS</span>
+                  <div className="ts-arch-node">
+                    <strong>Vercel</strong>
+                    <span>React · TypeScript frontend</span>
+                  </div>
+                </article>
+                <article className="ts-arch-target ts-arch-api">
+                  <span className="ts-arch-connection">HTTPS</span>
+                  <div className="ts-arch-node ts-arch-azure">
+                    <strong>Microsoft Azure VM</strong>
+                    <span>Caddy · Docker Compose · FastAPI</span>
+                  </div>
+                  <div className="ts-arch-integrations">
+                    <div className="ts-arch-node"><strong>Neon PostgreSQL</strong><span>Database</span></div>
+                    <div className="ts-arch-node"><strong>Gemini API</strong><span>Optional, consent-based AI</span></div>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <p className="ts-arch-dns"><Globe2 size={14} aria-hidden="true" /> Cloudflare DNS resolves the frontend and API hostnames.</p>
+          </figure>
         </div>
       </motion.section>
 
@@ -796,7 +1119,7 @@ export function LandingPage() {
         />
 
         <span className="ts-kicker">
-          03 / YOUR NEXT CHAPTER
+          05 / YOUR NEXT CHAPTER
         </span>
 
         <h2>
